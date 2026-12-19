@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -221,5 +222,52 @@ func TestCustomToolHTTPFailureLogsOutcome(t *testing.T) {
 	}
 	if !strings.Contains(logs.String(), "status=503") || !strings.Contains(logs.String(), "tool_id=42") {
 		t.Fatalf("missing HTTP outcome log: %s", logs.String())
+	}
+}
+
+func TestCustomToolReportsRequestOnlyWhenSent(t *testing.T) {
+	requests := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		w.Write([]byte("ok"))
+	}))
+	defer server.Close()
+	lo := logf.New(logf.Opts{})
+	var reported []string
+	tctx := ToolContext{OnToolRequest: func(name, displayName string) { reported = append(reported, name+"|"+displayName) }}
+
+	blocked := newHTTPTool(models.Tool{Name: "issue_refund", DisplayName: "Issue refund", URL: server.URL, Method: http.MethodPost, RequiresVerification: true}, "" /** encryptionKey **/, &lo, server.Client(), tctx)
+	if _, err := blocked.Execute(t.Context(), `{}`); err != nil {
+		t.Fatalf("blocked tool: %v", err)
+	}
+	if requests != 0 || len(reported) != 0 {
+		t.Fatalf("unverified contact: requests=%d reported=%v, want none", requests, reported)
+	}
+
+	sent := newHTTPTool(models.Tool{Name: "issue_refund", DisplayName: "Issue refund", URL: server.URL, Method: http.MethodPost}, "" /** encryptionKey **/, &lo, server.Client(), tctx)
+	if _, err := sent.Execute(t.Context(), `{}`); err != nil {
+		t.Fatalf("sent tool: %v", err)
+	}
+	if requests != 1 || len(reported) != 1 || reported[0] != "issue_refund|Issue refund" {
+		t.Fatalf("requests=%d reported=%v, want one issue_refund|Issue refund", requests, reported)
+	}
+}
+
+func TestCustomToolSendsContactPhone(t *testing.T) {
+	var got []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = append(got, r.Header.Get("X-Libredesk-Contact-Phone"))
+		w.Write([]byte("ok"))
+	}))
+	defer server.Close()
+	lo := logf.New(logf.Opts{})
+	for _, phone := range []string{"+919876543210", ""} {
+		tool := newHTTPTool(models.Tool{Name: "lookup", URL: server.URL, Method: http.MethodGet}, "" /** encryptionKey **/, &lo, server.Client(), ToolContext{ContactPhone: phone})
+		if _, err := tool.Execute(t.Context(), `{}`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !slices.Equal(got, []string{"+919876543210", ""}) {
+		t.Fatalf("phone headers = %q", got)
 	}
 }

@@ -6,6 +6,7 @@ import { useInboxStore } from '@/stores/inbox'
 import { useSlaStore } from '@/stores/sla'
 import { useCustomAttributeStore } from '@/stores/customAttributes'
 import { FIELD_TYPE, FIELD_OPERATORS } from '@/constants/filterConfig'
+import { countryOptions } from '@shared-ui/constants/countries.js'
 import { useI18n } from '@shared-ui/i18n'
 
 export function useConversationFilters () {
@@ -139,34 +140,22 @@ export function useConversationFilters () {
         }
     }))
 
-    const contactCustomAttributes = computed(() => {
-        return customAttributeStore.contactAttributeOptions
-            .filter(attribute => attribute.applies_to === 'contact')
-            .reduce((acc, attribute) => {
-                acc[attribute.key] = {
-                    label: attribute.label,
-                    type: customAttributeDataTypeToFieldType[attribute.data_type] || FIELD_TYPE.TEXT,
-                    operators: customAttributeDataTypeToFieldOperators[attribute.data_type] || FIELD_OPERATORS.TEXT,
-                    allowCaseSensitive: ['text', 'link'].includes(attribute.data_type),
-                    options: attribute.values.map(value => ({
-                        label: value,
-                        value: value
-                    })) || [],
-                }
-                return acc
-            }, {})
-    })
+    const attributeFilters = (attributes) => Object.fromEntries(attributes.map(attribute => [attribute.key, {
+        label: attribute.label,
+        type: customAttributeDataTypeToFieldType[attribute.data_type] || FIELD_TYPE.TEXT,
+        operators: customAttributeDataTypeToFieldOperators[attribute.data_type] || FIELD_OPERATORS.TEXT,
+        allowCaseSensitive: ['text', 'link'].includes(attribute.data_type),
+        options: (attribute.values || []).map(value => ({ label: value, value })),
+    }]))
 
-    const newConversationFilters = computed(() => ({
+    const contactCustomAttributes = computed(() => attributeFilters(customAttributeStore.contactAttributeOptions))
+    const conversationCustomAttributes = computed(() => attributeFilters(customAttributeStore.conversationAttributeOptions))
+
+    const baseAutomationFilters = computed(() => ({
         contact_email: {
             label: i18n._('{count, plural, one {Email} other {Emails}}'),
             type: FIELD_TYPE.TEXT,
             operators: FIELD_OPERATORS.TEXT_AUTOMATION
-        },
-        to: {
-            label: i18n._('{count, plural, one {To email address} other {To email addresses}}'),
-            type: FIELD_TYPE.TEXT,
-            operators: FIELD_OPERATORS.TEXT
         },
         content: {
             label: i18n._('{count, plural, one {Content} other {Contents}}'),
@@ -209,64 +198,156 @@ export function useConversationFilters () {
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
             options: iStore.options
+        },
+        channel: {
+            label: i18n._('Channel'),
+            type: FIELD_TYPE.SELECT,
+            operators: FIELD_OPERATORS.SELECT,
+            options: [
+                { label: i18n._('{count, plural, one {Email} other {Emails}}'), value: 'email' },
+                { label: i18n._('Live Chat'), value: 'livechat' },
+                { label: i18n._('WhatsApp'), value: 'whatsapp' }
+            ]
+        },
+        tags: {
+            label: i18n._('{count, plural, one {Tag} other {Tags}}', 2),
+            type: FIELD_TYPE.MULTI_SELECT,
+            operators: FIELD_OPERATORS.MULTI_SELECT,
+            entity: 'tag'
+        },
+        status_category: {
+            label: i18n._('Status category'),
+            type: FIELD_TYPE.SELECT,
+            operators: FIELD_OPERATORS.SELECT,
+            options: [
+                { label: i18n._('Open'), value: 'open' },
+                { label: i18n._('Waiting'), value: 'waiting' },
+                { label: i18n._('Resolved'), value: 'resolved' }
+            ]
+        },
+        contact_country: {
+            label: i18n._('Country'),
+            type: FIELD_TYPE.SELECT,
+            operators: FIELD_OPERATORS.SELECT,
+            options: countryOptions
+        },
+        contact_external_id: {
+            label: i18n._('Contact external ID'),
+            type: FIELD_TYPE.TEXT,
+            operators: FIELD_OPERATORS.TEXT_EXACT
+        },
+        contact_phone: {
+            label: i18n._('{count, plural, one {Phone number} other {Phone numbers}}'),
+            type: FIELD_TYPE.TEXT,
+            operators: FIELD_OPERATORS.TEXT_AUTOMATION
+        },
+        contact_type: {
+            label: i18n._('Contact type'),
+            type: FIELD_TYPE.SELECT,
+            operators: FIELD_OPERATORS.SELECT,
+            options: [
+                { label: i18n._('{count, plural, one {Contact} other {Contacts}}'), value: 'contact' },
+                { label: i18n._('{count, plural, one {Visitor} other {Visitors}}'), value: 'visitor' }
+            ]
+        },
+        within_business_hours: {
+            label: i18n._('Within business hours'),
+            type: FIELD_TYPE.BOOLEAN,
+            operators: FIELD_OPERATORS.BOOLEAN
         }
     }))
 
+    const newConversationFilters = computed(() => ({
+        ...baseAutomationFilters.value,
+        to: {
+            label: i18n._('{count, plural, one {To email address} other {To email addresses}}'),
+            type: FIELD_TYPE.TEXT,
+            operators: FIELD_OPERATORS.TEXT
+        },
+    }))
+
     const conversationFilters = computed(() => ({
-        status: {
-            label: i18n._('{count, plural, one {Status} other {Statuses}}'),
-            type: FIELD_TYPE.SELECT,
-            operators: FIELD_OPERATORS.SELECT,
-            options: cStore.statusOptions
-        },
-        priority: {
-            label: i18n._('{count, plural, one {Priority} other {Priorities}}'),
-            type: FIELD_TYPE.SELECT,
-            operators: FIELD_OPERATORS.SELECT,
-            options: cStore.priorityOptions
-        },
-        assigned_team: {
-            label: i18n._('Assign team'),
-            type: FIELD_TYPE.SELECT,
-            operators: FIELD_OPERATORS.SELECT,
-            entity: 'team'
-        },
-        assigned_user: {
-            label: i18n._('Assign agent'),
-            type: FIELD_TYPE.SELECT,
-            operators: FIELD_OPERATORS.SELECT,
-            entity: 'agent'
-        },
+        ...baseAutomationFilters.value,
         hours_since_created: {
-            label: i18n._('Hours since created'),
-            type: FIELD_TYPE.NUMBER,
+            label: i18n._('Time since created'),
+            type: FIELD_TYPE.DURATION,
             operators: FIELD_OPERATORS.NUMBER
         },
         hours_since_first_reply: {
-            label: i18n._('Hours since first reply'),
-            type: FIELD_TYPE.NUMBER,
+            label: i18n._('Time since first reply'),
+            type: FIELD_TYPE.DURATION,
             operators: FIELD_OPERATORS.NUMBER
         },
         hours_since_last_reply: {
-            label: i18n._('Hours since last reply'),
-            type: FIELD_TYPE.NUMBER,
+            label: i18n._('Time since last reply'),
+            type: FIELD_TYPE.DURATION,
             operators: FIELD_OPERATORS.NUMBER
         },
         hours_since_resolved: {
-            label: i18n._('Hours since resolved'),
-            type: FIELD_TYPE.NUMBER,
+            label: i18n._('Time since resolved'),
+            type: FIELD_TYPE.DURATION,
             operators: FIELD_OPERATORS.NUMBER
         },
         hours_since_last_resolved: {
-            label: i18n._('Hours since last resolved'),
-            type: FIELD_TYPE.NUMBER,
+            label: i18n._('Time since last resolved'),
+            type: FIELD_TYPE.DURATION,
             operators: FIELD_OPERATORS.NUMBER
         },
-        inbox: {
-            label: i18n._('{count, plural, one {Inbox} other {Inboxes}}'),
+        hours_waiting: {
+            label: i18n._('Time waiting for an agent reply'),
+            type: FIELD_TYPE.DURATION,
+            operators: FIELD_OPERATORS.NUMBER_OPTIONAL
+        },
+        hours_since_last_message: {
+            label: i18n._('Time since last public message'),
+            type: FIELD_TYPE.DURATION,
+            operators: FIELD_OPERATORS.NUMBER_OPTIONAL
+        },
+        hours_since_last_incoming: {
+            label: i18n._('Time since last customer message'),
+            type: FIELD_TYPE.DURATION,
+            operators: FIELD_OPERATORS.NUMBER_OPTIONAL
+        },
+        hours_since_last_activity: {
+            label: i18n._('Time since last activity'),
+            type: FIELD_TYPE.DURATION,
+            operators: FIELD_OPERATORS.NUMBER_OPTIONAL
+        },
+        last_message_sender: {
+            label: i18n._('Last public message by'),
             type: FIELD_TYPE.SELECT,
             operators: FIELD_OPERATORS.SELECT,
-            options: iStore.options
+            options: [
+                { label: i18n._('{count, plural, one {Contact} other {Contacts}}'), value: 'contact' },
+                { label: i18n._('{count, plural, one {Agent} other {Agents}}'), value: 'agent' }
+            ]
+        },
+        sla_policy: {
+            label: i18n._('{count, plural, one {SLA policy} other {SLA policies}}'),
+            type: FIELD_TYPE.SELECT,
+            operators: FIELD_OPERATORS.SELECT,
+            options: slaStore.options
+        },
+        sla_breached: {
+            label: i18n._('SLA breached'),
+            type: FIELD_TYPE.BOOLEAN,
+            operators: FIELD_OPERATORS.BOOLEAN
+        },
+        hours_until_sla_deadline: {
+            label: i18n._('Time until next SLA deadline'),
+            type: FIELD_TYPE.DURATION,
+            operators: FIELD_OPERATORS.NUMBER_OPTIONAL
+        },
+        csat_rating: {
+            label: i18n._('CSAT rating'),
+            type: FIELD_TYPE.NUMBER,
+            operators: FIELD_OPERATORS.NUMBER_OPTIONAL
+        },
+        csat_feedback: {
+            label: i18n._('CSAT feedback'),
+            type: FIELD_TYPE.TEXT,
+            operators: FIELD_OPERATORS.TEXT_AUTOMATION,
+            allowCaseSensitive: true
         },
         previous_status: {
             label: i18n._('Previous status'),
@@ -354,7 +435,15 @@ export function useConversationFilters () {
         trigger_webhook: {
             label: i18n._('Trigger webhook'),
             type: FIELD_TYPE.WEBHOOK
-        }
+        },
+        unassign_user: { label: i18n._('Unassign agent') },
+        unassign_team: { label: i18n._('Unassign team') },
+        clear_tags: { label: i18n._('Clear tags') },
+        set_subject: { label: i18n._('Set subject'), type: FIELD_TYPE.TEXT },
+        set_contact_custom_attribute: { label: i18n._('Set contact custom attribute'), type: 'custom_attribute', scope: 'contact' },
+        remove_contact_custom_attribute: { label: i18n._('Remove contact custom attribute'), type: 'custom_attribute', scope: 'contact', remove: true },
+        set_conversation_custom_attribute: { label: i18n._('Set conversation custom attribute'), type: 'custom_attribute', scope: 'conversation' },
+        remove_conversation_custom_attribute: { label: i18n._('Remove conversation custom attribute'), type: 'custom_attribute', scope: 'conversation', remove: true }
     }))
 
     const macroActions = computed(() => ({
@@ -400,5 +489,6 @@ export function useConversationFilters () {
         conversationActions,
         macroActions,
         contactCustomAttributes,
+        conversationCustomAttributes,
     }
 }

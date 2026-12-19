@@ -68,7 +68,9 @@ onMounted(async () => {
     } else if (errorCode === 'inbox_not_found') {
       msg = i18n._('No inbox found with this email to reconnect.')
     } else if (errorCode === 'email_mismatch') {
-      msg = i18n._('The authorized email doesn\'\'t match this inbox. Please authorize with the correct account.')
+      msg = i18n._('The authorized email doesn\'t match this inbox. Please authorize with the correct account.')
+    } else if (errorCode === 'reconnect_not_supported') {
+      msg = i18n._('App-only inboxes don\'t sign in, so they can\'t be reconnected. Update the client secret instead.')
     } else {
       msg = i18n._('Error connecting inbox')
     }

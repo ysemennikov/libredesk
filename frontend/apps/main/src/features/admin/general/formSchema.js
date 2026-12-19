@@ -40,5 +40,6 @@ export const createFormSchema = (i18n) => z.object({
       message: i18n._('Max allowed file upload size should be between 1 and 500 MB')
     }),
   allowed_file_upload_extensions: z.array(z.string()).nullable().optional().default([]),
-  show_conversation_subject: z.boolean().optional()
+  show_conversation_subject: z.boolean().optional(),
+  block_assign_away_reassigning: z.boolean().optional()
 })

@@ -141,23 +141,47 @@ const webhookEvents = ref([
     events: [
       {
         value: 'conversation.created',
-        label: 'Conversation created'
+        label: i18n._('Conversation created')
       },
       {
         value: 'conversation.status_changed',
-        label: 'Conversation status changed'
+        label: i18n._('Conversation status changed')
+      },
+      {
+        value: 'conversation.priority_changed',
+        label: i18n._('Conversation priority changed')
       },
       {
         value: 'conversation.tags_changed',
-        label: 'Conversation tags changed'
+        label: i18n._('Conversation tags changed')
+      },
+      {
+        value: 'conversation.attributes_changed',
+        label: i18n._('Conversation custom attributes changed')
       },
       {
         value: 'conversation.assigned',
-        label: 'Conversation assigned'
+        label: i18n._('Conversation assigned')
+      },
+      {
+        value: 'conversation.team_assigned',
+        label: i18n._('Conversation assigned to a team')
+      },
+      {
+        value: 'conversation.team_unassigned',
+        label: i18n._('Conversation unassigned from a team')
       },
       {
         value: 'conversation.unassigned',
-        label: 'Conversation unassigned'
+        label: i18n._('Conversation unassigned')
+      },
+      {
+        value: 'csat.submitted',
+        label: i18n._('CSAT submitted')
+      },
+      {
+        value: 'ai.handed_off',
+        label: i18n._('AI handed off to a human')
       }
     ]
   },
@@ -166,11 +190,53 @@ const webhookEvents = ref([
     events: [
       {
         value: 'message.created',
-        label: 'Message created'
+        label: i18n._('Message created')
       },
       {
         value: 'message.updated',
-        label: 'Message updated'
+        label: i18n._('Message updated')
+      },
+      {
+        value: 'message.deleted',
+        label: i18n._('Private note deleted')
+      }
+    ]
+  },
+  {
+    name: i18n._('{count, plural, one {Contact} other {Contacts}}'),
+    events: [
+      {
+        value: 'contact.created',
+        label: i18n._('Contact created')
+      },
+      {
+        value: 'contact.updated',
+        label: i18n._('Contact updated')
+      },
+      {
+        value: 'contact.attributes_changed',
+        label: i18n._('Contact custom attributes changed')
+      },
+      {
+        value: 'contact.deleted',
+        label: i18n._('Contact deleted')
+      },
+      {
+        value: 'contact.blocked',
+        label: i18n._('Contact blocked or unblocked')
+      }
+    ]
+  },
+  {
+    name: i18n._('{count, plural, one {SLA} other {SLAs}}'),
+    events: [
+      {
+        value: 'sla.applied',
+        label: i18n._('SLA applied')
+      },
+      {
+        value: 'sla.breached',
+        label: i18n._('SLA breached')
       }
     ]
   }

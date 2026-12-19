@@ -63,22 +63,26 @@ var metricNotificationTypes = map[string]struct{ warning, breach nmodels.Notific
 	MetricResolution:    {nmodels.NotificationTypeSLAResolutionWarn, nmodels.NotificationTypeSLAResolutionBreach},
 }
 
+// templateEmail prints as plain text and keeps .Email.String and .Email.Valid working in saved templates.
+type templateEmail string
+
 type notificationDispatcher interface {
 	Send(nmodels.Notification) ([]nmodels.DeliveryResult, error)
 }
 
 type Manager struct {
-	q                queries
-	lo               *logf.Logger
-	i18n             *gotext.Locale
-	teamStore        teamStore
-	userStore        userStore
-	appSettingsStore appSettingsStore
-	businessHrsStore businessHrsStore
-	template         *template.Manager
-	dispatcher       notificationDispatcher
-	wg               sync.WaitGroup
-	opts             Opts
+	q                 queries
+	lo                *logf.Logger
+	i18n              *gotext.Locale
+	teamStore         teamStore
+	userStore         userStore
+	appSettingsStore  appSettingsStore
+	businessHrsStore  businessHrsStore
+	conversationStore conversationStore
+	template          *template.Manager
+	dispatcher        notificationDispatcher
+	wg                sync.WaitGroup
+	opts              Opts
 }
 
 // Opts defines the options for creating SLA manager.
@@ -118,12 +122,15 @@ type businessHrsStore interface {
 	Get(id int) (bmodels.BusinessHours, error)
 }
 
+type conversationStore interface {
+	SendSLABreachedWebhook(conversationID int, breach models.Breach)
+}
+
 // queries hold prepared SQL queries.
 type queries struct {
 	GetSLAPolicy                      *sqlx.Stmt `query:"get-sla-policy"`
 	GetAllSLAPolicies                 *sqlx.Stmt `query:"get-all-sla-policies"`
-	GetAppliedSLA                     *sqlx.Stmt `query:"get-applied-sla"`
-	GetSLAEvent                       *sqlx.Stmt `query:"get-sla-event"`
+	GetNotificationData               *sqlx.Stmt `query:"get-notification-data"`
 	GetScheduledSLANotifications      *sqlx.Stmt `query:"get-scheduled-sla-notifications"`
 	GetPendingAppliedSLA              *sqlx.Stmt `query:"get-pending-applied-sla"`
 	GetPendingAppliedSLAByConv        *sqlx.Stmt `query:"get-pending-applied-sla-by-conversation"`
@@ -177,6 +184,11 @@ func New(
 		dispatcher:       dispatcher,
 		opts:             opts,
 	}, nil
+}
+
+// SetConversationStore sets the store after creation, since the conversation manager itself needs the SLA manager.
+func (m *Manager) SetConversationStore(store conversationStore) {
+	m.conversationStore = store
 }
 
 // Get retrieves an SLA by ID.
@@ -488,6 +500,7 @@ func (m *Manager) evaluatePendingSLAEvents(ctx context.Context) error {
 				m.lo.Error("error marking SLA event as breached", "error", err)
 				continue
 			}
+			m.sendBreachedWebhook(event.ConversationID, event.SlaPolicyID, event.Type, event.DeadlineAt)
 			settledConvIDs = append(settledConvIDs, event.ConversationID)
 		}
 
@@ -604,28 +617,22 @@ func (m *Manager) SendNotifications(ctx context.Context) error {
 
 // SendNotification sends a SLA notification to agents, a schedule notification is always linked to an applied SLA and optionally to a SLA event.
 func (m *Manager) SendNotification(scheduledNotification models.ScheduledSLANotification) error {
-	var (
-		appliedSLA models.AppliedSLA
-		slaEvent   models.SLAEvent
-	)
-	if scheduledNotification.SlaEventID.Int != 0 {
-		if err := m.q.GetSLAEvent.Get(&slaEvent, scheduledNotification.SlaEventID.Int); err != nil {
-			m.lo.Error("error fetching SLA event", "error", err)
-			return fmt.Errorf("fetching SLA event for notification: %w", err)
-		}
-	}
-	if err := m.q.GetAppliedSLA.Get(&appliedSLA, scheduledNotification.AppliedSLAID); err != nil {
-		m.lo.Error("error fetching applied SLA", "error", err)
-		return fmt.Errorf("fetching applied SLA for notification: %w", err)
+	var alert models.NotificationData
+	if err := m.q.GetNotificationData.Get(&alert, scheduledNotification.AppliedSLAID, scheduledNotification.SlaEventID); err != nil {
+		return fmt.Errorf("fetching SLA notification data: %w", err)
 	}
 
 	// Any status in the resolved category is terminal for SLA tracking.
-	if appliedSLA.ConversationStatusCategory == cstatusmodels.CategoryResolved {
-		m.lo.Debug("marking sla notification as processed as the conversation is in a resolved-category status", "status", appliedSLA.ConversationStatus, "scheduled_notification_id", scheduledNotification.ID)
+	if alert.StatusCategory.String == cstatusmodels.CategoryResolved {
+		m.lo.Debug("marking sla notification as processed as the conversation is in a resolved-category status", "status", alert.Status.String, "scheduled_notification_id", scheduledNotification.ID)
 		if _, err := m.q.UpdateSLANotificationProcessed.Exec(scheduledNotification.ID); err != nil {
 			m.lo.Error("error marking notification as processed", "error", err)
 		}
 		return nil
+	}
+
+	if alert.InboxChannel == "email" && alert.InboxMail != "" {
+		alert.InboxMail, _ = stringutil.ExtractEmail(alert.InboxMail)
 	}
 
 	// Send to all recipients (agents).
@@ -633,28 +640,28 @@ func (m *Manager) SendNotification(scheduledNotification models.ScheduledSLANoti
 		// Check if SLA is already met, if met mark notification as processed and return.
 		switch scheduledNotification.Metric {
 		case MetricFirstResponse:
-			if appliedSLA.FirstResponseMetAt.Valid {
-				m.lo.Debug("skipping notification as first response is already met", "applied_sla_id", appliedSLA.ID)
+			if alert.FirstResponseMetAt.Valid {
+				m.lo.Debug("skipping notification as first response is already met", "applied_sla_id", alert.AppliedSLAID.Int)
 				if _, err := m.q.UpdateSLANotificationProcessed.Exec(scheduledNotification.ID); err != nil {
 					m.lo.Error("error marking notification as processed", "error", err)
 				}
 				continue
 			}
 		case MetricResolution:
-			if appliedSLA.ResolutionMetAt.Valid {
-				m.lo.Info("skipping notification as resolution is already met", "applied_sla_id", appliedSLA.ID)
+			if alert.ResolutionMetAt.Valid {
+				m.lo.Info("skipping notification as resolution is already met", "applied_sla_id", alert.AppliedSLAID.Int)
 				if _, err := m.q.UpdateSLANotificationProcessed.Exec(scheduledNotification.ID); err != nil {
 					m.lo.Error("error marking notification as processed", "error", err)
 				}
 				continue
 			}
 		case MetricNextResponse:
-			if slaEvent.ID == 0 {
+			if !scheduledNotification.SlaEventID.Valid || !alert.NextResponseDueAt.Valid {
 				m.lo.Warn("next response SLA event not found", "scheduled_notification_id", scheduledNotification.ID)
 				return fmt.Errorf("next response SLA event not found for notification: %d", scheduledNotification.ID)
 			}
-			if slaEvent.MetAt.Valid {
-				m.lo.Info("skipping notification as next response is already met", "applied_sla_id", appliedSLA.ID)
+			if alert.NextResponseMetAt.Valid {
+				m.lo.Info("skipping notification as next response is already met", "applied_sla_id", alert.AppliedSLAID.Int)
 				if _, err := m.q.UpdateSLANotificationProcessed.Exec(scheduledNotification.ID); err != nil {
 					m.lo.Error("error marking notification as processed", "error", err)
 				}
@@ -668,7 +675,7 @@ func (m *Manager) SendNotification(scheduledNotification models.ScheduledSLANoti
 		// Get recipient agent, recipient can be a specific agent or assigned user.
 		recipientID, err := strconv.Atoi(recipientS)
 		if recipientS == "assigned_user" {
-			recipientID = appliedSLA.ConversationAssignedUserID.Int
+			recipientID = alert.AssignedUserID.Int
 		} else if err != nil {
 			m.lo.Error("error parsing recipient ID", "error", err, "recipient_id", recipientS)
 			continue
@@ -682,6 +689,9 @@ func (m *Manager) SendNotification(scheduledNotification models.ScheduledSLANoti
 		agent, err := m.userStore.GetAgent(recipientID, "")
 		if err != nil {
 			m.lo.Error("error fetching agent for SLA notification", "recipient_id", recipientID, "error", err)
+			continue
+		}
+		if !agent.Enabled {
 			continue
 		}
 
@@ -712,14 +722,14 @@ func (m *Manager) SendNotification(scheduledNotification models.ScheduledSLANoti
 
 		switch scheduledNotification.Metric {
 		case MetricFirstResponse:
-			dueIn = getFriendlyDuration(appliedSLA.FirstResponseDeadlineAt.Time)
-			overdueBy = getFriendlyDuration(appliedSLA.FirstResponseBreachedAt.Time)
+			dueIn = getFriendlyDuration(alert.FirstResponseDueAt.Time)
+			overdueBy = getFriendlyDuration(alert.FirstResponseBreachedAt.Time)
 		case MetricResolution:
-			dueIn = getFriendlyDuration(appliedSLA.ResolutionDeadlineAt.Time)
-			overdueBy = getFriendlyDuration(appliedSLA.ResolutionBreachedAt.Time)
+			dueIn = getFriendlyDuration(alert.ResolutionDueAt.Time)
+			overdueBy = getFriendlyDuration(alert.ResolutionBreachedAt.Time)
 		case MetricNextResponse:
-			dueIn = getFriendlyDuration(slaEvent.DeadlineAt)
-			overdueBy = getFriendlyDuration(slaEvent.BreachedAt.Time)
+			dueIn = getFriendlyDuration(alert.NextResponseDueAt.Time)
+			overdueBy = getFriendlyDuration(alert.NextResponseBreachedAt.Time)
 		default:
 			m.lo.Error("unknown metric type", "metric", scheduledNotification.Metric)
 			return fmt.Errorf("unknown metric type: %s", scheduledNotification.Metric)
@@ -732,7 +742,7 @@ func (m *Manager) SendNotification(scheduledNotification models.ScheduledSLANoti
 		}
 
 		recipient := nmodels.Recipient{UserID: recipientID}
-		data := slaNotificationTemplateData(appliedSLA, agent, metricLabel, dueIn, overdueBy)
+		data := m.slaNotificationTemplateData(alert.Conversation, agent, metricLabel, dueIn, overdueBy)
 		content, subject, err := m.template.RenderStoredEmailTemplate(tmpl, data)
 
 		if err != nil {
@@ -750,10 +760,7 @@ func (m *Manager) SendNotification(scheduledNotification models.ScheduledSLANoti
 			notifType = metricNotificationTypes[scheduledNotification.Metric].breach
 		}
 
-		notificationTitle := m.i18n.Get("SLA %[1]s: %[2]s for #%[3]s",
-			scheduledNotification.NotificationType,
-			metricLabel,
-			appliedSLA.ConversationReferenceNumber)
+		notificationTitle := m.i18n.Get("SLA %[1]s: %[2]s for #%[3]s", scheduledNotification.NotificationType, metricLabel, alert.ReferenceNumber)
 
 		var notificationBody string
 		if scheduledNotification.NotificationType == NotificationTypeBreach {
@@ -767,8 +774,8 @@ func (m *Manager) SendNotification(scheduledNotification models.ScheduledSLANoti
 			Recipients:       []nmodels.Recipient{recipient},
 			Title:            notificationTitle,
 			Body:             null.StringFrom(notificationBody),
-			ConversationID:   null.IntFrom(appliedSLA.ConversationID),
-			ConversationUUID: appliedSLA.ConversationUUID,
+			ConversationID:   null.IntFrom(alert.ID),
+			ConversationUUID: alert.UUID,
 		}); err != nil {
 			// The retry must not re-notify recipients that already got this alert.
 			if _, uerr := m.q.UpdateSLANotificationRecipients.Exec(scheduledNotification.ID, scheduledNotification.Recipients[i:]); uerr != nil {
@@ -938,7 +945,7 @@ func (m *Manager) evaluateSLA(appliedSLA models.AppliedSLA) (bool, error) {
 		now := time.Now()
 		if !metAt.Valid && now.After(deadline) {
 			m.lo.Debug("SLA breached as current time is after deadline", "deadline", deadline, "now", now, "metric", metric)
-			if err := m.handleSLABreach(appliedSLA.ID, appliedSLA.SLAPolicyID, metric); err != nil {
+			if err := m.handleSLABreach(appliedSLA, metric, deadline); err != nil {
 				return fmt.Errorf("updating SLA breach timestamp: %w", err)
 			}
 			changed = true
@@ -948,7 +955,7 @@ func (m *Manager) evaluateSLA(appliedSLA models.AppliedSLA) (bool, error) {
 		if metAt.Valid {
 			if metAt.Time.After(deadline) {
 				m.lo.Debug("SLA breached as met_at is after deadline", "deadline", deadline, "met_at", metAt.Time, "metric", metric)
-				if err := m.handleSLABreach(appliedSLA.ID, appliedSLA.SLAPolicyID, metric); err != nil {
+				if err := m.handleSLABreach(appliedSLA, metric, deadline); err != nil {
 					return fmt.Errorf("updating SLA breach: %w", err)
 				}
 				changed = true
@@ -993,13 +1000,18 @@ func (m *Manager) evaluateSLA(appliedSLA models.AppliedSLA) (bool, error) {
 
 // handleSLABreach processes a breach for the given SLA metric on an applied SLA.
 // It updates the breach timestamp and schedules breach notifications if applicable.
-func (m *Manager) handleSLABreach(appliedSLAID, slaPolicyID int, metric string) error {
-	if _, err := m.q.UpdateAppliedSLABreachedAt.Exec(appliedSLAID, metric); err != nil {
+func (m *Manager) handleSLABreach(appliedSLA models.AppliedSLA, metric string, deadline time.Time) error {
+	res, err := m.q.UpdateAppliedSLABreachedAt.Exec(appliedSLA.ID, metric)
+	if err != nil {
 		return err
 	}
+	if rows, _ := res.RowsAffected(); rows == 0 {
+		return nil
+	}
+	m.sendBreachedWebhook(appliedSLA.ConversationID, appliedSLA.SLAPolicyID, metric, deadline)
 
 	// Schedule notification for the breach if there are any.
-	sla, err := m.Get(slaPolicyID)
+	sla, err := m.Get(appliedSLA.SLAPolicyID)
 	if err != nil {
 		m.lo.Error("error fetching SLA for scheduling breach notification", "error", err)
 		return err
@@ -1013,12 +1025,24 @@ func (m *Manager) handleSLABreach(appliedSLAID, slaPolicyID int, metric string) 
 	}
 
 	// Create notification schedule.
-	m.createNotificationSchedule(sla.Notifications, appliedSLAID, null.Int{}, Deadlines{}, Breaches{
+	m.createNotificationSchedule(sla.Notifications, appliedSLA.ID, null.Int{}, Deadlines{}, Breaches{
 		FirstResponse: firstResponse,
 		Resolution:    resolution,
 	})
 
 	return nil
+}
+
+func (m *Manager) sendBreachedWebhook(conversationID, slaPolicyID int, metric string, deadline time.Time) {
+	if m.conversationStore == nil {
+		return
+	}
+	m.conversationStore.SendSLABreachedWebhook(conversationID, models.Breach{
+		SLAPolicyID: slaPolicyID,
+		Metric:      metric,
+		DeadlineAt:  deadline,
+		BreachedAt:  time.Now().UTC(),
+	})
 }
 
 // recomputeDeadlinesInBatches recomputes in fixed-size batches to bound the row lock each transaction holds.
@@ -1031,18 +1055,9 @@ func (m *Manager) recomputeDeadlinesInBatches(conversationIDs []int) {
 	}
 }
 
-func slaNotificationTemplateData(appliedSLA models.AppliedSLA, recipient umodels.User, metric, dueIn, overdueBy string) map[string]any {
-	conversation := cmodels.Conversation{
-		ReferenceNumber: appliedSLA.ConversationReferenceNumber,
-		Subject:         null.StringFrom(appliedSLA.ConversationSubject),
-		Priority:        appliedSLA.ConversationPriority,
-		UUID:            appliedSLA.ConversationUUID,
-		InboxName:       appliedSLA.ConversationInboxName,
-		InboxChannel:    appliedSLA.ConversationInboxChannel,
-		Contact:         appliedSLA.ConversationContact,
-	}
-	data := template.BuildConversationData(conversation, recipient, umodels.User{} /** author **/)
-	data["Recipient"].(map[string]any)["Email"] = recipient.Email
+func (m *Manager) slaNotificationTemplateData(conversation cmodels.Conversation, recipient umodels.User, metric, dueIn, overdueBy string) map[string]any {
+	data := m.template.BuildConversationData(conversation, recipient, umodels.User{} /** author **/)
+	data["Recipient"].(map[string]any)["Email"] = templateEmail(recipient.Email.String)
 	data["Author"].(map[string]any)["FullName"] = ""
 	data["SLA"] = map[string]any{
 		"DueIn":     dueIn,
@@ -1051,3 +1066,7 @@ func slaNotificationTemplateData(appliedSLA models.AppliedSLA, recipient umodels
 	}
 	return data
 }
+
+func (e templateEmail) String() string { return string(e) }
+
+func (e templateEmail) Valid() bool { return e != "" }

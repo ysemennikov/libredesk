@@ -39,7 +39,6 @@ export const adminNavItems = [
   },
   {
     titleMessage: msg({ message: '{count, plural, one {Help center} other {Help centers}}' }),
-    badge: 'BETA',
     children: [
       {
         titleMessage: msg({ message: '{count, plural, one {Help center} other {Help centers}}' }),

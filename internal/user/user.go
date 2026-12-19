@@ -2,6 +2,7 @@
 package user
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -24,6 +25,7 @@ import (
 	rmodels "github.com/abhinavxd/libredesk/internal/role/models"
 	"github.com/abhinavxd/libredesk/internal/stringutil"
 	"github.com/abhinavxd/libredesk/internal/user/models"
+	wmodels "github.com/abhinavxd/libredesk/internal/webhook/models"
 	"github.com/jmoiron/sqlx"
 	"github.com/leonelquinteros/gotext"
 	"github.com/lib/pq"
@@ -58,6 +60,7 @@ type Manager struct {
 	i18n         *gotext.Locale
 	q            queries
 	db           *sqlx.DB
+	webhookStore webhookStore
 	agentCache   map[int]cachedAgent
 	agentCacheMu sync.RWMutex
 
@@ -70,10 +73,16 @@ type cachedAgent struct {
 	expiresAt time.Time
 }
 
-// Opts contains options for initializing the Manager.
+type webhookStore interface {
+	HasSubscribers(event wmodels.WebhookEvent) bool
+	TriggerEvent(event wmodels.WebhookEvent, data any)
+}
+
+// Opts contains options for initializing the Manager. Contact events are not sent when Webhook is nil.
 type Opts struct {
-	DB *sqlx.DB
-	Lo *logf.Logger
+	DB      *sqlx.DB
+	Lo      *logf.Logger
+	Webhook webhookStore
 }
 
 // queries contains prepared SQL queries.
@@ -84,6 +93,7 @@ type queries struct {
 	GetUserIDsByRole                 *sqlx.Stmt `query:"get-user-ids-by-role"`
 	GetUserByExternalID              *sqlx.Stmt `query:"get-user-by-external-id"`
 	GetUsersCompact                  string     `query:"get-users-compact"`
+	GetUsersPageBase                 string     `query:"get-users-page-base"`
 	GetAgentsCompact                 *sqlx.Stmt `query:"get-agents-compact"`
 	GetAgentsCompactByIDs            *sqlx.Stmt `query:"get-agents-compact-by-ids"`
 	UpdateContact                    *sqlx.Stmt `query:"update-contact"`
@@ -91,9 +101,12 @@ type queries struct {
 	UpdateAgent                      *sqlx.Stmt `query:"update-agent"`
 	UpdateCustomAttributes           *sqlx.Stmt `query:"update-custom-attributes"`
 	UpsertCustomAttributes           *sqlx.Stmt `query:"upsert-custom-attributes"`
+	MergeCustomAttributes            *sqlx.Stmt `query:"merge-custom-attributes"`
+	RemoveCustomAttribute            *sqlx.Stmt `query:"remove-custom-attribute"`
 	UpdateAvatar                     *sqlx.Stmt `query:"update-avatar"`
 	UpdateAvailability               *sqlx.Stmt `query:"update-availability"`
 	UpdateLastActiveAt               *sqlx.Stmt `query:"update-last-active-at"`
+	UpdateWidgetLastActiveAt         *sqlx.Stmt `query:"update-widget-last-active-at"`
 	UpdateInactiveOffline            *sqlx.Stmt `query:"update-inactive-offline"`
 	SetAgentOffline                  *sqlx.Stmt `query:"set-agent-offline"`
 	GetAvailabilityStatus            *sqlx.Stmt `query:"get-availability-status"`
@@ -113,17 +126,25 @@ type queries struct {
 	IsEmailBlocked                   *sqlx.Stmt `query:"is-email-blocked"`
 	SetExternalUserID                *sqlx.Stmt `query:"set-external-user-id"`
 	SetContactPhoneIfMissing         *sqlx.Stmt `query:"set-contact-phone-if-missing"`
+	UpdateChannelUsername            *sqlx.Stmt `query:"update-channel-username"`
 	UpdateContactNameIfDefault       *sqlx.Stmt `query:"update-contact-name-if-default"`
 	GetContactIDByChannelIdentity    *sqlx.Stmt `query:"get-contact-id-by-channel-identity"`
 	GetChannelIdentitiesByContact    *sqlx.Stmt `query:"get-channel-identities-by-contact"`
-	GetChannelIdentity               *sqlx.Stmt `query:"get-channel-identity"`
-	InsertChannelIdentity            *sqlx.Stmt `query:"insert-channel-identity"`
-	UpdateChannelIdentity            *sqlx.Stmt `query:"update-channel-identity"`
+	FindContactsByChannelIdentities  *sqlx.Stmt `query:"find-contacts-by-channel-identities"`
+	GetChannelRecipient              *sqlx.Stmt `query:"get-channel-recipient"`
+	FindContactsForIdentityChange    *sqlx.Stmt `query:"find-contacts-for-identity-change"`
+	ResolveHistoricalSender          *sqlx.Stmt `query:"resolve-historical-sender"`
+	LinkChannelReceipt               *sqlx.Stmt `query:"link-channel-receipt"`
+	RegisterChannelAccount           *sqlx.Stmt `query:"register-channel-account"`
+	ActivateChannelIdentity          *sqlx.Stmt `query:"activate-channel-identity"`
+	RetireWhatsAppPhoneNumbers       *sqlx.Stmt `query:"retire-whatsapp-phone-numbers"`
+	RetireChannelIdentity            *sqlx.Stmt `query:"retire-channel-identity"`
 	UpsertContactWithChannelIdentity *sqlx.Stmt `query:"upsert-contact-with-channel-identity"`
 	DeleteOrphanedContact            *sqlx.Stmt `query:"delete-orphaned-contact"`
 	InsertNote                       *sqlx.Stmt `query:"insert-note"`
 	InsertVisitor                    *sqlx.Stmt `query:"insert-visitor"`
 	GetVisitorByEmail                *sqlx.Stmt `query:"get-visitor-by-email"`
+	UpdateVisitorEmail               *sqlx.Stmt `query:"update-visitor-email"`
 	UpgradeVisitorToContact          *sqlx.Stmt `query:"upgrade-visitor-to-contact"`
 	ToggleEnable                     *sqlx.Stmt `query:"toggle-enable"`
 
@@ -146,6 +167,7 @@ func New(i18n *gotext.Locale, opts Opts) (*Manager, error) {
 		return nil, fmt.Errorf("error scanning SQL file: %w", err)
 	}
 	return &Manager{
+		webhookStore:      opts.Webhook,
 		q:                 q,
 		lo:                opts.Lo,
 		i18n:              i18n,
@@ -291,32 +313,48 @@ func (u *Manager) GetVisitorByEmail(email string) (models.User, error) {
 	return user, nil
 }
 
-// UpgradeVisitorToContact changes a visitor's type to contact.
-func (u *Manager) UpgradeVisitorToContact(visitorID int) error {
-	if _, err := u.q.UpgradeVisitorToContact.Exec(visitorID); err != nil {
-		u.lo.Error("error upgrading visitor to contact", "visitor_id", visitorID, "error", err)
-		return fmt.Errorf("upgrading visitor to contact: %w", err)
+// UpdateVisitorEmail rejects changes if the visitor became a contact during an assistant run.
+func (u *Manager) UpdateVisitorEmail(id int, email string) error {
+	var changed bool
+	if err := u.q.UpdateVisitorEmail.Get(&changed, id, email); err != nil {
+		return err
+	}
+	if changed {
+		u.SendContactWebhook(wmodels.EventContactUpdated, id)
 	}
 	return nil
 }
 
-// SetExternalUserID sets the external_user_id on an existing contact, reporting whether a row was updated.
-func (u *Manager) SetExternalUserID(id int, externalUserID string) (bool, error) {
-	res, err := u.q.SetExternalUserID.Exec(id, externalUserID)
+// UpgradeVisitorToContact reports whether the visitor still matched the reply address and was upgraded.
+func (u *Manager) UpgradeVisitorToContact(visitorID int, email string) (bool, error) {
+	res, err := u.q.UpgradeVisitorToContact.Exec(visitorID, email)
 	if err != nil {
-		u.lo.Error("error setting external user ID", "id", id, "external_user_id", externalUserID, "error", err)
-		return false, fmt.Errorf("setting external user ID: %w", err)
+		u.lo.Error("error upgrading visitor to contact", "visitor_id", visitorID, "error", err)
+		return false, fmt.Errorf("upgrading visitor to contact: %w", err)
 	}
 	rows, err := res.RowsAffected()
 	if err != nil {
-		return false, fmt.Errorf("setting external user ID: %w", err)
+		return false, fmt.Errorf("upgrading visitor to contact: %w", err)
+	}
+	if rows > 0 {
+		u.SendContactWebhook(wmodels.EventContactUpdated, visitorID)
 	}
 	return rows > 0, nil
 }
 
+// SetExternalUserID sets the external_user_id on an existing contact, reporting whether a row was updated.
+func (u *Manager) SetExternalUserID(id int, externalUserID string) (bool, error) {
+	found, err := u.updateContactRow(wmodels.EventContactUpdated, u.q.SetExternalUserID, id, externalUserID)
+	if err != nil {
+		u.lo.Error("error setting external user ID", "id", id, "external_user_id", externalUserID, "error", err)
+		return false, fmt.Errorf("setting external user ID: %w", err)
+	}
+	return found, nil
+}
+
 // UpdateAvatar updates the user avatar.
 func (u *Manager) UpdateAvatar(id int, path string) error {
-	if _, err := u.q.UpdateAvatar.Exec(id, null.NewString(path, path != "")); err != nil {
+	if _, err := u.updateContactRow(wmodels.EventContactUpdated, u.q.UpdateAvatar, id, null.NewString(path, path != "")); err != nil {
 		u.lo.Error("error updating user avatar", "error", err)
 		return envelope.NewError(envelope.GeneralError, u.i18n.Get("Something went wrong"), nil)
 	}
@@ -397,6 +435,15 @@ func (u *Manager) UpdateLastActive(id int) (wasOffline bool, err error) {
 	return wasOffline, nil
 }
 
+// UpdateWidgetLastActive returns sql.ErrNoRows if the socket no longer matches an enabled visitor or contact.
+func (u *Manager) UpdateWidgetLastActive(id int, externalUserID string) (wasOffline bool, err error) {
+	err = u.q.UpdateWidgetLastActiveAt.Get(&wasOffline, id, externalUserID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		u.lo.Error("error updating widget user activity", "user_id", id, "error", err)
+	}
+	return wasOffline, err
+}
+
 // IsOffline returns true if the user's availability status is offline.
 func (u *Manager) IsOffline(id int) bool {
 	var status string
@@ -414,14 +461,34 @@ func (u *Manager) SaveCustomAttributes(id int, customAttributes map[string]any, 
 		u.lo.Error("error marshalling custom attributes", "error", err)
 		return envelope.NewError(envelope.GeneralError, u.i18n.Get("Something went wrong"), nil)
 	}
-	var execErr error
+	stmt := u.q.UpsertCustomAttributes
 	if replace {
-		_, execErr = u.q.UpdateCustomAttributes.Exec(id, jsonb)
-	} else {
-		_, execErr = u.q.UpsertCustomAttributes.Exec(id, jsonb)
+		stmt = u.q.UpdateCustomAttributes
 	}
-	if execErr != nil {
-		u.lo.Error("error saving custom attributes", "error", execErr)
+	if _, err := u.updateContactRow(wmodels.EventContactAttributesChanged, stmt, id, jsonb); err != nil {
+		u.lo.Error("error saving custom attributes", "error", err)
+		return envelope.NewError(envelope.GeneralError, u.i18n.Get("Something went wrong"), nil)
+	}
+	return nil
+}
+
+// MergeCustomAttributes merges the given attributes into the saved ones and removes those sent as nil.
+func (u *Manager) MergeCustomAttributes(id int, customAttributes map[string]any) error {
+	jsonb, err := json.Marshal(customAttributes)
+	if err != nil {
+		u.lo.Error("error marshalling custom attributes", "error", err)
+		return envelope.NewError(envelope.GeneralError, u.i18n.Get("Something went wrong"), nil)
+	}
+	if _, err := u.updateContactRow(wmodels.EventContactAttributesChanged, u.q.MergeCustomAttributes, id, jsonb); err != nil {
+		u.lo.Error("error merging custom attributes", "error", err)
+		return envelope.NewError(envelope.GeneralError, u.i18n.Get("Something went wrong"), nil)
+	}
+	return nil
+}
+
+func (u *Manager) RemoveCustomAttribute(id int, key string) error {
+	if _, err := u.updateContactRow(wmodels.EventContactAttributesChanged, u.q.RemoveCustomAttribute, id, key); err != nil {
+		u.lo.Error("error removing custom attribute", "error", err)
 		return envelope.NewError(envelope.GeneralError, u.i18n.Get("Something went wrong"), nil)
 	}
 	return nil
@@ -429,9 +496,13 @@ func (u *Manager) SaveCustomAttributes(id int, customAttributes map[string]any, 
 
 // ToggleEnabled toggles the enabled status of an user.
 func (u *Manager) ToggleEnabled(id int, typ string, enabled bool) error {
-	if _, err := u.q.ToggleEnable.Exec(id, typ, enabled); err != nil {
+	res, err := u.q.ToggleEnable.Exec(id, typ, enabled)
+	if err != nil {
 		u.lo.Error("error toggling user enabled status", "error", err)
 		return envelope.NewError(envelope.GeneralError, u.i18n.Get("Something went wrong"), nil)
+	}
+	if rows, _ := res.RowsAffected(); rows > 0 {
+		u.SendContactWebhook(wmodels.EventContactBlocked, id)
 	}
 	return nil
 }
@@ -505,13 +576,44 @@ func (u *Manager) RevokeAPIKey(userID int) error {
 	return nil
 }
 
-// MergeVisitorToContact transfers conversations from visitor to contact and deletes the visitor.
-func (u *Manager) MergeVisitorToContact(visitorID, contactID int) error {
-	if _, err := u.q.MergeVisitorToContact.Exec(visitorID, contactID); err != nil {
-		u.lo.Error("error merging visitor to contact", "visitor_id", visitorID, "contact_id", contactID, "error", err)
-		return fmt.Errorf("merging visitor to contact: %w", err)
+// MergeVisitorToContact reports whether an active visitor was merged into the contact.
+func (u *Manager) MergeVisitorToContact(visitorID, contactID int) (bool, error) {
+	// The merge deletes the visitor, so its details are read first.
+	var (
+		visitor    models.User
+		visitorErr error
+		notify     = u.hasSubscribers(wmodels.EventContactDeleted)
+	)
+	if notify {
+		visitor, visitorErr = u.GetVisitor(visitorID)
 	}
-	return nil
+	var merged bool
+	if err := u.q.MergeVisitorToContact.Get(&merged, visitorID, contactID); err != nil {
+		return false, fmt.Errorf("merging visitor to contact: %w", err)
+	}
+	if merged && notify && visitorErr == nil {
+		u.sendContactDeletedWebhook(visitor, contactID)
+	}
+	return merged, nil
+}
+
+// SendContactWebhook sends the stored contact with the event, and does nothing for agents and AI assistants.
+func (u *Manager) SendContactWebhook(event wmodels.WebhookEvent, id int) {
+	if !u.hasSubscribers(event) {
+		return
+	}
+	contact, err := u.GetContactOrVisitor(id, "" /** email **/)
+	if err != nil {
+		return
+	}
+	payload := map[string]any{"contact_id": id, "contact": contact}
+	switch event {
+	case wmodels.EventContactBlocked:
+		payload["blocked"] = !contact.Enabled
+	case wmodels.EventContactAttributesChanged:
+		payload["custom_attributes"] = contact.CustomAttributes
+	}
+	u.webhookStore.TriggerEvent(event, payload)
 }
 
 func (u *Manager) GetUserIDsByRole(roleID int) ([]int, error) {
@@ -627,10 +729,9 @@ func updateSystemUserPassword(db *sqlx.DB, hashedPassword []byte) (int, error) {
 }
 
 // makeUserListQuery generates a query to fetch users based on the provided filters.
-func (u *Manager) makeUserListQuery(page, pageSize int, userTypes []string, order, orderBy, filtersJSON, location string) (string, []interface{}, error) {
-	var qArgs []any
-	qArgs = append(qArgs, pq.Array(userTypes))
-	return dbutil.BuildPaginatedQuery(u.q.GetUsersCompact, qArgs, dbutil.PaginationOptions{
+func (u *Manager) makeUserListQuery(page, pageSize int, userTypes []string, order, orderBy, filtersJSON, location string) (string, []any, error) {
+	pageBase := fmt.Sprintf(u.q.GetUsersPageBase, cmp.Or(orderBy, "NULL"))
+	return dbutil.BuildCountedPaginatedQuery(u.q.GetUsersCompact, pageBase, []any{pq.Array(userTypes)}, dbutil.PaginationOptions{
 		Order:    order,
 		OrderBy:  orderBy,
 		Page:     page,
@@ -691,4 +792,33 @@ func renderUserFullNameFilter(operator, value string, paramIndex int) (string, [
 	default:
 		return "", nil, fmt.Errorf("invalid operator for full name: %s", operator)
 	}
+}
+
+// updateContactRow sends the event if the update changed any value, and reports whether the row exists.
+func (u *Manager) updateContactRow(event wmodels.WebhookEvent, stmt *sqlx.Stmt, id int, args ...any) (bool, error) {
+	var changed bool
+	if err := stmt.Get(&changed, append([]any{id}, args...)...); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	if changed {
+		u.SendContactWebhook(event, id)
+	}
+	return true, nil
+}
+
+// hasSubscribers reports whether a webhook wants the event, and is false when no webhook store is set.
+func (u *Manager) hasSubscribers(event wmodels.WebhookEvent) bool {
+	return u.webhookStore != nil && u.webhookStore.HasSubscribers(event)
+}
+
+// sendContactDeletedWebhook takes the details read before the delete. mergedIntoID is 0 unless the visitor was merged into a contact.
+func (u *Manager) sendContactDeletedWebhook(contact models.User, mergedIntoID int) {
+	u.webhookStore.TriggerEvent(wmodels.EventContactDeleted, map[string]any{
+		"contact_id":     contact.ID,
+		"merged_into_id": null.NewInt(mergedIntoID, mergedIntoID > 0),
+		"contact":        contact,
+	})
 }

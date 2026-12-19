@@ -14,7 +14,7 @@
           {{ i18n._('Select how you want to connect your email account') }}
         </p>
       </div>
-      <div class="grid gap-3 sm:grid-cols-3">
+      <div class="grid gap-3 sm:grid-cols-2">
         <Button
           v-for="provider in setupProviders"
           :key="provider.value"
@@ -61,7 +61,29 @@
         </Button>
       </div>
 
+      <div
+        v-show="isAppOnlyInbox && !isNewForm"
+        class="flex flex-wrap items-start gap-3 rounded-md border p-4"
+        data-testid="app-only-status"
+      >
+        <CheckCircle2 class="size-5 shrink-0 text-success" aria-hidden="true" />
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold text-foreground">{{ i18n._('Microsoft (app-only)') }}</p>
+          <p class="break-all ui-description">{{ oauthEmail }}</p>
+        </div>
+      </div>
+
       <section class="space-y-4">
+        <FormField v-slot="{ componentField, handleChange, meta }" name="enabled">
+          <FormItem>
+            <SwitchField
+              :title="i18n._('Enabled')"
+              :description="i18n._('Toggle scanning inbox and sending out messages.')"
+              :checked="componentField.modelValue"
+              @update:checked="(v) => handleChange(v, meta.validated)"
+            />
+          </FormItem>
+        </FormField>
         <div class="grid gap-4 sm:grid-cols-2">
           <FormField v-slot="{ componentField, handleChange, meta }" name="name">
             <FormItem>
@@ -97,16 +119,71 @@
             </FormItem>
           </FormField>
         </div>
-        <FormField v-slot="{ componentField, handleChange, meta }" name="enabled">
-          <FormItem>
-            <SwitchField
-              :title="i18n._('Enabled')"
-              :description="i18n._('Toggle scanning inbox and sending out messages.')"
-              :checked="componentField.modelValue"
-              @update:checked="(v) => handleChange(v, meta.validated)"
-            />
-          </FormItem>
-        </FormField>
+      </section>
+
+      <section
+        v-if="isAppOnlyInbox"
+        class="space-y-4 border-t pt-6"
+        data-section="app-only"
+        aria-labelledby="inbox-app-only-heading"
+      >
+        <div class="space-y-1.5">
+          <h3 id="inbox-app-only-heading" class="ui-heading">
+            {{ i18n._('Microsoft Entra app') }}
+          </h3>
+          <p class="ui-description">{{ i18n._('The app needs the IMAP.AccessAsApp and SMTP.SendAsApp application permissions, and access to this mailbox in Exchange Online. Use the shared mailbox address as the IMAP and SMTP username.') }}</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <FormField v-slot="{ componentField, handleChange, meta }" name="oauth.tenant_id">
+            <FormItem>
+              <FormLabel>{{ i18n._('Tenant ID') }}</FormLabel>
+              <FormControl>
+                <Input
+                  type="text"
+                  placeholder="contoso.onmicrosoft.com"
+                  :name="componentField.name"
+                  :model-value="componentField.modelValue"
+                  @update:model-value="(v) => handleChange(v, meta.validated)"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+          <FormField v-slot="{ componentField, handleChange, meta }" name="oauth.client_id">
+            <FormItem>
+              <FormLabel>{{ i18n._('Client ID') }}</FormLabel>
+              <FormControl>
+                <Input
+                  type="text"
+                  :placeholder="i18n._('Enter your OAuth client ID')"
+                  :name="componentField.name"
+                  :model-value="componentField.modelValue"
+                  @update:model-value="(v) => handleChange(v, meta.validated)"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+          <FormField v-slot="{ componentField, handleChange, meta }" name="oauth.client_secret">
+            <FormItem>
+              <FormLabel>{{ i18n._('Client secret') }}</FormLabel>
+              <FormControl>
+                <Input
+                  type="password"
+                  autocomplete="new-password"
+                  :placeholder="i18n._('Enter your OAuth client secret')"
+                  :name="componentField.name"
+                  :model-value="componentField.modelValue"
+                  @update:model-value="(v) => handleChange(v, meta.validated)"
+                />
+              </FormControl>
+              <FormDescription v-if="!isNewForm">
+                {{ i18n._('Leave unchanged to keep the saved secret.') }}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+        </div>
       </section>
 
       <section
@@ -208,7 +285,7 @@
             {{ i18n._('IMAP Configuration') }}
           </AccordionTrigger>
           <AccordionContent force-mount class="space-y-4 pb-6 pt-1">
-            <!-- OAuth inboxes always receive over IMAP. -->
+            <!-- Delegated OAuth inboxes always receive over IMAP. -->
             <FormField
               v-if="!isOAuthInbox"
               v-slot="{ componentField, handleChange, meta }"
@@ -304,7 +381,7 @@
                   </FormItem>
                 </FormField>
                 <FormField v-slot="{ componentField, handleChange, meta }" name="imap.password">
-                  <FormItem>
+                  <FormItem v-show="!isAppOnlyInbox">
                     <FormLabel>{{ i18n.ngettext('Password', 'Passwords', 1) }}</FormLabel>
                     <FormControl>
                       <Input
@@ -494,7 +571,7 @@
                 </FormItem>
               </FormField>
               <FormField v-slot="{ componentField, handleChange, meta }" name="smtp.password">
-                <FormItem>
+                <FormItem v-show="!isAppOnlyInbox">
                   <FormLabel>{{ i18n.ngettext('Password', 'Passwords', 1) }}</FormLabel>
                   <FormControl>
                     <Input
@@ -611,7 +688,11 @@
                       v-slot="{ componentField, handleChange, meta }"
                       name="smtp.auth_protocol"
                     >
-                      <FormItem v-show="!isOAuthInbox || form.errors.value['smtp.auth_protocol']">
+                      <FormItem
+                        v-show="
+                          (!isOAuthInbox && !isAppOnlyInbox) || form.errors.value['smtp.auth_protocol']
+                        "
+                      >
                         <FormLabel>{{ i18n._('Authentication Protocol') }}</FormLabel>
                         <FormControl>
                           <Select
@@ -690,7 +771,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
               <FormField v-slot="{ componentField, handleChange, meta }" name="from_name_template">
                 <FormItem>
-                  <div class="flex items-center gap-1">
+                  <div class="flex h-5 items-center gap-1">
                     <FormLabel>{{ i18n._('From display name template (optional)') }}</FormLabel>
                     <HelpPopover :text="fromNameVariablesHelp" />
                   </div>
@@ -728,59 +809,117 @@
                 </FormItem>
               </FormField>
             </div>
-            <FormField
-              v-slot="{ componentField, handleChange, meta }"
-              name="enable_plus_addressing"
-            >
-              <FormItem>
-                <SwitchField
-                  :title="i18n._('Enable plus addressing')"
-                  :description="i18n._('Improves conversation threading but requires provider support (e.g., Gmail, Microsoft 365).')"
-                  :checked="componentField.modelValue"
-                  :disabled="isMicrosoftInbox && componentField.modelValue"
-                  @update:checked="(v) => handleChange(v, meta.validated)"
-                />
-                <p
-                  v-show="isMicrosoftInbox"
-                  :class="AUTH_HINT_CLASS"
-                >
-                  <Lightbulb class="size-4 shrink-0" aria-hidden="true" />
-                  <span>{{ i18n._('Required for Microsoft inboxes to thread replies correctly.') }}</span>
-                </p>
-              </FormItem>
-            </FormField>
-            <FormField v-slot="{ componentField, handleChange, meta }" name="csat_enabled">
-              <FormItem>
-                <SwitchField
-                  :title="i18n._('CSAT Surveys')"
-                  :description="i18n._('Send customer satisfaction surveys when a conversation is marked as resolved.')"
-                  :checked="componentField.modelValue"
-                  @update:checked="(v) => handleChange(v, meta.validated)"
-                />
-              </FormItem>
-              <p :class="AUTH_HINT_CLASS">
-                <Lightbulb class="size-4 shrink-0" aria-hidden="true" />
-                <span
-                  >{{ i18n._('For better control on when to send surveys, disable this option and create an automation rule to send surveys.') }}
-                  {{ i18n._('CSAT surveys are only sent once per conversation.') }}</span
-                >
-              </p>
-            </FormField>
-            <FormField v-slot="{ componentField, handleChange, meta }" name="prompt_tags_on_reply">
-              <FormItem>
-                <SwitchField
-                  :title="i18n._('Prompt to tag before replying')"
-                  :description="i18n._('Warn agents before they send a reply on a conversation that has no tags. Agents can still send without tagging by confirming the prompt.')"
-                  :checked="componentField.modelValue"
-                  @update:checked="(v) => handleChange(v, meta.validated)"
-                />
-              </FormItem>
-            </FormField>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <FormField
+                v-slot="{ componentField, handleChange, meta }"
+                name="original_sender_headers"
+              >
+                <FormItem>
+                  <FormLabel>{{ i18n.ngettext('Original sender header', 'Original sender headers', 2) }}</FormLabel>
+                  <FormControl>
+                    <TagsInput
+                      :model-value="componentField.modelValue"
+                      add-on-blur
+                      add-on-paste
+                      @update:model-value="(v) => handleChange(v, meta.validated)"
+                    >
+                      <TagsInputItem
+                        v-for="header in componentField.modelValue"
+                        :key="header"
+                        :value="header"
+                      >
+                        <TagsInputItemText />
+                        <TagsInputItemDelete
+                          type="button"
+                          :aria-label="i18n._('Remove')"
+                        />
+                      </TagsInputItem>
+                      <TagsInputInput
+                        :placeholder="componentField.modelValue?.length ? '' : 'Reply-To'"
+                        :aria-label="i18n.ngettext('Original sender header', 'Original sender headers', 2)"
+                      />
+                    </TagsInput>
+                  </FormControl>
+                  <FormDescription>
+                    {{ i18n._('Uses the first valid address from these headers, in order. Falls back to From.') }}
+                  </FormDescription>
+                  <FormMessage />
+                  <div
+                    v-if="form.values.original_sender_headers?.length"
+                    class="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"
+                    role="note"
+                  >
+                    <TriangleAlert class="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+                    <p>{{ i18n._('These headers can be forged. Use only with trusted forms or forwarders.') }}</p>
+                  </div>
+                </FormItem>
+              </FormField>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <FormField
+                v-slot="{ componentField, handleChange, meta }"
+                name="enable_plus_addressing"
+              >
+                <FormItem>
+                  <SwitchField
+                    :title="i18n._('Enable plus addressing')"
+                    :description="i18n._('Improves conversation threading but requires provider support (e.g., Gmail, Microsoft 365).')"
+                    :checked="componentField.modelValue"
+                    :disabled="isMicrosoftInbox && componentField.modelValue"
+                    @update:checked="(v) => handleChange(v, meta.validated)"
+                  />
+                  <p
+                    v-show="isMicrosoftInbox"
+                    :class="AUTH_HINT_CLASS"
+                  >
+                    <Lightbulb class="size-4 shrink-0" aria-hidden="true" />
+                    <span>{{ i18n._('Required for Microsoft inboxes to thread replies correctly.') }}</span>
+                  </p>
+                </FormItem>
+              </FormField>
+              <FormField v-slot="{ componentField, handleChange, meta }" name="allow_auto_generated">
+                <FormItem>
+                  <SwitchField
+                    :title="i18n._('Accept automatically generated emails')"
+                    :checked="componentField.modelValue"
+                    @update:checked="(v) => handleChange(v, meta.validated)"
+                  />
+                </FormItem>
+              </FormField>
+              <FormField v-slot="{ componentField, handleChange, meta }" name="csat_enabled">
+                <FormItem>
+                  <InboxCSATSwitch
+                    :checked="componentField.modelValue"
+                    @update:checked="(v) => handleChange(v, meta.validated)"
+                  />
+                </FormItem>
+              </FormField>
+              <FormField v-slot="{ componentField, handleChange, meta }" name="prompt_tags_on_reply">
+                <FormItem>
+                  <SwitchField
+                    :title="i18n._('Prompt to tag before replying')"
+                    :description="i18n._('Warn agents before they send a reply on a conversation that has no tags. Agents can still send without tagging by confirming the prompt.')"
+                    :checked="componentField.modelValue"
+                    @update:checked="(v) => handleChange(v, meta.validated)"
+                  />
+                </FormItem>
+              </FormField>
+              <FormField v-slot="{ componentField, handleChange, meta }" name="cc_on_automated_replies">
+                <FormItem>
+                  <SwitchField
+                    :title="i18n._('Carry CC on automated replies')"
+                    :description="i18n._('Use the latest email’s To and CC recipients for automation replies and CSAT surveys.')"
+                    :checked="componentField.modelValue"
+                    @update:checked="(v) => handleChange(v, meta.validated)"
+                  />
+                </FormItem>
+              </FormField>
+            </div>
           </AccordionContent>
         </AccordionItem>
       </Accordion>
 
-      <div class="border-t border-border pt-4">
+      <div class="pt-4">
         <Button type="submit" :is-loading="isLoading" :disabled="isLoading">
           {{ submitLabel }}
         </Button>
@@ -932,7 +1071,15 @@ import {
   FormDescription
 } from '@shared-ui/components/ui/form/index.js'
 import { Input } from '@shared-ui/components/ui/input/index.js'
+import {
+  TagsInput,
+  TagsInputInput,
+  TagsInputItem,
+  TagsInputItemDelete,
+  TagsInputItemText
+} from '@shared-ui/components/ui/tags-input/index.js'
 import SwitchField from '@shared-ui/components/SwitchField.vue'
+import InboxCSATSwitch from './InboxCSATSwitch.vue'
 import { Button } from '@shared-ui/components/ui/button/index.js'
 import HelpPopover from '@main/components/HelpPopover.vue'
 import { formatTemplateVariables } from '@shared-ui/utils/string'
@@ -977,9 +1124,11 @@ import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import {
   AUTH_TYPE_PASSWORD,
   AUTH_TYPE_OAUTH2,
+  AUTH_TYPE_OAUTH2_APP,
   PROVIDER_GOOGLE,
   PROVIDER_MICROSOFT
 } from '@/constants/auth.js'
+import { extractEmailAddress } from '@/utils/email-sender'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { useAppSettingsStore } from '@/stores/appSettings'
 
@@ -1015,6 +1164,7 @@ const IMAP_ADVANCED_FIELDS = [
   'imap.scan_inbox_since',
   'imap.tls_skip_verify'
 ]
+const SETUP_MICROSOFT_APP_ONLY = 'microsoft_app_only'
 const SMTP_ADVANCED_FIELDS = [
   'smtp.max_conns',
   'smtp.max_msg_retries',
@@ -1064,6 +1214,7 @@ const emitter = useEmitter()
 const appSettingsStore = useAppSettingsStore()
 
 const isOAuthInbox = ref(false)
+const isAppOnlyInbox = ref(false)
 const formEl = ref(null)
 const openSections = ref(props.isNewForm ? ['imap', 'smtp'] : [])
 
@@ -1087,6 +1238,7 @@ const callbackUrl = computed(() => {
 const showFormFields = computed(
   () =>
     isOAuthInbox.value ||
+    isAppOnlyInbox.value ||
     setupMethod.value === 'manual' ||
     (props.initialValues?.imap && Object.keys(props.initialValues?.imap).length > 0)
 )
@@ -1099,10 +1251,13 @@ const form = useForm({
     aliases: [],
     from_name_template: '',
     reply_to: '',
+    original_sender_headers: [],
     enabled: true,
     csat_enabled: false,
     prompt_tags_on_reply: false,
     enable_plus_addressing: true,
+    allow_auto_generated: false,
+    cc_on_automated_replies: false,
     auth_type: AUTH_TYPE_PASSWORD,
     imap_enabled: true,
     imap: {
@@ -1182,7 +1337,10 @@ const getFieldSection = (key) => {
     [
       'from_name_template',
       'reply_to',
+      'original_sender_headers',
       'enable_plus_addressing',
+      'allow_auto_generated',
+      'cc_on_automated_replies',
       'csat_enabled',
       'prompt_tags_on_reply'
     ].includes(key)
@@ -1224,6 +1382,12 @@ const setupProviders = [
     icon: '/images/microsoft-logo.svg'
   },
   {
+    value: SETUP_MICROSOFT_APP_ONLY,
+    label: 'admin.inbox.oauth.microsoftAppOnly',
+    description: 'admin.inbox.oauth.microsoftAppOnlyDescription',
+    icon: '/images/microsoft-logo.svg'
+  },
+  {
     value: 'manual',
     label: msg({ message: 'Other provider' }),
     description: msg({ message: 'Configure IMAP and SMTP manually' })
@@ -1233,6 +1397,20 @@ const setupProviders = [
 const selectSetupMethod = (method) => {
   if (method === 'manual') {
     setupMethod.value = method
+    return
+  }
+  if (method === SETUP_MICROSOFT_APP_ONLY) {
+    setupMethod.value = method
+    isAppOnlyInbox.value = true
+    form.setValues(
+      {
+        auth_type: AUTH_TYPE_OAUTH2_APP,
+        oauth: { provider: PROVIDER_MICROSOFT, tenant_id: '', client_id: '', client_secret: '' },
+        imap: { ...form.values.imap, host: 'outlook.office365.com', port: 993, tls_type: 'tls' },
+        smtp: { ...form.values.smtp, host: 'smtp.office365.com', port: 587, tls_type: 'starttls' }
+      },
+      false
+    )
     return
   }
   flowType.value = 'new_inbox'
@@ -1301,17 +1479,33 @@ const copyToClipboard = async (text) => {
   }
 }
 
+// New app-only inboxes sign in as the shared mailbox, so the usernames follow the from address until an admin changes them.
+watch(
+  () => form.values.from,
+  (from, previousFrom) => {
+    if (!props.isNewForm || !isAppOnlyInbox.value) return
+    const address = extractEmailAddress(from || '')
+    const previousAddress = extractEmailAddress(previousFrom || '')
+    for (const field of ['imap.username', 'smtp.username']) {
+      const current = field === 'imap.username' ? form.values.imap?.username : form.values.smtp?.username
+      if (!current || current === previousAddress) form.setFieldValue(field, address, false)
+    }
+  }
+)
+
 watch(
   () => props.initialValues,
   (newValues) => {
     if (Object.keys(newValues).length === 0) {
       return
     }
-    if (newValues.config?.auth_type === AUTH_TYPE_OAUTH2) {
-      isOAuthInbox.value = true
+    isOAuthInbox.value = newValues.config?.auth_type === AUTH_TYPE_OAUTH2
+    isAppOnlyInbox.value = newValues.config?.auth_type === AUTH_TYPE_OAUTH2_APP
+    if (isOAuthInbox.value) {
       setupMethod.value = 'oauth'
+    } else if (isAppOnlyInbox.value) {
+      setupMethod.value = SETUP_MICROSOFT_APP_ONLY
     } else {
-      isOAuthInbox.value = false
       setupMethod.value = 'manual'
     }
     form.resetForm({ values: newValues }, { force: true })

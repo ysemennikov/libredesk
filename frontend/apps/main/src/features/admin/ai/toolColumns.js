@@ -7,7 +7,7 @@ import dropdown from './toolDropdown.vue'
 
 export const createToolColumns = (i18n, { onEdit } = {}) => [
   {
-    accessorKey: 'name',
+    accessorKey: 'display_name',
     header: () => h('div', null, i18n._('{count, plural, one {Name} other {Names}}')),
     cell: ({ row }) =>
       h(
@@ -20,10 +20,15 @@ export const createToolColumns = (i18n, { onEdit } = {}) => [
                 class: 'text-foreground font-medium hover:underline cursor-pointer',
                 onClick: () => onEdit(row.original)
               },
-              row.getValue('name')
+              row.getValue('display_name')
             )
-          : row.getValue('name')
+          : row.getValue('display_name')
       )
+  },
+  {
+    accessorKey: 'name',
+    header: () => h('div', null, i18n._('{count, plural, one {Key} other {Keys}}')),
+    cell: ({ row }) => h('div', null, row.getValue('name'))
   },
   {
     accessorKey: 'url',

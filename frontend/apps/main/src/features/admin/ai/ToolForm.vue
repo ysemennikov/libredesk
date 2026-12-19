@@ -1,9 +1,28 @@
 <template>
   <form @submit="onSubmit" novalidate class="tool-form space-y-6 w-full">
-    <FormGrid class="tool-connection-grid">
-      <FormField v-slot="{ componentField }" name="name">
+    <FormField v-slot="{ componentField, handleChange }" name="enabled">
+      <FormItem>
+        <SwitchField
+          :title="i18n._('Enabled')"
+          :checked="componentField.modelValue"
+          @update:checked="handleChange"
+        />
+      </FormItem>
+    </FormField>
+
+    <FormGrid>
+      <FormField v-slot="{ componentField }" name="display_name">
         <FormItem>
           <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+          <FormControl>
+            <Input type="text" v-bind="componentField" />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+      <FormField v-slot="{ componentField }" name="name">
+        <FormItem>
+          <FormLabel>{{ i18n.ngettext('Key', 'Keys', 1) }}</FormLabel>
           <FormControl>
             <Input type="text" v-bind="componentField" />
           </FormControl>
@@ -11,6 +30,9 @@
           <FormMessage />
         </FormItem>
       </FormField>
+    </FormGrid>
+
+    <FormGrid class="tool-connection-grid">
       <FormField v-slot="{ componentField }" name="url">
         <FormItem>
           <FormLabel>{{ i18n.ngettext('URL', 'URLs', 1) }}</FormLabel>
@@ -98,16 +120,6 @@
         </FormControl>
         <FormDescription>{{ i18n._('Arguments the model can pass when calling this tool. Leave blank for a single text input.') }}</FormDescription>
         <FormMessage />
-      </FormItem>
-    </FormField>
-
-    <FormField v-slot="{ componentField, handleChange }" name="enabled">
-      <FormItem>
-        <SwitchField
-          :title="i18n._('Enabled')"
-          :checked="componentField.modelValue"
-          @update:checked="handleChange"
-        />
       </FormItem>
     </FormField>
 
@@ -258,6 +270,11 @@ const formLoading = ref(false)
 const form = useForm({
   validationSchema: toTypedSchema(
     z.object({
+      display_name: z
+        .string({ required_error: i18n._('{name} Required') })
+        .trim()
+        .min(1, { message: i18n._('{name} Required') })
+        .max(140, { message: i18n._('Must be at most {max} characters', { max: 140 }) }),
       name: z
         .string({ required_error: i18n._('{name} Required') })
         .min(1, { message: i18n._('{name} Required') })
@@ -283,6 +300,7 @@ const form = useForm({
     })
   ),
   initialValues: {
+    display_name: '',
     name: '',
     description: '',
     url: '',
@@ -296,6 +314,24 @@ const form = useForm({
     requires_agent_approval: true
   }
 })
+
+const generateKeyFromName = (name) =>
+  (name || '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9_-]/g, '')
+    .slice(0, 64)
+
+// A new tool's key follows its name until the key is edited by hand. An existing tool's key changes only when edited directly.
+watch(
+  () => form.values.display_name,
+  (displayName, previousDisplayName) => {
+    if (props.isEditing || form.values.name !== generateKeyFromName(previousDisplayName)) return
+    form.setFieldError('name', undefined)
+    form.setFieldValue('name', generateKeyFromName(displayName), false)
+  }
+)
 
 const hasAgentSurface = computed(
   () => form.values.copilot_enabled || form.values.generate_reply_enabled
@@ -328,6 +364,7 @@ watch(
   (values) => {
     form.setValues(
       {
+        display_name: values.display_name || '',
         name: values.name || '',
         description: values.description || '',
         url: values.url || '',
@@ -368,6 +405,7 @@ const onSubmit = form.handleSubmit(async (values) => {
   try {
     formLoading.value = true
     await props.submitForm({
+      display_name: values.display_name,
       name: values.name,
       description: values.description || '',
       url: values.url,
@@ -397,7 +435,7 @@ const onSubmit = form.handleSubmit(async (values) => {
 
 @container (min-width: 40rem) {
   .tool-connection-grid.form-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
   }
 }
 </style>

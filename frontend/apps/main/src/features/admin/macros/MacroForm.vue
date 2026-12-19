@@ -13,7 +13,10 @@
 
     <FormField v-slot="{ componentField }" name="message_content">
       <FormItem>
-        <FormLabel>{{ i18n._('Response to be sent when macro is used (optional)') }}</FormLabel>
+        <div class="flex items-center gap-1">
+          <FormLabel>{{ i18n._('Response to be sent when macro is used (optional)') }}</FormLabel>
+          <MessageVariablesHelp />
+        </div>
         <FormControl>
           <div class="box p-2 h-96 min-h-96">
             <Editor
@@ -135,6 +138,7 @@
 </template>
 
 <script setup>
+import MessageVariablesHelp from '@main/components/editor/MessageVariablesHelp.vue'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { ref, watch, computed } from 'vue'
 import { useForm } from 'vee-validate'

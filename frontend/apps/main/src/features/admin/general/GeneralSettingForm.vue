@@ -92,16 +92,28 @@
           </FormItem>
         </FormField>
       </FormGrid>
-      <FormField v-slot="{ componentField, handleChange }" name="show_conversation_subject">
-        <FormItem class="mt-5">
-          <SwitchField
-            :title="i18n._('Show subject in conversation list')"
-            :description="i18n._('Display the conversation subject line in the conversation list when available.')"
-            :checked="componentField.modelValue"
-            @update:checked="handleChange"
-          />
-        </FormItem>
-      </FormField>
+      <FormGrid class="workspace-grid mt-5">
+        <FormField v-slot="{ componentField, handleChange }" name="show_conversation_subject">
+          <FormItem>
+            <SwitchField
+              :title="i18n._('Show subject in conversation list')"
+              :description="i18n._('Display the conversation subject line in the conversation list when available.')"
+              :checked="componentField.modelValue"
+              @update:checked="handleChange"
+            />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField, handleChange }" name="block_assign_away_reassigning">
+          <FormItem>
+            <SwitchField
+              :title="i18n._('Block assigning conversations to agents who are away and reassigning')"
+              :description="i18n._('Agents who are only away can still be assigned conversations.')"
+              :checked="componentField.modelValue"
+              @update:checked="handleChange"
+            />
+          </FormItem>
+        </FormField>
+      </FormGrid>
     </fieldset>
     <fieldset class="min-w-0">
       <legend :class="SECTION_HEADING_CLASS">{{ i18n._('Branding') }}</legend>
@@ -169,7 +181,7 @@
         </FormField>
       </FormGrid>
     </fieldset>
-    <div class="flex border-t border-border pt-4">
+    <div class="flex pt-4">
       <Button type="submit" :isLoading="formLoading">{{ submitLabel }}</Button>
     </div>
   </form>

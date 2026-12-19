@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"html"
 	"runtime/debug"
 	"slices"
 	"strings"
@@ -16,6 +17,7 @@ import (
 	"github.com/abhinavxd/libredesk/internal/attachment"
 	cmodels "github.com/abhinavxd/libredesk/internal/conversation/models"
 	statusmodels "github.com/abhinavxd/libredesk/internal/conversation/status/models"
+	"github.com/abhinavxd/libredesk/internal/envelope"
 	imageutil "github.com/abhinavxd/libredesk/internal/image"
 	"github.com/abhinavxd/libredesk/internal/inbox"
 	"github.com/abhinavxd/libredesk/internal/inbox/channel/livechat"
@@ -274,7 +276,7 @@ func (m *Manager) handle(ctx context.Context, convID int) {
 		systemPrompt += "\n\n" + noContactIdentityNote
 	}
 	loc := m.ai.WorkspaceLocation()
-	history := m.buildHistory(msgs, conv.ContactID, loc)
+	history := m.buildHistory(msgs, conv.ContactID)
 	// Keep customer-controlled data (contact fields, subject, attributes) out of the system prompt; it
 	// stays in a user-role block so it ranks below the assistant's instructions, not beside them.
 	if block := customerContextBlock(conv, contactLines, loc); block != "" {
@@ -308,7 +310,7 @@ func (m *Manager) handle(ctx context.Context, convID int) {
 	// them. set_contact_email is visitor-only, so a self-claimed email can be corrected in chat; a
 	// known contact's email is never swappable this way.
 	needsVerification := m.assistantHasVerifiedTool(assistant)
-	if needsVerification && (conv.InboxChannel == channelEmail || conv.Contact.Type != umodels.UserTypeContact) {
+	if needsVerification && !isChannelVerified(conv) {
 		offerSetEmail := conv.Contact.Type == umodels.UserTypeVisitor
 		tools = append(tools, &sendEmailVerificationTool{m: m, conv: &conv})
 		tools = append(tools, &checkEmailVerificationTool{m: m, conv: &conv})
@@ -325,10 +327,12 @@ func (m *Manager) handle(ctx context.Context, convID int) {
 		ContactID:         conv.Contact.ID,
 		ContactExternalID: conv.Contact.ExternalUserID.String,
 		ContactType:       conv.Contact.Type,
+		ContactPhone:      conv.Contact.PhoneNumber.String,
 		ConversationUUID:  conv.UUID,
 		InboxID:           conv.InboxID,
 		ContactEmail:      func() string { return conv.Contact.Email.String },
 		Verified:          verified,
+		OnToolRequest:     outcome.toolCalled,
 	}
 	timeout := emailRunTimeout
 	if conv.InboxChannel != channelEmail {
@@ -346,6 +350,10 @@ func (m *Manager) handle(ctx context.Context, convID int) {
 			m.lo.Debug("ai agent conversation changed mid-run, dropping reply", "conversation_uuid", conv.UUID)
 			return
 		}
+		// The assistant or another conversation may have filled in details during this run.
+		if outcome.handedOff && conv.InboxChannel == inbox.ChannelLiveChat {
+			conv = fresh
+		}
 	}
 	if err != nil {
 		m.lo.Error("error running ai agent", "conversation_uuid", conv.UUID, "error", err)
@@ -353,7 +361,7 @@ func (m *Manager) handle(ctx context.Context, convID int) {
 		if outcome.handedOff {
 			reason = outcome.handoffReason
 		}
-		m.handoff(conv, assistant, reason)
+		m.handoff(conv, assistant, m.failedRunReason(outcome, reason))
 		return
 	}
 	// The model's text answer is the reply to the customer. Handoff and resolve are separate tool actions.
@@ -369,7 +377,7 @@ func (m *Manager) handle(ctx context.Context, convID int) {
 	if answer != "" {
 		m.lo.Debug("ai agent replying", "conversation_uuid", conv.UUID, "reply_len", len(answer), "resolved", outcome.resolved)
 		if err := m.postReply(conv, assistant, answer, replyMeta(answerSuggestions, articleIDs)); err != nil {
-			m.handoff(conv, assistant, m.i18n.Get("The AI assistant could not respond and handed this conversation off to a human."))
+			m.handoff(conv, assistant, m.failedRunReason(outcome, m.i18n.Get("The AI assistant could not respond and handed this conversation off to a human.")))
 			return
 		}
 	}
@@ -380,7 +388,7 @@ func (m *Manager) handle(ctx context.Context, convID int) {
 		meta := suggestedRepliesMeta(confirmSuggestions)
 		meta["is_confirmation"] = true
 		if err := m.postReply(conv, assistant, confirm, meta); err != nil {
-			m.handoff(conv, assistant, m.i18n.Get("The AI assistant could not respond and handed this conversation off to a human."))
+			m.handoff(conv, assistant, m.failedRunReason(outcome, m.i18n.Get("The AI assistant could not respond and handed this conversation off to a human.")))
 			return
 		}
 	}
@@ -398,8 +406,20 @@ func (m *Manager) handle(ctx context.Context, convID int) {
 	}
 	if answer == "" {
 		m.lo.Debug("ai agent no answer, handing off", "conversation_uuid", conv.UUID)
-		m.handoff(conv, assistant, m.i18n.Get("The AI assistant did not have an answer and handed this conversation off to a human."))
+		m.handoff(conv, assistant, m.failedRunReason(outcome, m.i18n.Get("The AI assistant did not have an answer and handed this conversation off to a human.")))
 	}
+}
+
+// failedRunReason appends the custom tools a run called, HTML-escaped for the note, to the handoff reason of a run whose full reply did not reach the customer.
+func (m *Manager) failedRunReason(outcome *runOutcome, reason string) string {
+	if len(outcome.calledTools) == 0 {
+		return reason
+	}
+	names := make([]string, len(outcome.calledTools))
+	for i, t := range outcome.calledTools {
+		names[i] = t.displayName
+	}
+	return strings.TrimSpace(reason + " " + m.i18n.Get("The AI assistant called these tools before the handoff: %[1]s. The external system may already have changed. Check it before running a tool again.", html.EscapeString(strings.Join(names, ", "))))
 }
 
 // resolve runs after the reply is queued so the CSAT survey sent on resolve follows the answer.
@@ -451,34 +471,25 @@ func (m *Manager) postReply(conv cmodels.Conversation, assistant models.Assistan
 	return nil
 }
 
-func (m *Manager) CompleteHandoff(conv cmodels.Conversation) error {
+// CompleteHandoff transfers the conversation only after the pending form has been saved once.
+func (m *Manager) CompleteHandoff(conv cmodels.Conversation, form cmodels.ChatForm) error {
 	if !conv.AssignedUserID.Valid {
-		return fmt.Errorf("conversation has no assigned assistant")
+		return envelope.NewError(envelope.ConflictError, m.i18n.Get("This handoff is no longer pending. Send a new message if you still need a human."), nil)
 	}
 	assistant, err := m.GetAssistantByUserID(int(conv.AssignedUserID.Int))
 	if err != nil {
+		m.lo.Error("error loading handoff assistant", "conversation_uuid", conv.UUID, "error", err)
+		return envelope.NewError(envelope.ConflictError, m.i18n.Get("This handoff is no longer pending. Send a new message if you still need a human."), nil)
+	}
+	if err := m.convo.SubmitHandoffForm(conv, form); err != nil {
 		return err
-	}
-	private := false
-	messages, _, err := m.convo.GetConversationMessages(conv.UUID, 1, 1, &private, []string{cmodels.MessageOutgoing})
-	if err != nil {
-		return err
-	}
-	if len(messages) == 0 || !messageMetaBool(messages[0].Meta, "handoff_form_pending") {
-		return fmt.Errorf("conversation has no pending handoff form")
-	}
-	// A refresh re-shows the form from the saved flag, and two submits racing must hand off only once.
-	cleared, err := m.convo.ClearHandoffFormPending(messages[0].UUID)
-	if err != nil {
-		return err
-	}
-	if !cleared {
-		return fmt.Errorf("conversation has no pending handoff form")
 	}
 	m.handoff(conv, assistant, "")
+	m.convo.EvaluateHandoffFormRules(conv, form)
 	return nil
 }
 
+// requestHandoffForm returns false to transfer immediately when there is nothing to ask.
 func (m *Manager) requestHandoffForm(conv cmodels.Conversation, assistant models.Assistant) bool {
 	if conv.InboxChannel != inbox.ChannelLiveChat {
 		return false
@@ -493,12 +504,16 @@ func (m *Manager) requestHandoffForm(conv cmodels.Conversation, assistant models
 		m.lo.Error("error parsing inbox config for AI handoff form", "inbox_id", conv.InboxID, "error", err)
 		return false
 	}
-	isVisitor := conv.Contact.Type == umodels.UserTypeVisitor
-	config = config.ResolvePreChatForm(isVisitor)
-	if !config.PreChatForm.Enabled || !config.PreChatForm.HandoffOnly || !slices.ContainsFunc(config.PreChatForm.Fields, func(field livechat.PreChatFormField) bool { return field.Enabled }) {
+	config = config.ResolveHandoffForm(conv, m.attrs.Get)
+	if len(config.PreChatForm.Fields) == 0 {
 		return false
 	}
-	if err := m.postReply(conv, assistant, m.i18n.Get("Please share these details before I connect you with a human."), map[string]any{"handoff_form_pending": true}); err != nil {
+	keys := make([]string, 0, len(config.PreChatForm.Fields))
+	for _, field := range config.PreChatForm.Fields {
+		keys = append(keys, field.Key)
+	}
+	meta := map[string]any{"handoff_form_pending": true, "handoff_form_fields": keys}
+	if err := m.postReply(conv, assistant, m.i18n.Get("Please share these details before I connect you with a human."), meta); err != nil {
 		return false
 	}
 	return true
@@ -525,7 +540,7 @@ func (m *Manager) handoff(conv cmodels.Conversation, assistant models.Assistant,
 		// re-check who is assigned instead of trusting the pre-run snapshot.
 		fresh, err := m.convo.GetConversation(conv.ID, "", "")
 		if err == nil && (!fresh.AssignedUserID.Valid || int(fresh.AssignedUserID.Int) != assistant.UserID) {
-			m.recordEvent(assistant.ID, conv.ID, "handoff")
+			m.recordHandoff(conv, assistant, note)
 			return
 		}
 	}
@@ -535,7 +550,13 @@ func (m *Manager) handoff(conv cmodels.Conversation, assistant models.Assistant,
 			return
 		}
 	}
+	m.recordHandoff(conv, assistant, note)
+}
+
+// recordHandoff runs once the assistant no longer holds the conversation.
+func (m *Manager) recordHandoff(conv cmodels.Conversation, assistant models.Assistant, reason string) {
 	m.recordEvent(assistant.ID, conv.ID, "handoff")
+	m.convo.SendAIHandedOffWebhook(conv.UUID, assistant.ID, assistant.Name, reason, assistant.UserID)
 }
 
 func (m *Manager) actorUser(a models.Assistant) umodels.User {
@@ -646,7 +667,8 @@ func latestInboundContact(msgs []cmodels.Message) *cmodels.Message {
 	return nil
 }
 
-func (m *Manager) buildHistory(msgs []cmodels.Message, contactID int, loc *time.Location) []aimodels.ChatMessage {
+// buildHistory keeps public messages from the primary contact and agents without adding timestamps the assistant could copy.
+func (m *Manager) buildHistory(msgs []cmodels.Message, contactID int) []aimodels.ChatMessage {
 	// Tools act as the primary contact, so a CC'd participant's message must never enter the prompt
 	// as a trusted user turn - it could inject instructions that drive those tools under the
 	// contact's identity. Keep the contact's own messages and the agent's replies; drop other contacts.
@@ -730,9 +752,6 @@ func (m *Manager) buildHistory(msgs []cmodels.Message, contactID int, loc *time.
 				text += "\n"
 			}
 			text += strings.Join(markers, "\n")
-		}
-		if !msg.CreatedAt.IsZero() {
-			text = "[" + msg.CreatedAt.In(loc).Format(time.RFC3339) + "]\n" + text
 		}
 		history = append(history, aimodels.ChatMessage{Role: role, Content: text, Images: images})
 	}
@@ -867,15 +886,6 @@ func suggestedRepliesMeta(suggestions []string) map[string]any {
 		meta["suggested_replies"] = suggestions
 	}
 	return meta
-}
-
-func messageMetaBool(raw json.RawMessage, key string) bool {
-	var meta map[string]any
-	if err := json.Unmarshal(raw, &meta); err != nil {
-		return false
-	}
-	value, _ := meta[key].(bool)
-	return value
 }
 
 // previousReplyFirst moves AI replies posted after prevSeen above the other messages that arrived since.

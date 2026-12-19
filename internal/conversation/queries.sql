@@ -2,7 +2,8 @@
 UPDATE conversations
 SET snoozed_until = NULL, status_id = (SELECT id FROM conversation_statuses WHERE name = 'Open')
 WHERE snoozed_until <= NOW()
-  AND status_id = (SELECT id FROM conversation_statuses WHERE name = 'Snoozed');
+  AND status_id = (SELECT id FROM conversation_statuses WHERE name = 'Snoozed')
+RETURNING uuid;
 
 -- name: insert-conversation
 -- $11 = rate limit window start (timestamptz), $12 = max conversations (0 = unlimited)
@@ -35,8 +36,13 @@ RETURNING id, uuid;
 -- name: get-conversations
 -- $1 = viewing user ID for per-agent unread count
 -- $2 = include mentioned message UUID (true for mentioned inbox, false otherwise)
+WITH matching AS MATERIALIZED (
+    %[2]s
+), page AS MATERIALIZED (
+    %[1]s
+)
 SELECT
-    COUNT(*) OVER() as total,
+    (SELECT COUNT(*) FROM matching) as total,
     conversations.id,
     conversations.created_at,
     conversations.updated_at,
@@ -108,7 +114,8 @@ SELECT
         ORDER BY cm2.created_at DESC
         LIMIT 1
     ) ELSE NULL END as mentioned_message_uuid
-    FROM conversations
+    FROM page
+    JOIN conversations ON conversations.id = page.id
     JOIN users ON contact_id = users.id
     LEFT JOIN users assignee ON conversations.assigned_user_id = assignee.id
         AND assignee.deleted_at IS NULL AND (assignee.email != 'System' OR assignee.type = 'ai_assistant')
@@ -129,6 +136,15 @@ SELECT
         ORDER BY se.created_at DESC
         LIMIT 1
     ) nxt_resp_event ON true
+ORDER BY page.sort_value %[3]s NULLS LAST
+
+-- name: get-conversations-page-base
+SELECT conversations.id, %s AS sort_value
+FROM conversations
+-- Foreign keys guarantee these rows exist. LEFT JOIN lets unused filter joins be removed.
+LEFT JOIN users ON conversations.contact_id = users.id
+LEFT JOIN inboxes ON conversations.inbox_id = inboxes.id
+LEFT JOIN conversation_statuses ON conversations.status_id = conversation_statuses.id
 WHERE 1=1 %s
 
 -- name: get-conversation-list-item
@@ -228,6 +244,8 @@ SELECT
    c.snoozed_until,
    c.assigned_user_id,
    c.assigned_team_id,
+   at.name AS assigned_team_name,
+   assignee.email AS assignee_email,
    CASE WHEN assignee.id IS NULL THEN 'null'::json ELSE json_build_object(
        'id', assignee.id,
        'first_name', assignee.first_name,
@@ -268,13 +286,14 @@ SELECT
    ct.phone_number as "contact.phone_number",
    ct.phone_number_country_code as "contact.phone_number_country_code",
    ct.country as "contact.country",
+   ct.meta as "contact.meta",
    ct.custom_attributes as "contact.custom_attributes",
    ct.enabled as "contact.enabled",
    ct.last_active_at as "contact.last_active_at",
    ct.last_login_at as "contact.last_login_at",
    ct.external_user_id as "contact.external_user_id",
    (SELECT json_agg(json_build_object('channel', cci.channel, 'identifier', cci.identifier))
-      FROM contact_channel_identities cci WHERE cci.contact_id = ct.id) as "contact.channel_identities",
+      FROM contact_channel_identities cci WHERE cci.contact_id = ct.id AND cci.retired_at IS NULL) as "contact.channel_identities",
    as_latest.first_response_deadline_at,
    as_latest.resolution_deadline_at,
    as_latest.id as applied_sla_id,
@@ -283,9 +302,23 @@ SELECT
    c.last_continuity_email_sent_at,
    c.last_inbound_at,
    (SELECT MAX(c2.last_inbound_at) FROM conversations c2 WHERE c2.contact_id = c.contact_id AND c2.inbox_id = c.inbox_id) AS contact_last_inbound_at,
+   (SELECT MAX(m.created_at) FROM conversation_messages m WHERE m.conversation_id = c.id AND m.type = 'incoming') AS last_incoming_at,
    csat.rating as csat_rating,
    csat.feedback as csat_feedback,
-   csat.response_timestamp as csat_responded_at
+   csat.response_timestamp as csat_responded_at,
+   COALESCE(
+       as_latest.first_response_breached_at IS NOT NULL
+       OR as_latest.resolution_breached_at IS NOT NULL
+       -- A met timestamp records when the worker processed the result. Pending metrics use the actual completion time.
+       OR (as_latest.first_response_met_at IS NULL AND COALESCE(c.first_reply_at, NOW()) > as_latest.first_response_deadline_at)
+       OR (as_latest.resolution_met_at IS NULL AND COALESCE(c.resolved_at, NOW()) > as_latest.resolution_deadline_at),
+       false
+   ) OR EXISTS (
+       SELECT 1 FROM sla_events se
+       WHERE se.applied_sla_id = as_latest.id
+           AND (se.breached_at IS NOT NULL OR se.met_at > se.deadline_at
+               OR (se.met_at IS NULL AND se.deadline_at <= NOW()))
+   ) AS sla_breached
 FROM conversations c
 JOIN users ct ON c.contact_id = ct.id
 LEFT JOIN users assignee ON c.assigned_user_id = assignee.id
@@ -303,7 +336,8 @@ LEFT JOIN teams at ON at.id = c.assigned_team_id
 LEFT JOIN conversation_statuses s ON c.status_id = s.id
 LEFT JOIN conversation_priorities p ON c.priority_id = p.id
 LEFT JOIN LATERAL (
-    SELECT id, first_response_deadline_at, resolution_deadline_at
+    SELECT id, first_response_deadline_at, resolution_deadline_at,
+        first_response_met_at, resolution_met_at, first_response_breached_at, resolution_breached_at
     FROM applied_slas
     WHERE conversation_id = c.id 
     ORDER BY created_at DESC LIMIT 1
@@ -544,7 +578,12 @@ LIMIT 200;
 SELECT uuid from conversations where id = $1;
 
 -- name: get-conversation-inbox-contact
-SELECT inbox_id, contact_id FROM conversations WHERE uuid = $1;
+SELECT c.inbox_id, c.contact_id, COALESCE(i.config->>'waba_id', '') AS waba_id, EXISTS (
+    SELECT 1 FROM contact_channel_identities
+    WHERE contact_id = c.contact_id AND channel = 'whatsapp'
+) AS has_whatsapp_history
+FROM conversations c JOIN inboxes i ON i.id = c.inbox_id
+WHERE c.uuid = $1;
 
 -- name: update-conversation-assigned-user
 UPDATE conversations
@@ -708,7 +747,8 @@ SELECT
     inb.name as inbox_name
 FROM conversations c
     JOIN inboxes inb ON c.inbox_id = inb.id 
-WHERE assigned_user_id IS NULL AND assigned_team_id IS NOT NULL
+WHERE c.assigned_user_id IS NULL
+  AND c.assigned_team_id IN (SELECT id FROM teams WHERE conversation_assignment_type = 'Round robin')
 ORDER BY c.created_at ASC;
 
 -- name: add-conversation-tags
@@ -758,16 +798,41 @@ FROM conversation_messages m
 JOIN conversations c ON m.conversation_id = c.id
 WHERE m.uuid = $1;
 
--- name: unassign-open-conversations
+-- name: get-open-conversation-uuids-by-assignee
+SELECT uuid FROM conversations
+WHERE assigned_user_id = $1 AND status_id IN (SELECT id FROM conversation_statuses WHERE category != 'resolved');
+
+-- name: unassign-open-conversation
+-- Clears the user assignee only while the conversation is still assigned to that user and not resolved.
 UPDATE conversations
 SET assigned_user_id = NULL,
     updated_at = NOW()
-WHERE assigned_user_id = $1 AND status_id IN (SELECT id FROM conversation_statuses WHERE category != 'resolved');
+WHERE uuid = $1 AND assigned_user_id = $2 AND status_id IN (SELECT id FROM conversation_statuses WHERE category != 'resolved');
 
 -- name: update-conversation-custom-attributes
 UPDATE conversations
 SET custom_attributes = $2,
     updated_at = NOW()
+WHERE uuid = $1 AND custom_attributes IS DISTINCT FROM $2;
+
+-- name: merge-conversation-custom-attributes
+-- Attributes sent as null are removed.
+UPDATE conversations
+SET custom_attributes = jsonb_strip_nulls(custom_attributes || $2::jsonb), updated_at = NOW()
+WHERE uuid = $1
+RETURNING custom_attributes,
+    (SELECT old.custom_attributes IS DISTINCT FROM conversations.custom_attributes FROM conversations old WHERE old.id = conversations.id) AS changed;
+
+-- name: remove-conversation-custom-attribute
+UPDATE conversations
+SET custom_attributes = custom_attributes - $2::text, updated_at = NOW()
+WHERE uuid = $1
+RETURNING custom_attributes,
+    (SELECT old.custom_attributes IS DISTINCT FROM conversations.custom_attributes FROM conversations old WHERE old.id = conversations.id) AS changed;
+
+-- name: update-conversation-subject
+UPDATE conversations
+SET subject = $2, updated_at = NOW()
 WHERE uuid = $1;
 
 -- name: start-conversation-waiting-since
@@ -794,10 +859,11 @@ SET
     assigned_user_id = CASE WHEN $2 = 'user' THEN NULL ELSE assigned_user_id END,
     assigned_team_id = CASE WHEN $2 = 'team' THEN NULL ELSE assigned_team_id END,
     updated_at = NOW()
-WHERE uuid = $1;
+WHERE uuid = $1
+    AND (($2 = 'user' AND assigned_user_id IS NOT NULL) OR ($2 = 'team' AND assigned_team_id IS NOT NULL));
 
 -- name: re-open-conversation
--- Open conversation if it is not already open and unset the assigned user if they are away and reassigning.
+-- Open conversation if it is not already open and unset the assigned user if they are away and reassigning, disabled or deleted.
 UPDATE conversations
 SET 
   status_id = (SELECT id FROM conversation_statuses WHERE name = 'Open'),
@@ -807,7 +873,7 @@ SET
     WHEN EXISTS (
       SELECT 1 FROM users 
       WHERE users.id = conversations.assigned_user_id 
-        AND users.availability_status = 'away_and_reassigning'
+        AND (users.availability_status = 'away_and_reassigning' OR users.enabled = false OR users.deleted_at IS NOT NULL)
     ) THEN NULL
     ELSE assigned_user_id
   END
@@ -816,7 +882,8 @@ WHERE
   AND status_id IN (
     SELECT id FROM conversation_statuses WHERE name NOT IN ('Open')
   )
-RETURNING id;
+-- The subquery reads the row from before this statement.
+RETURNING id, (SELECT s.name FROM conversations old JOIN conversation_statuses s ON s.id = old.status_id WHERE old.id = conversations.id) AS previous_status;
 
 -- name: get-conversation-by-message-id
 SELECT
@@ -920,7 +987,23 @@ WHERE c.uuid = $1 AND m.private = false AND m.type IN ('incoming', 'outgoing')
 ORDER BY (m.type = 'outgoing') DESC, m.id DESC
 LIMIT 1;
 
+-- name: get-automated-reply-message
+SELECT m.type, COALESCE(m.meta, '{}'::jsonb) AS meta
+FROM conversation_messages m
+WHERE m.conversation_id = $1
+AND m.private = false
+AND ((m.type = 'incoming' AND m.status = 'received') OR (m.type = 'outgoing' AND m.status = 'sent'))
+ORDER BY m.created_at DESC, m.id DESC
+LIMIT 1;
+
 -- name: get-outgoing-pending-messages
+WITH pending AS MATERIALIZED (
+    SELECT DISTINCT ON (conversation_id) id
+    FROM conversation_messages
+    WHERE status = 'pending' AND type = 'outgoing' AND private = false
+      AND NOT (conversation_id = ANY($1::INT[]))
+    ORDER BY conversation_id, id
+)
 SELECT
     m.id,
     m.created_at,
@@ -950,19 +1033,9 @@ SELECT
     c.contact_id as message_receiver_id,
     c.subject,
     c.reference_number
-FROM conversation_messages m
+FROM pending
+JOIN conversation_messages m ON m.id = pending.id
 INNER JOIN conversations c ON c.id = m.conversation_id
-WHERE m.status = 'pending' AND m.type = 'outgoing' AND m.private = false
-AND NOT (m.conversation_id = ANY($1::INT[]))
-AND NOT EXISTS (
-    SELECT 1
-    FROM conversation_messages earlier
-    WHERE earlier.conversation_id = m.conversation_id
-      AND earlier.status = 'pending'
-      AND earlier.type = 'outgoing'
-      AND earlier.private = false
-      AND earlier.id < m.id
-)
 ORDER BY m.id
 
 -- name: get-csat-messages
@@ -1098,6 +1171,13 @@ SELECT conversation_id
 FROM conversation_messages
 WHERE source_id = ANY($1::text []);
 
+-- name: get-whatsapp-inbound-message
+SELECT m.conversation_id, u.enabled
+FROM conversation_messages m
+JOIN conversations c ON c.id = m.conversation_id
+JOIN users u ON u.id = c.contact_id
+WHERE m.source_id = $1 AND m.type = 'incoming';
+
 -- name: update-message-status
 UPDATE conversation_messages SET status = $1::message_status, updated_at = NOW()
 WHERE uuid = $2 AND NOT ($1 = 'sent' AND status = 'failed');
@@ -1108,7 +1188,7 @@ UPDATE conversation_messages m
 SET status = 'pending',
     source_id = CASE WHEN inb.channel = 'whatsapp' THEN NULL ELSE m.source_id END,
     meta = COALESCE(m.meta, '{}'::jsonb)
-             - 'provider_status' - 'provider_status_updated_at' - 'provider_sent_at'
+             - 'provider' - 'provider_status' - 'provider_status_updated_at' - 'provider_sent_at'
              - 'provider_delivered_at' - 'provider_read_at' - 'provider_failed_at'
              - 'provider_failure_reason',
     updated_at = NOW()
@@ -1129,7 +1209,7 @@ SET meta = COALESCE(m.meta, '{}'::jsonb) || $2::jsonb,
 FROM conversations c
 WHERE m.uuid = $1
   AND c.id = m.conversation_id
-RETURNING m.uuid, c.uuid AS conversation_uuid, m.meta;
+RETURNING m.uuid, m.id, m.created_at, c.uuid AS conversation_uuid, m.meta;
 
 -- name: apply-whatsapp-message-status
 -- Meta guard is monotonic (rank order) and sticky on failure. The enum status only guards against un-failing a failed message.
@@ -1152,9 +1232,13 @@ SET status = CASE WHEN m.status != 'failed' THEN $2::message_status ELSE m.statu
     END,
     updated_at = NOW()
 FROM conversations c
-WHERE m.source_id = $1
-  AND c.id = m.conversation_id
-RETURNING m.uuid, c.uuid AS conversation_uuid, m.status, m.meta;
+JOIN inboxes i ON i.id = c.inbox_id
+WHERE m.source_id = $1 AND m.type = 'outgoing'
+  AND c.id = m.conversation_id AND i.channel = 'whatsapp'
+  AND ($4 = '' OR i.config->>'waba_id' = $4)
+  AND ($5 = '' OR i.config->>'phone_number_id' = $5)
+RETURNING m.uuid, m.id, m.created_at, c.uuid AS conversation_uuid, m.status, m.meta, c.contact_id AS message_receiver_id,
+  (SELECT (old.status, old.meta) IS DISTINCT FROM (m.status, m.meta) FROM conversation_messages old WHERE old.id = m.id) AS changed;
 
 -- name: get-whatsapp-read-receipt-target
 SELECT cm.source_id, c.inbox_id
@@ -1203,10 +1287,53 @@ WHERE contact_id = $1
 ORDER BY last_resolved_at DESC
 LIMIT 1;
 
--- name: clear-message-handoff-form-pending
-UPDATE conversation_messages
-SET meta = meta || '{"handoff_form_pending": false}'::jsonb, updated_at = NOW()
-WHERE uuid = $1 AND COALESCE((meta->>'handoff_form_pending')::boolean, false);
+-- name: get-pending-handoff-prompt
+-- Older prompts have no field list and use the current form settings.
+SELECT id, CASE WHEN meta ? 'handoff_form_fields'
+    THEN ARRAY(SELECT jsonb_array_elements_text(meta->'handoff_form_fields')) END AS fields
+FROM conversation_messages
+WHERE conversation_id = $1 AND sender_id = $2 AND meta @> '{"handoff_form_pending": true}'
+ORDER BY created_at DESC, id DESC LIMIT 1;
+
+-- name: submit-handoff-form
+-- Reject a stale form if the visitor became a contact or the conversation changed hands.
+WITH pending AS (
+    UPDATE conversation_messages
+    SET meta = meta || '{"handoff_form_pending": false}'::jsonb, updated_at = NOW()
+    WHERE id = (
+        SELECT m.id
+        FROM conversation_messages m
+        JOIN conversations c ON c.id = m.conversation_id
+        JOIN users u ON u.id = c.contact_id
+        WHERE c.id = $1 AND c.contact_id = $2 AND c.assigned_user_id = $3 AND u.type = $4
+          AND m.type IN ('incoming', 'outgoing') AND NOT m.private
+          AND NOT COALESCE((m.meta->>'continuity_email')::boolean, false)
+        ORDER BY m.created_at DESC, m.id DESC
+        LIMIT 1
+        FOR UPDATE OF c, u
+    )
+    AND id = $11 AND sender_id = $3 AND meta @> '{"handoff_form_pending": true}'
+    RETURNING conversation_id
+), saved_contact AS (
+    UPDATE users
+    SET first_name = COALESCE(NULLIF($5, ''), first_name),
+        email = CASE WHEN type = 'visitor' THEN COALESCE(NULLIF($6, ''), email) ELSE email END,
+        phone_number = COALESCE(NULLIF($7, ''), phone_number),
+        phone_number_country_code = COALESCE(NULLIF($8, ''), phone_number_country_code),
+        custom_attributes = custom_attributes || $9::jsonb,
+        updated_at = NOW()
+    WHERE id = $2 AND EXISTS (SELECT 1 FROM pending)
+    RETURNING
+        (SELECT to_jsonb(old) - '{updated_at,custom_attributes}'::text[] != to_jsonb(users) - '{updated_at,custom_attributes}'::text[] FROM users old WHERE old.id = users.id) AS changed,
+        (SELECT old.custom_attributes IS DISTINCT FROM users.custom_attributes FROM users old WHERE old.id = users.id) AS attributes_changed
+)
+UPDATE conversations
+SET custom_attributes = custom_attributes || $10::jsonb, updated_at = NOW()
+WHERE id = (SELECT conversation_id FROM pending)
+RETURNING custom_attributes,
+    (SELECT old.custom_attributes != conversations.custom_attributes FROM conversations old WHERE old.id = conversations.id) AS attributes_changed,
+    COALESCE((SELECT changed FROM saved_contact), false) AS contact_changed,
+    COALESCE((SELECT attributes_changed FROM saved_contact), false) AS contact_attributes_changed;
 
 -- name: get-offline-livechat-conversations
 SELECT

@@ -6,13 +6,16 @@
         variant="ghost"
         size="icon"
         class="size-7 text-muted-foreground"
-        :aria-label="i18n._('Help')"
+        :title="label"
+        :aria-label="label || i18n._('Help')"
       >
         <CircleHelp aria-hidden="true" />
       </Button>
     </PopoverTrigger>
     <PopoverContent align="start" class="w-[28rem] max-w-[calc(100vw-2rem)]">
-      <p class="text-xs leading-relaxed">{{ text }}</p>
+      <slot>
+        <p class="text-xs leading-relaxed">{{ text }}</p>
+      </slot>
     </PopoverContent>
   </Popover>
 </template>
@@ -26,9 +29,7 @@ import { useI18n } from '@shared-ui/i18n'
 const i18n = useI18n()
 
 defineProps({
-  text: {
-    type: String,
-    required: true
-  }
+  text: String,
+  label: String
 })
 </script>

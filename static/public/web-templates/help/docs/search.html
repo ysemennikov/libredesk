@@ -4,17 +4,21 @@
 <form class="hcd-page-search" action="{{ .Data.HelpCenter.BasePath }}/search" method="GET" role="search">
     {{ template "hc-search-icon" "hc-search-icon" }}
     <input type="search" name="q" value="{{ .Data.Query }}" placeholder="{{ .L.GetD "templates" "Search articles..." }}" aria-label="{{ .L.GetD "templates" "Search articles..." }}" autocomplete="off" />
-    <button type="submit" class="hc-sr-only">{{ .L.GetD "templates" "Search" }}</button>
+    <button type="submit" class="hc-sr-only" tabindex="-1">{{ .L.GetD "templates" "Search" }}</button>
 </form>
 
 {{ if .Data.Query }}
 <h1 class="hcd-page-title">{{ .L.GetD "templates" "Results for" }} &ldquo;{{ .Data.Query }}&rdquo;</h1>
 {{ if .Data.Results }}
+<p class="hc-search-count">{{ .Data.ResultCount }}</p>
 <ul class="hcd-results">
     {{ range .Data.Results }}
     <li>
-        <a href="{{ $.Data.HelpCenter.BasePath }}/articles/{{ .Slug }}">{{ .Title }}</a>
-        {{ if .Content }}<p class="hcd-snippet">{{ .Content }}</p>{{ end }}
+        <a href="{{ $.Data.HelpCenter.BasePath }}/articles/{{ .Slug }}">
+            <span data-hc-search-text>{{ .Title }}</span>
+            {{ if .CollectionName }}<span class="hc-typeahead-collection">{{ .CollectionName }}</span>{{ end }}
+            {{ if .Content }}<p class="hcd-snippet" data-hc-search-text>{{ .Content }}</p>{{ end }}
+        </a>
     </li>
     {{ end }}
 </ul>
