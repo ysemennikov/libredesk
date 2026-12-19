@@ -74,7 +74,7 @@
                 @click="alertOpen = true"
               >
                 <Trash2 class="mr-2 h-4 w-4" />
-                {{ i18n._('Delete note') }}
+                {{ t({ message: 'Delete note' }) }}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -98,7 +98,7 @@
               v-if="message.meta?.wa_unsupported"
               class="mb-1 text-muted-foreground italic text-sm"
             >
-              {{ i18n._('The contact sent something WhatsApp does not deliver to business tools, like a poll or an animated sticker. It is only visible on their phone.') }}
+              {{ t({ message: 'The contact sent something WhatsApp does not deliver to business tools, like a poll or an animated sticker. It is only visible on their phone.' }) }}
             </div>
             <div
               v-else
@@ -148,7 +148,7 @@
                   class="pointer-events-auto flex items-center gap-1.5 text-xs font-medium text-foreground bg-accent hover:bg-accent/80 border border-border rounded-full px-3 py-1 mb-1 transition-colors duration-200"
                 >
                   <Maximize2 :size="12" />
-                  {{ i18n._('Expand') }}
+                  {{ t({ message: 'Expand' }) }}
                 </button>
               </div>
             </div>
@@ -165,7 +165,7 @@
               @click="toggleQuote"
               class="text-xs cursor-pointer text-muted-foreground px-2 py-1 w-max hover:bg-muted hover:text-foreground rounded-md transition-colors duration-200"
             >
-              {{ showQuotedText ? i18n._('Hide quoted text') : i18n._('Show quoted text') }}
+              {{ showQuotedText ? t({ message: 'Hide quoted text' }) : t({ message: 'Show quoted text' }) }}
             </div>
 
             <!-- Attachments -->
@@ -208,7 +208,7 @@
                   <Mail :size="12" class="text-muted-foreground" />
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{{ i18n._('Sent via email') }}</p>
+                  <p>{{ t({ message: 'Sent via email' }) }}</p>
                 </TooltipContent>
               </Tooltip>
               <Tooltip v-if="sendFailureReason">
@@ -250,26 +250,27 @@
   <AlertDialog :open="alertOpen" @update:open="alertOpen = $event">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ i18n._('This permanently deletes the note. It can\'\'t be recovered.') }}
+          {{ t({ message: 'This permanently deletes the note. It can\'\'t be recovered.' }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
-        <AlertDialogAction variant="destructive" @click="deleteNote">{{ i18n._('Delete') }}</AlertDialogAction>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
+        <AlertDialogAction variant="destructive" @click="deleteNote">{{ t({ message: 'Delete' }) }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
 </template>
 
 <script setup>
+import { defineMessage } from '@lingui/core/macro'
 const AUTHOR_LINK_CLASS = 'cursor-pointer text-muted-foreground text-sm font-medium hover:underline hover:text-foreground transition-colors duration-200'
 
 import { computed, ref, onMounted, nextTick, watch } from 'vue'
 import { useConversationStore } from '@main/stores/conversation'
 import { useUserStore } from '@main/stores/user'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   Lock,
   Mail,
@@ -358,7 +359,8 @@ const props = defineProps({
 })
 
 const convStore = useConversationStore()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const userStore = useUserStore()
 
 const alertOpen = ref(false)
@@ -423,7 +425,7 @@ const rewriteMessageLink = (href) => {
 
 const sanitizedContent = computed(() => {
   if (props.message.meta?.is_csat) {
-    return i18n._('Please rate this conversation:')
+    return i18n._(defineMessage({ message: 'Please rate this conversation:' }))
   }
   const content = props.message.content || ''
   if (props.message.content_type === 'text') return content
@@ -458,9 +460,9 @@ const deliveryStatus = computed(() =>
   getMessageDeliveryStatus(props.message, props.direction, convStore.current)
 )
 const deliveryStatusLabel = computed(() => {
-  if (deliveryStatus.value === 'read') return i18n._('Read')
-  if (deliveryStatus.value === 'delivered') return i18n._('Delivered')
-  return i18n._('Sent')
+  if (deliveryStatus.value === 'read') return i18n._(defineMessage({ message: 'Read' }))
+  if (deliveryStatus.value === 'delivered') return i18n._(defineMessage({ message: 'Delivered' }))
+  return i18n._(defineMessage({ message: 'Sent' }))
 })
 const showRetry = computed(() => isOutgoing.value && props.message.status === 'failed' && props.message.sender_id === userStore.userID)
 

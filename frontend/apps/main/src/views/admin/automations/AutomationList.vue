@@ -3,7 +3,7 @@
     <div v-if="selectedTab">
       <AutomationTabs v-model:automationsTab="selectedTab">
         <template #actions>
-          <Button type="button" @click="newRule">{{ i18n._('New rule') }}</Button>
+          <Button type="button" @click="newRule">{{ t({ message: 'New rule' }) }}</Button>
         </template>
       </AutomationTabs>
     </div>
@@ -11,10 +11,13 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { Button } from '@shared-ui/components/ui/button'
 import { useRouter } from 'vue-router'
 import { useStorage } from '@vueuse/core'
 import AutomationTabs from '@/features/admin/automation/AutomationTabs.vue'
+
+const { t } = useLingui()
 
 const router = useRouter()
 const selectedTab = useStorage('automationsTab', 'new_conversation')

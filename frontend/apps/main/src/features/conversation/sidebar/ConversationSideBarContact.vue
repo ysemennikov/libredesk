@@ -22,7 +22,7 @@
           variant="ghost"
           size="icon"
           class="h-11 w-11 text-muted-foreground hover:text-foreground focus-visible:text-foreground lg:h-7 lg:w-7 [&_svg]:size-3.5"
-          :aria-label="i18n._('Collapse')"
+          :aria-label="t({ message: 'Collapse' })"
           @click="emitter.emit(EMITTER_EVENTS.CONVERSATION_SIDEBAR_TOGGLE)"
         >
           <ViewVerticalIcon aria-hidden="true" />
@@ -53,7 +53,7 @@
           <ShieldQuestion v-else size="14" class="flex-shrink-0 text-warning-600" />
         </TooltipTrigger>
         <TooltipContent>{{
-          isVerified ? i18n._('Identity verified') : i18n._('Identity not verified')
+          isVerified ? t({ message: 'Identity verified' }) : t({ message: 'Identity not verified' })
         }}</TooltipContent>
       </Tooltip>
       <template v-if="conversation?.contact?.email">
@@ -66,7 +66,7 @@
         />
       </template>
       <span v-else class="sidebar-label">
-        {{ i18n._('Not available') }}
+        {{ t({ message: 'Not available' }) }}
       </span>
     </div>
     <div class="flex gap-2 items-center">
@@ -137,6 +137,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, ref, onMounted } from 'vue'
 import { ViewVerticalIcon } from '@radix-icons/vue'
 import { Button } from '@shared-ui/components/ui/button'
@@ -161,17 +162,18 @@ import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { useConversationStore } from '@/stores/conversation'
 import { useUserStore } from '@/stores/user'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
 const conversationStore = useConversationStore()
 const emitter = useEmitter()
 const conversation = computed(() => conversationStore.current)
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const userStore = useUserStore()
 
 const phoneNumber = computed(() => {
   const countryCodeValue = conversation.value?.contact?.phone_number_country_code || ''
-  const number = conversation.value?.contact?.phone_number || i18n._('Not available')
+  const number = conversation.value?.contact?.phone_number || i18n._(msg({ message: 'Not available' }))
   if (!countryCodeValue) return number
 
   const country = countries.find((c) => c.iso_2 === countryCodeValue)

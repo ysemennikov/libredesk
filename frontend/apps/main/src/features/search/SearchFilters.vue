@@ -5,7 +5,7 @@
         <SelectComboBox
           :model-value="filters.status"
           :items="statusItems"
-          :placeholder="i18n.ngettext('Status', 'Statuses', 1)"
+          :placeholder="t(statusMessage, { count: 1 })"
           align="start"
           @select="toggle('status', $event)"
         />
@@ -14,7 +14,7 @@
         <SelectComboBox
           :model-value="filters.inbox"
           :items="inboxStore.options"
-          :placeholder="i18n.ngettext('Inbox', 'Inboxes', 1)"
+          :placeholder="t(inboxMessage, { count: 1 })"
           align="start"
           @select="toggle('inbox', $event)"
         />
@@ -22,7 +22,7 @@
       <div :class="FILTER_CLASS">
         <SelectAgentCombobox
           :model-value="filters.assignee"
-          :placeholder="i18n._('Assignee')"
+          :placeholder="t({ message: 'Assignee' })"
           :prepend-items="unassignedItem"
           include-disabled
           align="start"
@@ -32,7 +32,7 @@
       <CollapsibleTrigger as-child>
         <Button type="button" variant="outline" class="shrink-0 gap-2 font-normal">
           <SlidersHorizontal class="size-4" aria-hidden="true" />
-          {{ i18n._('More filters') }}
+          {{ t({ message: 'More filters' }) }}
           <Badge v-if="advancedFilterCount" variant="secondary" class="tabular-nums">
             {{ advancedFilterCount }}
           </Badge>
@@ -47,7 +47,7 @@
         @click="emit('update:filters', emptyFilters())"
       >
         <X class="size-4" aria-hidden="true" />
-        {{ i18n._('Clear filters') }}
+        {{ t({ message: 'Clear filters' }) }}
       </Button>
     </div>
 
@@ -57,7 +57,7 @@
           <SelectComboBox
             :model-value="filters.priority"
             :items="priorityItems"
-            :placeholder="i18n.ngettext('Priority', 'Priorities', 1)"
+            :placeholder="t(priorityMessage, { count: 1 })"
             align="start"
             @select="toggle('priority', $event)"
           />
@@ -65,7 +65,7 @@
         <div :class="FILTER_CLASS">
           <SelectTeamCombobox
             :model-value="filters.team"
-            :placeholder="i18n.ngettext('Team', 'Teams', 1)"
+            :placeholder="t(teamMessage, { count: 1 })"
             :prepend-items="unassignedItem"
             align="start"
             @select="toggle('team', $event)"
@@ -77,7 +77,7 @@
         <div class="flex-[1.5] min-w-60">
           <DateFilterValue
             :model-value="filters.created"
-            :placeholder="i18n._('Conversation date')"
+            :placeholder="t({ message: 'Conversation date' })"
             range
             @update:model-value="set('created', $event)"
           />
@@ -93,7 +93,7 @@
         variant="secondary"
         size="xs"
         class="max-w-full gap-1 font-normal"
-        :aria-label="`${i18n._('Remove')} ${tag.label}`"
+        :aria-label="`${t({ message: 'Remove' })} ${tag.label}`"
         @click="removeTag(tag.value)"
       >
         <span class="truncate">{{ tag.label }}</span>
@@ -104,6 +104,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, onMounted, watch } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-vue-next'
@@ -114,7 +115,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger
 } from '@shared-ui/components/ui/collapsible'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import SelectComboBox from '@main/components/combobox/SelectCombobox.vue'
 import SelectAgentCombobox from '@main/components/combobox/SelectAgentCombobox.vue'
 import SelectTeamCombobox from '@main/components/combobox/SelectTeamCombobox.vue'
@@ -124,6 +125,11 @@ import { useInboxStore } from '@main/stores/inbox'
 import { useTagStore } from '@main/stores/tag'
 import SearchTagFilter from './SearchTagFilter.vue'
 import { UNASSIGNED, emptyFilters, hasActiveFilters, toggleFilter } from './searchFilters'
+
+const statusMessage = msg({ message: '{count, plural, one {Status} other {Statuses}}' })
+const inboxMessage = msg({ message: '{count, plural, one {Inbox} other {Inboxes}}' })
+const priorityMessage = msg({ message: '{count, plural, one {Priority} other {Priorities}}' })
+const teamMessage = msg({ message: '{count, plural, one {Team} other {Teams}}' })
 
 const FILTER_CLASS = 'flex-1 min-w-28'
 
@@ -148,14 +154,15 @@ watch(advancedFilterCount, (count, previousCount) => {
   if (count > 0 && previousCount === 0) advancedOpen.value = true
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const conversationStore = useConversationStore()
 const statusItems = computed(() => asStringValues(conversationStore.statusOptions))
 const priorityItems = computed(() => asStringValues(conversationStore.priorityOptions))
 const inboxStore = useInboxStore()
 const tagStore = useTagStore()
 
-const unassignedItem = computed(() => [{ value: UNASSIGNED, label: i18n._('Unassigned') }])
+const unassignedItem = computed(() => [{ value: UNASSIGNED, label: i18n._(msg({ message: 'Unassigned' })) }])
 const selectedTags = computed(() => {
   const labels = new Map(tagStore.tagOptions.map((tag) => [String(tag.value), tag.label]))
   return props.filters.tags.map((value) => ({

@@ -311,7 +311,7 @@ export const useConversationStore = defineStore('conversation', () => {
   }
 
   const getListSortField = computed(() => {
-    const i18n = getI18n()?.global || { _: (key) => key.split('.').pop() }
+    const i18n = getI18n() || { _: (key) => key.message }
     return i18n._(sortFieldMessages[conversations.sortField])
   })
 
@@ -1367,12 +1367,12 @@ export const useConversationStore = defineStore('conversation', () => {
   function getMediaPreview (attachments) {
     if (!attachments?.length) return ''
     const contentType = attachments[0].content_type || ''
-    const i18n = getI18n()?.global || { _: (key) => key.split('.').pop() }
+    const i18n = getI18n() || { _: (key) => key.message }
 
-    if (contentType.startsWith('image/')) return i18n._('{count, plural, one {Image} other {Images}}')
-    if (contentType.startsWith('video/')) return i18n._('{count, plural, one {Video} other {Videos}}')
-    if (contentType.startsWith('audio/')) return i18n._('Audio')
-    return i18n._('{count, plural, one {File} other {Files}}')
+    if (contentType.startsWith('image/')) return i18n._(msg({ message: '{count, plural, one {Image} other {Images}}' }), { count: 1 })
+    if (contentType.startsWith('video/')) return i18n._(msg({ message: '{count, plural, one {Video} other {Videos}}' }), { count: 1 })
+    if (contentType.startsWith('audio/')) return i18n._(msg({ message: 'Audio' }))
+    return i18n._(msg({ message: '{count, plural, one {File} other {Files}}' }), { count: 1 })
   }
 
   // On new conversation uuids, subscribere user to those conversations.

@@ -19,7 +19,7 @@
           v-else
           arrow
           size="lg"
-          :fallback-label="i18n._('Send us a message')"
+          :fallback-label="t({ message: 'Send us a message' })"
           class="w-full font-semibold shadow-md"
         />
       </HomeHeader>
@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { computed, ref } from 'vue'
 import { useElementSize } from '@vueuse/core'
 import { useWidgetStore } from '@widget/store/widget.js'
@@ -48,6 +49,8 @@ import AnnouncementCard from '@widget/components/AnnouncementCard.vue'
 import RecentConversationCard from '@widget/components/RecentConversationCard.vue'
 import HomeHelp from '@widget/components/HomeHelp.vue'
 import { useHelpStore } from '@widget/store/help.js'
+
+const { t } = useLingui()
 
 const widgetStore = useWidgetStore()
 const chatStore = useChatStore()

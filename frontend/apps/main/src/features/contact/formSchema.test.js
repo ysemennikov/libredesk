@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import { createFormSchema } from './formSchema'
 
-const mockI18n = { _: (key, params) => `${key} ${JSON.stringify(params || {})}` }
+const mockI18n = { _: (key, params) => `${key.message} ${JSON.stringify(params || {})}` }
 const schema = createFormSchema(mockI18n)
 
 const validForm = {

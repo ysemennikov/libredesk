@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import { z } from 'zod'
 import { countryCallingOptions } from '../constants/countries.js'
 import { timezoneCountries } from '../constants/timezoneCountries.js'
@@ -20,22 +21,22 @@ export const defaultCountryCode = () => {
 
 export const phoneNumberSchema = (i18n, required = false) => {
   let schema = z.string().max(PHONE_NUMBER_MAX, {
-    message: i18n._('Must be at most {max} characters', { max: PHONE_NUMBER_MAX })
+    message: i18n._(msg({ message: 'Must be at most {max} characters' }), { max: PHONE_NUMBER_MAX })
   })
   if (required) {
-    schema = schema.min(1, { message: i18n._('{name} Required') })
+    schema = schema.min(1, { message: i18n._(msg({ message: 'Required' })) })
   }
   return schema.refine((val) => !val || PHONE_NUMBER_REGEX.test(val), {
-    message: i18n._('Invalid phone number')
+    message: i18n._(msg({ message: 'Invalid phone number' }))
   })
 }
 
 export const countryCodeSchema = (i18n, required = false) => {
   let schema = z.string().max(PHONE_COUNTRY_CODE_MAX, {
-    message: i18n._('Must be at most {max} characters', { max: PHONE_COUNTRY_CODE_MAX })
+    message: i18n._(msg({ message: 'Must be at most {max} characters' }), { max: PHONE_COUNTRY_CODE_MAX })
   })
   if (required) {
-    schema = schema.min(1, { message: i18n._('{name} Required') })
+    schema = schema.min(1, { message: i18n._(msg({ message: 'Required' })) })
   }
   return schema
 }

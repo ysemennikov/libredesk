@@ -1,10 +1,10 @@
 import { describe, test, expect } from 'vitest'
 import { createFormSchema } from './formSchema'
 
-const mockI18n = {
-    _: (key, params) => `${key} ${JSON.stringify(params || {})}`,
-    ngettext: (singular) => singular,
-}
+import { createI18n } from '@shared-ui/i18n'
+import english from '../../../../../../../locales/en-US/LC_MESSAGES/frontend.json'
+
+const mockI18n = createI18n({ ...english, english: english.messages })
 const schema = createFormSchema(mockI18n)
 
 const validForm = {
@@ -191,9 +191,9 @@ describe('Form Schema', () => {
     test('missing fields use translated messages with field names', () => {
         const result = schema.safeParse({})
         expect(result.error.flatten().fieldErrors).toEqual({
-            first_name: ['{name} Required {"name":"First name"}'],
-            email: ['{name} Required {"name":"Email"}'],
-            roles: ['Please select at least one role {}'],
+            first_name: ['First name Required'],
+            email: ['Email Required'],
+            roles: ['Please select at least one role'],
         })
     })
 

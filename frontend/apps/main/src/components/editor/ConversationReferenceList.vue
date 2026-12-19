@@ -22,20 +22,23 @@
   <div v-else class="conversation-reference-list bg-background border rounded-lg shadow-lg p-3">
     <span v-if="query.length < MIN_REFERENCE_QUERY_LENGTH" class="text-sm text-muted-foreground">
       {{
-        i18n._('Please enter at least {length} characters to search.', {
+        t({ message: 'Please enter at least {length} characters to search.' }, {
           length: MIN_REFERENCE_QUERY_LENGTH
         })
       }}
     </span>
     <span v-else class="text-sm text-muted-foreground">{{
-      i18n._('No results found')
+      t({ message: 'No results found' })
     }}</span>
   </div>
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, watch, nextTick } from 'vue'
 import { MIN_REFERENCE_QUERY_LENGTH } from './conversationReference'
+
+const { t } = useLingui()
 
 const props = defineProps({
   items: { type: Array, default: () => [] },

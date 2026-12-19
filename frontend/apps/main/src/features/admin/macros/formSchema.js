@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import * as z from 'zod'
 import { getTextFromHTML } from '@shared-ui/utils/string'
 
@@ -9,7 +10,7 @@ const actionSchema = () => z.array(
 )
 
 export const createFormSchema = (i18n) => z.object({
-  name: z.string().min(1, i18n._('{name} Required')),
+  name: z.string().min(1, i18n._(msg({ message: 'Required' }))),
   message_content: z.string().optional(),
   actions: actionSchema(i18n).optional().default([]),
   visibility: z.enum(['all', 'team', 'user']),
@@ -27,7 +28,7 @@ export const createFormSchema = (i18n) => z.object({
       return hasMessageContent || hasValidActions
     },
     {
-      message: i18n._('Either message content or actions are required'),
+      message: i18n._(msg({ message: 'Either message content or actions are required' })),
       // Field path to highlight
       path: ['message_content'],
     }
@@ -41,7 +42,7 @@ export const createFormSchema = (i18n) => z.object({
       return true
     },
     {
-      message: i18n._('{name} Required'),
+      message: i18n._(msg({ message: 'Required' })),
       path: ['team_id'],
     }
   )
@@ -54,7 +55,7 @@ export const createFormSchema = (i18n) => z.object({
       return true
     },
     {
-      message: i18n._('{name} Required'),
+      message: i18n._(msg({ message: 'Required' })),
       path: ['user_id'],
     }
   ).refine(
@@ -66,7 +67,7 @@ export const createFormSchema = (i18n) => z.object({
       return true
     },
     {
-      message: i18n._('Each action must have a type and a value'),
+      message: i18n._(msg({ message: 'Each action must have a type and a value' })),
       // Field path to highlight
       path: ['actions'],
     }

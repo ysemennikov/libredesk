@@ -5,11 +5,11 @@
         <FormControl>
           <div class="flex items-center space-x-2">
             <Checkbox
-              :aria-label="i18n._('Enabled')"
+              :aria-label="t({ message: 'Enabled' })"
               :checked="value"
               @update:checked="handleChange"
             />
-            <Label>{{ i18n._('Enabled') }}</Label>
+            <Label>{{ t({ message: 'Enabled' }) }}</Label>
           </div>
         </FormControl>
         <FormMessage />
@@ -19,7 +19,7 @@
     <FormGrid compact>
       <FormField v-slot="{ componentField }" name="host">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('SMTP Host', 'SMTP Hosts', 1) }}</FormLabel>
+          <FormLabel>{{ t(smtpHostMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="smtp.gmail.com" v-bind="componentField" />
           </FormControl>
@@ -29,7 +29,7 @@
 
       <FormField v-slot="{ componentField }" name="port">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('SMTP Port', 'SMTP Ports', 1) }}</FormLabel>
+          <FormLabel>{{ t(smtpPortMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="number" placeholder="587" v-bind="componentField" />
           </FormControl>
@@ -43,7 +43,7 @@
           <FormControl>
             <Select v-bind="componentField" v-model="componentField.modelValue">
               <SelectTrigger>
-                <SelectValue :placeholder="i18n._('Select TLS type')" />
+                <SelectValue :placeholder="t({ message: 'Select TLS type' })" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -61,7 +61,7 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="username">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Username', 'Usernames', 1) }}</FormLabel>
+          <FormLabel>{{ t(usernameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="admin@yourcompany.com" v-bind="componentField" />
           </FormControl>
@@ -71,7 +71,7 @@
 
       <FormField v-slot="{ componentField }" name="password">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Password', 'Passwords', 1) }}</FormLabel>
+          <FormLabel>{{ t(passwordMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="password" placeholder="" v-bind="componentField" />
           </FormControl>
@@ -81,11 +81,11 @@
 
       <FormField v-slot="{ componentField }" name="auth_protocol">
         <FormItem>
-          <FormLabel>{{ i18n._('Authentication Protocol') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Authentication Protocol' }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField" v-model="componentField.modelValue">
               <SelectTrigger>
-                <SelectValue :placeholder="i18n._('Authentication protocol to use.')" />
+                <SelectValue :placeholder="t({ message: 'Authentication protocol to use.' })" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -104,27 +104,27 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="email_address">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('From email address', 'From email addresses', 1) }}</FormLabel>
+          <FormLabel>{{ t(fromEmailAddressMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input
               type="text"
-              :placeholder="i18n._('My inbox \u003csupport@example.com\u003e')"
+              :placeholder="t({ message: 'My inbox \u003csupport@example.com\u003e' })"
               v-bind="componentField"
             />
           </FormControl>
           <FormMessage />
-          <FormDescription> {{ i18n._('From email address for your inbox. e.g. My inbox \u003csupport@example.com\u003e') }}</FormDescription>
+          <FormDescription> {{ t({ message: 'From email address for your inbox. e.g. My inbox \u003csupport@example.com\u003e' }) }}</FormDescription>
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="hello_hostname">
         <FormItem>
-          <FormLabel>{{ i18n._('HELO Hostname') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'HELO Hostname' }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="" v-bind="componentField" />
           </FormControl>
           <FormDescription>
-            {{ i18n._('The hostname to use in the HELO/EHLO command. If not set, defaults to localhost.') }}
+            {{ t({ message: 'The hostname to use in the HELO/EHLO command. If not set, defaults to localhost.' }) }}
           </FormDescription>
           <FormMessage />
         </FormItem>
@@ -133,48 +133,48 @@
     <FormGrid compact>
       <FormField v-slot="{ componentField }" name="max_conns">
         <FormItem>
-          <FormLabel>{{ i18n._('Max Connections') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Max Connections' }) }}</FormLabel>
           <FormControl>
             <Input type="number" placeholder="2" v-bind="componentField" />
           </FormControl>
           <FormMessage />
-          <FormDescription>{{ i18n._('Maximum number of concurrent connections to the server.') }} </FormDescription>
+          <FormDescription>{{ t({ message: 'Maximum number of concurrent connections to the server.' }) }} </FormDescription>
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="max_msg_retries">
         <FormItem>
-          <FormLabel>{{ i18n._('Max Retries') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Max Retries' }) }}</FormLabel>
           <FormControl>
             <Input type="number" placeholder="3" v-bind="componentField" />
           </FormControl>
           <FormMessage />
-          <FormDescription> {{ i18n._('Number of times to retry when a message fails.') }} </FormDescription>
+          <FormDescription> {{ t({ message: 'Number of times to retry when a message fails.' }) }} </FormDescription>
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="idle_timeout">
         <FormItem>
-          <FormLabel>{{ i18n._('Idle Timeout') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Idle Timeout' }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="15s" v-bind="componentField" />
           </FormControl>
           <FormMessage />
           <FormDescription>
-            {{ i18n._('Maximum time an inactive connection must be kept alive before closing it and removing it from the pool.') }}
+            {{ t({ message: 'Maximum time an inactive connection must be kept alive before closing it and removing it from the pool.' }) }}
           </FormDescription>
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="wait_timeout">
         <FormItem>
-          <FormLabel>{{ i18n._('Wait Timeout') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Wait Timeout' }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="5s" v-bind="componentField" />
           </FormControl>
           <FormMessage />
           <FormDescription>
-            {{ i18n._('Maximum time to wait to obtain a connection before timing out. Timeouts may occur when all open connections are busy sending e-mails and they\'\'re not returning to the pool fast enough. This is also the timeout used when creating new SMTP connections.') }}
+            {{ t({ message: 'Maximum time to wait to obtain a connection before timing out. Timeouts may occur when all open connections are busy sending e-mails and they\'\'re not returning to the pool fast enough. This is also the timeout used when creating new SMTP connections.' }) }}
           </FormDescription>
         </FormItem>
       </FormField>
@@ -183,8 +183,8 @@
     <FormField v-slot="{ componentField, handleChange }" name="tls_skip_verify">
       <FormItem>
         <SwitchField
-          :title="i18n._('Skip TLS Verification')"
-          :description="i18n._('Skip hostname check on the TLS certificate.')"
+          :title="t({ message: 'Skip TLS Verification' })"
+          :description="t({ message: 'Skip hostname check on the TLS certificate.' })"
           :checked="componentField.modelValue"
           @update:checked="handleChange"
         />
@@ -196,6 +196,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { watch, ref, computed } from 'vue'
 import { Button } from '@shared-ui/components/ui/button/index.js'
@@ -222,10 +223,17 @@ import { Checkbox } from '@shared-ui/components/ui/checkbox/index.js'
 import SwitchField from '@shared-ui/components/SwitchField.vue'
 import { Label } from '@shared-ui/components/ui/label/index.js'
 import { Input } from '@shared-ui/components/ui/input/index.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
+
+const smtpHostMessage = msg({ message: '{count, plural, one {SMTP Host} other {SMTP Hosts}}' })
+const smtpPortMessage = msg({ message: '{count, plural, one {SMTP Port} other {SMTP Ports}}' })
+const usernameMessage = msg({ message: '{count, plural, one {Username} other {Usernames}}' })
+const passwordMessage = msg({ message: '{count, plural, one {Password} other {Passwords}}' })
+const fromEmailAddressMessage = msg({ message: '{count, plural, one {From email address} other {From email addresses}}' })
 
 const isLoading = ref(false)
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const props = defineProps({
   initialValues: {
     type: Object,
@@ -246,7 +254,7 @@ const submitLabel = computed(() => {
   if (props.submitLabel) {
     return props.submitLabel
   }
-  return i18n._('Save')
+  return i18n._(msg({ message: 'Save' }))
 })
 
 const smtpForm = useForm({

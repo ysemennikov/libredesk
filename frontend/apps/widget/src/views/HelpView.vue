@@ -1,7 +1,8 @@
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { ArrowLeft, Maximize2, Minimize2, FileQuestionMark } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
 import SearchInput from '@shared-ui/components/SearchInput.vue'
@@ -16,7 +17,8 @@ import api from '@widget/api/index.js'
 
 const help = useHelpStore()
 const widget = useWidgetStore()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 let mounted = true
 onUnmounted(() => {
   mounted = false
@@ -79,7 +81,7 @@ const search = async () => {
     help.results = response.data.data || []
   } catch {
     if (valid(identity) && help.query.trim() === query)
-      error.value = i18n._('Help could not be loaded. Try again or send us a message.')
+      error.value = i18n._(msg({ message: 'Help could not be loaded. Try again or send us a message.' }))
   } finally {
     if (valid(identity)) searching.value = false
   }
@@ -102,7 +104,7 @@ const openArticle = async ({ id, slug, locale: articleLocale }) => {
     await nextTick()
     backButton.value?.$el?.focus()
   } catch {
-    if (valid(identity)) error.value = i18n._('Help could not be loaded. Try again or send us a message.')
+    if (valid(identity)) error.value = i18n._(msg({ message: 'Help could not be loaded. Try again or send us a message.' }))
   } finally {
     if (valid(identity)) busy.value = false
   }
@@ -164,12 +166,12 @@ onMounted(async () => {
         variant="ghost"
         size="icon"
         class="absolute left-2"
-        :aria-label="i18n._('Go back')"
+        :aria-label="t({ message: 'Go back' })"
         @click="back"
         ><ArrowLeft class="size-4" aria-hidden="true"
       /></Button>
       <h3 v-if="!help.article" class="text-base font-semibold text-foreground">
-        {{ i18n._('Help') }}
+        {{ t({ message: 'Help' }) }}
       </h3>
       <Button
         v-if="canExpand"
@@ -177,7 +179,7 @@ onMounted(async () => {
         variant="ghost"
         size="icon"
         class="absolute right-2"
-        :aria-label="widget.isExpanded ? i18n._('Collapse') : i18n._('Expand')"
+        :aria-label="widget.isExpanded ? t({ message: 'Collapse' }) : t({ message: 'Expand' })"
         @click="toggleExpand"
       >
         <Minimize2 v-if="widget.isExpanded" class="size-4" aria-hidden="true" />
@@ -194,9 +196,9 @@ onMounted(async () => {
         <Spinner size="md" absolute />
       </div>
       <div v-if="error || help.failed" role="alert" class="p-4 text-sm">
-        <p>{{ error || i18n._('Help could not be loaded. Try again or send us a message.') }}</p>
+        <p>{{ error || t({ message: 'Help could not be loaded. Try again or send us a message.' }) }}</p>
         <Button type="button" variant="outline" class="mt-2" @click="retry">{{
-          i18n._('Try again')
+          t({ message: 'Try again' })
         }}</Button>
       </div>
       <template v-if="help.article">
@@ -209,8 +211,8 @@ onMounted(async () => {
           <SearchInput
             ref="searchInput"
             v-model="help.query"
-            :placeholder="i18n._('Search for help')"
-            :clear-label="i18n._('Clear search')"
+            :placeholder="t({ message: 'Search for help' })"
+            :clear-label="t({ message: 'Clear search' })"
             :loading="searching"
           />
         </form>
@@ -234,7 +236,7 @@ onMounted(async () => {
           >
             <FileQuestionMark class="w-10 h-10 text-muted-foreground mb-4" aria-hidden="true" />
             <p class="text-sm text-muted-foreground">
-              {{ i18n._('No results for “{query}”', { query: help.query.trim() }) }}
+              {{ t({ message: 'No results for “{query}”' }, { query: help.query.trim() }) }}
             </p>
             <StartConversationButton class="mt-4" />
           </div>

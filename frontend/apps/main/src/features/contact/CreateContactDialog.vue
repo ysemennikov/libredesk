@@ -2,20 +2,21 @@
   <Dialog :open="open" @update:open="$emit('update:open', $event)">
     <DialogContent class="sm:max-w-2xl">
       <DialogHeader>
-        <DialogTitle>{{ i18n._('New contact') }}</DialogTitle>
+        <DialogTitle>{{ t({ message: 'New contact' }) }}</DialogTitle>
       </DialogHeader>
       <ContactForm
         :formLoading="loading"
         :onSubmit="onSubmit"
-        :submitLabel="i18n._('Create')"
+        :submitLabel="t({ message: 'Create' })"
       />
     </DialogContent>
   </Dialog>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, watch } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@shared-ui/components/ui/dialog'
@@ -35,7 +36,8 @@ const props = defineProps({
 
 const emit = defineEmits(['update:open', 'created'])
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const loading = ref(false)
 
@@ -54,7 +56,7 @@ const onSubmit = form.handleSubmit(async (values) => {
   loading.value = true
   try {
     const { data } = await api.createContact(values)
-    emitter.emit(EMITTER_EVENTS.SHOW_TOAST, { description: i18n._('Changes saved') })
+    emitter.emit(EMITTER_EVENTS.SHOW_TOAST, { description: i18n._(msg({ message: 'Changes saved' })) })
     emit('update:open', false)
     emit('created', data.data)
   } catch (err) {

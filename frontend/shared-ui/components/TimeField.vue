@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Time } from '@internationalized/date'
 import { TimeFieldInput, TimeFieldRoot } from 'reka-ui'
 import { cn } from '@shared-ui/lib/utils'
@@ -11,7 +11,8 @@ const props = defineProps({
   class: { type: null, required: false }
 })
 const emit = defineEmits(['update:modelValue'])
-const { locale } = useI18n()
+const { i18n } = useLingui()
+const locale = computed(() => i18n.value.locale)
 
 const time = computed(() => {
   if (!props.modelValue) return null

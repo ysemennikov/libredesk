@@ -4,8 +4,8 @@
       <AdminToolbar>
         <template #left>
           <TabsList class="w-max justify-start">
-            <TabsTrigger value="general">{{ i18n._('General') }}</TabsTrigger>
-            <TabsTrigger value="appearance">{{ i18n._('Appearance') }}</TabsTrigger>
+            <TabsTrigger value="general">{{ t({ message: 'General' }) }}</TabsTrigger>
+            <TabsTrigger value="appearance">{{ t({ message: 'Appearance' }) }}</TabsTrigger>
           </TabsList>
         </template>
       </AdminToolbar>
@@ -15,7 +15,7 @@
           <FormGrid>
             <FormField v-slot="{ componentField }" name="name">
               <FormItem>
-                <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+                <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
                 <FormControl>
                   <Input type="text" v-bind="componentField" />
                 </FormControl>
@@ -25,11 +25,11 @@
 
             <FormField v-slot="{ componentField }" name="slug">
               <FormItem>
-                <FormLabel>{{ i18n.ngettext('Slug', 'Slugs', 1) }}</FormLabel>
+                <FormLabel>{{ t(slugMessage, { count: 1 }) }}</FormLabel>
                 <FormControl>
                   <Input type="text" v-bind="componentField" />
                 </FormControl>
-                <FormDescription>{{ i18n._('Used in the help center URL.') }}</FormDescription>
+                <FormDescription>{{ t({ message: 'Used in the help center URL.' }) }}</FormDescription>
                 <FormMessage />
               </FormItem>
             </FormField>
@@ -38,7 +38,7 @@
           <FormGrid>
             <FormField v-slot="{ componentField }" name="custom_domain">
               <FormItem>
-                <FormLabel>{{ i18n._('Custom domain (optional)') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Custom domain (optional)' }) }}</FormLabel>
                 <FormControl>
                   <Input
                     type="text"
@@ -46,21 +46,21 @@
                     v-bind="componentField"
                   />
                 </FormControl>
-                <FormDescription>{{ i18n._('Serve this help center on its own domain instead of the app URL. Point the domain at Libredesk in your DNS and reverse proxy first.') }}</FormDescription>
+                <FormDescription>{{ t({ message: 'Serve this help center on its own domain instead of the app URL. Point the domain at Libredesk in your DNS and reverse proxy first.' }) }}</FormDescription>
                 <FormMessage />
               </FormItem>
             </FormField>
 
             <FormField v-slot="{ componentField }" name="livechat_inbox_id">
               <FormItem>
-                <FormLabel>{{ i18n.ngettext('Live chat inbox', 'Live chat inboxes', 1) }}</FormLabel>
+                <FormLabel>{{ t(liveChatInboxMessage, { count: 1 }) }}</FormLabel>
                 <FormControl>
                   <Select v-bind="componentField">
                     <SelectTrigger>
-                      <SelectValue :placeholder="i18n._('Select inbox')" />
+                      <SelectValue :placeholder="t({ message: 'Select inbox' })" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">{{ i18n.pgettext('No linked inbox', 'None') }}</SelectItem>
+                      <SelectItem value="none">{{ t({ message: 'None', context: 'No linked inbox' }) }}</SelectItem>
                       <SelectItem
                         v-for="option in inboxStore.livechatOptions"
                         :key="option.value"
@@ -71,7 +71,7 @@
                     </SelectContent>
                   </Select>
                 </FormControl>
-                <FormDescription>{{ i18n._('Shows the chat widget for this inbox on every help center page.') }}</FormDescription>
+                <FormDescription>{{ t({ message: 'Shows the chat widget for this inbox on every help center page.' }) }}</FormDescription>
                 <FormMessage />
               </FormItem>
             </FormField>
@@ -80,7 +80,7 @@
           <FormGrid>
             <FormField v-slot="{ componentField }" name="page_title">
               <FormItem>
-                <FormLabel>{{ i18n._('Page title') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Page title' }) }}</FormLabel>
                 <FormControl>
                   <Input type="text" v-bind="componentField" />
                 </FormControl>
@@ -90,7 +90,7 @@
 
             <FormField v-slot="{ componentField }" name="template">
               <FormItem>
-                <FormLabel>{{ i18n.ngettext('Template', 'Templates', 1, {}, 'Help center layout') }}</FormLabel>
+                <FormLabel>{{ t(helpCenterLayoutTemplateMessage, { count: 1 }) }}</FormLabel>
                 <FormControl>
                   <Select v-bind="componentField">
                     <SelectTrigger>
@@ -98,16 +98,16 @@
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="classic">{{
-                        i18n._('Classic')
+                        t({ message: 'Classic' })
                       }}</SelectItem>
-                      <SelectItem value="docs">{{ i18n._('Docs') }}</SelectItem>
+                      <SelectItem value="docs">{{ t({ message: 'Docs' }) }}</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>
                 <FormDescription>{{
                   form.values.template === 'classic'
-                    ? i18n._('Landing page layout with a hero banner, a large search bar and collection cards.')
-                    : i18n._('Documentation layout with a top navigation bar, a sidebar listing collections and quick search (Ctrl+K).')
+                    ? t({ message: 'Landing page layout with a hero banner, a large search bar and collection cards.' })
+                    : t({ message: 'Documentation layout with a top navigation bar, a sidebar listing collections and quick search (Ctrl+K).' })
                 }}</FormDescription>
                 <FormMessage />
               </FormItem>
@@ -116,21 +116,21 @@
 
           <FormField v-slot="{ componentField }" name="meta_description">
             <FormItem>
-              <FormLabel>{{ i18n._('Meta description') }}</FormLabel>
+              <FormLabel>{{ t({ message: 'Meta description' }) }}</FormLabel>
               <FormControl>
                 <Textarea :rows="2" v-bind="componentField" />
               </FormControl>
-              <FormDescription>{{ i18n._('Shown in search-engine results and social previews for the help center home page. Leave blank to use the header text.') }}</FormDescription>
+              <FormDescription>{{ t({ message: 'Shown in search-engine results and social previews for the help center home page. Leave blank to use the header text.' }) }}</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
 
-          <LinkListField name="theme.nav_links" :label="i18n._('Navigation links')" />
+          <LinkListField name="theme.nav_links" :label="t({ message: 'Navigation links' })" />
 
           <div class="space-y-2">
-            <Label>{{ i18n._('Supported languages') }}</Label>
+            <Label>{{ t({ message: 'Supported languages' }) }}</Label>
             <p class="ui-description">
-              {{ i18n._('Add a language before authoring articles in it.') }}
+              {{ t({ message: 'Add a language before authoring articles in it.' }) }}
             </p>
             <div
               v-for="(field, index) in localeFields"
@@ -143,7 +143,7 @@
                     <SelectComboBox
                       v-bind="componentField"
                       :items="localeItemsFor(index)"
-                      :placeholder="i18n.pgettext('Language selector', 'Select language')"
+                      :placeholder="t({ message: 'Select language', context: 'Language selector' })"
                     />
                   </FormControl>
                   <FormMessage />
@@ -153,7 +153,7 @@
                 type="button"
                 variant="ghost"
                 size="icon"
-                :aria-label="`${i18n._('Remove')} ${field.value || ''}`"
+                :aria-label="`${t({ message: 'Remove' })} ${field.value || ''}`"
                 :disabled="localeFields.length <= 1"
                 @click="removeLocale(index)"
               >
@@ -161,13 +161,13 @@
               </Button>
             </div>
             <Button type="button" variant="outline" size="sm" @click="pushLocale('')">
-              {{ i18n._('Add') }}
+              {{ t({ message: 'Add' }) }}
             </Button>
           </div>
 
           <FormField v-slot="{ componentField }" name="default_locale">
             <FormItem>
-              <FormLabel>{{ i18n._('Default language') }}</FormLabel>
+              <FormLabel>{{ t({ message: 'Default language' }) }}</FormLabel>
               <FormControl>
                 <Select v-bind="componentField">
                   <SelectTrigger>
@@ -180,7 +180,7 @@
                   </SelectContent>
                 </Select>
               </FormControl>
-              <FormDescription>{{ i18n._('Visitors land on this language unless they pick another.') }}</FormDescription>
+              <FormDescription>{{ t({ message: 'Visitors land on this language unless they pick another.' }) }}</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
@@ -188,17 +188,17 @@
 
         <div v-show="activeTab === 'appearance'">
           <CollapsibleSection
-            :title="i18n._('Brand')"
+            :title="t({ message: 'Brand' })"
             :open="openSection === 'brand'"
             @toggle="toggleSection('brand')"
           >
             <FormField v-slot="{ componentField }" name="theme.favicon">
               <FormItem>
-                <FormLabel>{{ i18n._('Favicon URL') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Favicon URL' }) }}</FormLabel>
                 <FormControl>
                   <Input
                     type="text"
-                    :placeholder="i18n._('https://example.com/favicon.ico')"
+                    :placeholder="t({ message: 'https://example.com/favicon.ico' })"
                     v-bind="componentField"
                   />
                 </FormControl>
@@ -208,24 +208,24 @@
 
             <FormField v-slot="{ componentField }" name="theme.color_scheme">
               <FormItem>
-                <FormLabel>{{ i18n._('Theme') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Theme' }) }}</FormLabel>
                 <FormControl>
                   <RadioGroup v-bind="componentField" class="flex gap-4">
                     <div class="flex items-center space-x-2">
                       <RadioGroupItem id="hc-scheme-system" value="system" />
-                      <Label for="hc-scheme-system">{{ i18n._('Match system') }}</Label>
+                      <Label for="hc-scheme-system">{{ t({ message: 'Match system' }) }}</Label>
                     </div>
                     <div class="flex items-center space-x-2">
                       <RadioGroupItem id="hc-scheme-light" value="light" />
-                      <Label for="hc-scheme-light">{{ i18n._('Light') }}</Label>
+                      <Label for="hc-scheme-light">{{ t({ message: 'Light' }) }}</Label>
                     </div>
                     <div class="flex items-center space-x-2">
                       <RadioGroupItem id="hc-scheme-dark" value="dark" />
-                      <Label for="hc-scheme-dark">{{ i18n._('Dark') }}</Label>
+                      <Label for="hc-scheme-dark">{{ t({ message: 'Dark' }) }}</Label>
                     </div>
                   </RadioGroup>
                 </FormControl>
-                <FormDescription>{{ i18n._('Match system follows the visitor\'\'s own color scheme.') }}</FormDescription>
+                <FormDescription>{{ t({ message: 'Match system follows the visitor\'\'s own color scheme.' }) }}</FormDescription>
                 <FormMessage />
               </FormItem>
             </FormField>
@@ -236,11 +236,11 @@
                   <TabsList class="w-max justify-start">
                     <TabsTrigger value="light" class="gap-2 h-8">
                       <Sun class="size-4" />
-                      {{ i18n._('Light') }}
+                      {{ t({ message: 'Light' }) }}
                     </TabsTrigger>
                     <TabsTrigger value="dark" class="gap-2 h-8">
                       <Moon class="size-4" />
-                      {{ i18n._('Dark') }}
+                      {{ t({ message: 'Dark' }) }}
                     </TabsTrigger>
                   </TabsList>
                 </template>
@@ -253,7 +253,7 @@
               keep-value
             >
               <FormItem>
-                <FormLabel>{{ i18n._('Logo URL') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Logo URL' }) }}</FormLabel>
                 <FormControl>
                   <Input type="text" v-bind="componentField" />
                 </FormControl>
@@ -267,7 +267,7 @@
               keep-value
             >
               <FormItem>
-                <FormLabel>{{ i18n.ngettext('Primary color', 'Primary colors', 1) }}</FormLabel>
+                <FormLabel>{{ t(primaryColorMessage, { count: 1 }) }}</FormLabel>
                 <FormControl>
                   <Input type="color" v-bind="componentField" />
                 </FormControl>
@@ -277,13 +277,13 @@
           </CollapsibleSection>
 
           <CollapsibleSection
-            :title="i18n._('Header \u0026 hero')"
+            :title="t({ message: 'Header \u0026 hero' })"
             :open="openSection === 'header'"
             @toggle="toggleSection('header')"
           >
             <FormField v-slot="{ componentField }" name="theme.header.heading">
               <FormItem>
-                <FormLabel>{{ i18n._('Header text') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Header text' }) }}</FormLabel>
                 <FormControl>
                   <Input type="text" v-bind="componentField" />
                 </FormControl>
@@ -293,11 +293,11 @@
 
             <FormField v-slot="{ componentField }" name="theme.tagline">
               <FormItem>
-                <FormLabel>{{ i18n._('Tagline') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Tagline' }) }}</FormLabel>
                 <FormControl>
                   <Textarea :rows="2" v-bind="componentField" />
                 </FormControl>
-                <FormDescription>{{ i18n._('Markdown is supported, e.g. **bold**, *italic* and [links](https://example.com).') }}</FormDescription>
+                <FormDescription>{{ t({ message: 'Markdown is supported, e.g. **bold**, *italic* and [links](https://example.com).' }) }}</FormDescription>
                 <FormMessage />
               </FormItem>
             </FormField>
@@ -305,19 +305,19 @@
             <div v-show="isClassic">
               <FormField v-slot="{ componentField }" name="theme.header.background_type">
                 <FormItem>
-                  <FormLabel>{{ i18n._('Background') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Background' }) }}</FormLabel>
                   <FormControl>
                     <Select v-bind="componentField">
                       <SelectTrigger>
-                        <SelectValue :placeholder="i18n._('Default (accent tint)')" />
+                        <SelectValue :placeholder="t({ message: 'Default (accent tint)' })" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="default">{{
-                          i18n._('Default (accent tint)')
+                          t({ message: 'Default (accent tint)' })
                         }}</SelectItem>
-                        <SelectItem value="solid">{{ i18n._('Solid color') }}</SelectItem>
-                        <SelectItem value="gradient">{{ i18n._('Gradient') }}</SelectItem>
-                        <SelectItem value="image">{{ i18n.ngettext('Image', 'Images', 1) }}</SelectItem>
+                        <SelectItem value="solid">{{ t({ message: 'Solid color' }) }}</SelectItem>
+                        <SelectItem value="gradient">{{ t({ message: 'Gradient' }) }}</SelectItem>
+                        <SelectItem value="image">{{ t(imageMessage, { count: 1 }) }}</SelectItem>
                       </SelectContent>
                     </Select>
                   </FormControl>
@@ -328,7 +328,7 @@
             <div v-show="isClassic && form.values.theme?.header?.background_type === 'solid'">
               <FormField v-slot="{ componentField }" name="theme.header.background_color">
                 <FormItem>
-                  <FormLabel>{{ i18n._('Background color') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Background color' }) }}</FormLabel>
                   <FormControl>
                     <Input type="color" v-bind="componentField" />
                   </FormControl>
@@ -342,7 +342,7 @@
             >
               <FormField v-slot="{ componentField }" name="theme.header.gradient_from">
                 <FormItem class="flex-1">
-                  <FormLabel>{{ i18n._('Gradient start') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Gradient start' }) }}</FormLabel>
                   <FormControl>
                     <Input type="color" v-bind="componentField" />
                   </FormControl>
@@ -350,7 +350,7 @@
               </FormField>
               <FormField v-slot="{ componentField }" name="theme.header.gradient_to">
                 <FormItem class="flex-1">
-                  <FormLabel>{{ i18n._('Gradient end') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Gradient end' }) }}</FormLabel>
                   <FormControl>
                     <Input type="color" v-bind="componentField" />
                   </FormControl>
@@ -361,7 +361,7 @@
             <div v-show="isClassic && form.values.theme?.header?.background_type === 'image'">
               <FormField v-slot="{ componentField }" name="theme.header.background_image">
                 <FormItem>
-                  <FormLabel>{{ i18n._('Background image URL') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Background image URL' }) }}</FormLabel>
                   <FormControl>
                     <Input
                       type="text"
@@ -369,7 +369,7 @@
                       v-bind="componentField"
                     />
                   </FormControl>
-                  <FormDescription>{{ i18n._('Recommended: at least 1600x500px (roughly 3:1), JPG/PNG/WebP. The image is centered and cropped to fit.') }}</FormDescription>
+                  <FormDescription>{{ t({ message: 'Recommended: at least 1600x500px (roughly 3:1), JPG/PNG/WebP. The image is centered and cropped to fit.' }) }}</FormDescription>
                   <FormMessage />
                 </FormItem>
               </FormField>
@@ -378,11 +378,11 @@
             <div v-show="isClassic">
               <FormField v-slot="{ componentField }" name="theme.header.text_color">
                 <FormItem>
-                  <FormLabel>{{ i18n._('Text color') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Text color' }) }}</FormLabel>
                   <FormControl>
                     <Input type="text" placeholder="#ffffff" v-bind="componentField" />
                   </FormControl>
-                  <FormDescription>{{ i18n._('Leave blank to use the default.') }}</FormDescription>
+                  <FormDescription>{{ t({ message: 'Leave blank to use the default.' }) }}</FormDescription>
                   <FormMessage />
                 </FormItem>
               </FormField>
@@ -390,19 +390,19 @@
           </CollapsibleSection>
 
           <CollapsibleSection
-            :title="i18n.ngettext('Announcement', 'Announcements', 1)"
+            :title="t(announcementMessage, { count: 1 })"
             :open="openSection === 'announcement'"
             @toggle="toggleSection('announcement')"
           >
             <FormField v-slot="{ componentField }" name="theme.announcement.text">
               <FormItem>
-                <FormLabel>{{ i18n.ngettext('Message', 'Messages', 1) }}</FormLabel>
+                <FormLabel>{{ t(messageMessage, { count: 1 }) }}</FormLabel>
                 <FormControl>
                   <Textarea :rows="2" v-bind="componentField" />
                 </FormControl>
                 <FormDescription
-                  >{{ i18n._('A dismissible bar shown above the header on every page. Leave the text empty to hide it.') }}
-                  {{ i18n._('Markdown is supported, e.g. **bold**, *italic* and [links](https://example.com).') }}</FormDescription
+                  >{{ t({ message: 'A dismissible bar shown above the header on every page. Leave the text empty to hide it.' }) }}
+                  {{ t({ message: 'Markdown is supported, e.g. **bold**, *italic* and [links](https://example.com).' }) }}</FormDescription
                 >
                 <FormMessage />
               </FormItem>
@@ -411,7 +411,7 @@
             <div class="flex gap-4">
               <FormField v-slot="{ componentField }" name="theme.announcement.link_label">
                 <FormItem class="flex-1">
-                  <FormLabel>{{ i18n.ngettext('Label', 'Labels', 1) }}</FormLabel>
+                  <FormLabel>{{ t(labelMessage, { count: 1 }) }}</FormLabel>
                   <FormControl>
                     <Input type="text" v-bind="componentField" />
                   </FormControl>
@@ -420,7 +420,7 @@
               </FormField>
               <FormField v-slot="{ componentField }" name="theme.announcement.link_url">
                 <FormItem class="flex-1">
-                  <FormLabel>{{ i18n.ngettext('URL', 'URLs', 1) }}</FormLabel>
+                  <FormLabel>{{ t(urlMessage, { count: 1 }) }}</FormLabel>
                   <FormControl>
                     <Input type="text" placeholder="https://" v-bind="componentField" />
                   </FormControl>
@@ -431,21 +431,21 @@
           </CollapsibleSection>
 
           <CollapsibleSection
-            :title="i18n._('Landing page')"
+            :title="t({ message: 'Landing page' })"
             :open="openSection === 'landing'"
             @toggle="toggleSection('landing')"
           >
             <FormField v-slot="{ componentField }" name="theme.layout.collections">
               <FormItem>
-                <FormLabel>{{ i18n._('Collection layout') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Collection layout' }) }}</FormLabel>
                 <FormControl>
                   <Select v-bind="componentField">
                     <SelectTrigger>
-                      <SelectValue :placeholder="i18n._('Card grid')" />
+                      <SelectValue :placeholder="t({ message: 'Card grid' })" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="grid">{{ i18n._('Card grid') }}</SelectItem>
-                      <SelectItem value="list">{{ i18n._('One per row') }}</SelectItem>
+                      <SelectItem value="grid">{{ t({ message: 'Card grid' }) }}</SelectItem>
+                      <SelectItem value="list">{{ t({ message: 'One per row' }) }}</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -455,7 +455,7 @@
             <div v-show="form.values.theme?.layout?.collections !== 'list'">
               <FormField v-slot="{ componentField }" name="theme.layout.columns">
                 <FormItem>
-                  <FormLabel>{{ i18n._('Cards per row') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Cards per row' }) }}</FormLabel>
                   <FormControl>
                     <Select v-bind="componentField">
                       <SelectTrigger>
@@ -474,7 +474,7 @@
             <div v-show="form.values.theme?.layout?.collections !== 'list'">
               <FormField v-slot="{ componentField }" name="theme.cards.icon_position">
                 <FormItem>
-                  <FormLabel>{{ i18n._('Card icon position') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Card icon position' }) }}</FormLabel>
                   <FormControl>
                     <Select v-bind="componentField">
                       <SelectTrigger>
@@ -482,13 +482,13 @@
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="inline">{{
-                          i18n._('Beside the title')
+                          t({ message: 'Beside the title' })
                         }}</SelectItem>
                         <SelectItem value="top">{{
-                          i18n._('Above the title')
+                          t({ message: 'Above the title' })
                         }}</SelectItem>
                         <SelectItem value="center">{{
-                          i18n._('Centered')
+                          t({ message: 'Centered' })
                         }}</SelectItem>
                       </SelectContent>
                     </Select>
@@ -503,14 +503,14 @@
                   <Checkbox :checked="value" @update:checked="handleChange" />
                 </FormControl>
                 <FormLabel class="font-normal cursor-pointer">{{
-                  i18n._('Show popular articles')
+                  t({ message: 'Show popular articles' })
                 }}</FormLabel>
               </FormItem>
             </FormField>
             <div v-show="form.values.theme?.layout?.show_popular_articles">
               <FormField v-slot="{ componentField }" name="theme.layout.popular_articles_label">
                 <FormItem>
-                  <FormLabel>{{ i18n._('Popular articles heading') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Popular articles heading' }) }}</FormLabel>
                   <FormControl>
                     <Input type="text" v-bind="componentField" />
                   </FormControl>
@@ -524,7 +524,7 @@
                   <Checkbox :checked="!value" @update:checked="(v) => handleChange(!v)" />
                 </FormControl>
                 <FormLabel class="font-normal cursor-pointer">{{
-                  i18n._('Show collection descriptions')
+                  t({ message: 'Show collection descriptions' })
                 }}</FormLabel>
               </FormItem>
             </FormField>
@@ -534,7 +534,7 @@
                   <Checkbox :checked="!value" @update:checked="(v) => handleChange(!v)" />
                 </FormControl>
                 <FormLabel class="font-normal cursor-pointer">{{
-                  i18n._('Show article counts')
+                  t({ message: 'Show article counts' })
                 }}</FormLabel>
               </FormItem>
             </FormField>
@@ -544,7 +544,7 @@
                   <Checkbox :checked="value" @update:checked="handleChange" />
                 </FormControl>
                 <FormLabel class="font-normal cursor-pointer">{{
-                  i18n._('Show icon background tile')
+                  t({ message: 'Show icon background tile' })
                 }}</FormLabel>
               </FormItem>
             </FormField>
@@ -554,14 +554,14 @@
                   <Checkbox :checked="value" @update:checked="handleChange" />
                 </FormControl>
                 <FormLabel class="font-normal cursor-pointer">{{
-                  i18n._('Show author avatars')
+                  t({ message: 'Show author avatars' })
                 }}</FormLabel>
               </FormItem>
             </FormField>
           </CollapsibleSection>
 
           <CollapsibleSection
-            :title="i18n._('Article page')"
+            :title="t({ message: 'Article page' })"
             :open="openSection === 'article'"
             @toggle="toggleSection('article')"
           >
@@ -571,7 +571,7 @@
                   <Checkbox :checked="!value" @update:checked="(v) => handleChange(!v)" />
                 </FormControl>
                 <FormLabel class="font-normal cursor-pointer">{{
-                  i18n._('Show table of contents')
+                  t({ message: 'Show table of contents' })
                 }}</FormLabel>
               </FormItem>
             </FormField>
@@ -581,7 +581,7 @@
                   <Checkbox :checked="!value" @update:checked="(v) => handleChange(!v)" />
                 </FormControl>
                 <FormLabel class="font-normal cursor-pointer">{{
-                  i18n._('Show related articles')
+                  t({ message: 'Show related articles' })
                 }}</FormLabel>
               </FormItem>
             </FormField>
@@ -591,14 +591,14 @@
                   <Checkbox :checked="value" @update:checked="handleChange" />
                 </FormControl>
                 <FormLabel class="font-normal cursor-pointer">{{
-                  i18n._('Show author')
+                  t({ message: 'Show author' })
                 }}</FormLabel>
               </FormItem>
             </FormField>
           </CollapsibleSection>
 
           <CollapsibleSection
-            :title="i18n._('Footer')"
+            :title="t({ message: 'Footer' })"
             :open="openSection === 'footer'"
             @toggle="toggleSection('footer')"
           >
@@ -608,11 +608,11 @@
                   <TabsList class="w-max justify-start">
                     <TabsTrigger value="light" class="gap-2 h-8">
                       <Sun class="size-4" />
-                      {{ i18n._('Light') }}
+                      {{ t({ message: 'Light' }) }}
                     </TabsTrigger>
                     <TabsTrigger value="dark" class="gap-2 h-8">
                       <Moon class="size-4" />
-                      {{ i18n._('Dark') }}
+                      {{ t({ message: 'Dark' }) }}
                     </TabsTrigger>
                   </TabsList>
                 </template>
@@ -630,7 +630,7 @@
                 keep-value
               >
                 <FormItem class="flex-1">
-                  <FormLabel>{{ i18n._('Background color') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Background color' }) }}</FormLabel>
                   <FormControl>
                     <Input
                       type="text"
@@ -651,7 +651,7 @@
                 keep-value
               >
                 <FormItem class="flex-1">
-                  <FormLabel>{{ i18n._('Text color') }}</FormLabel>
+                  <FormLabel>{{ t({ message: 'Text color' }) }}</FormLabel>
                   <FormControl>
                     <Input
                       type="text"
@@ -666,24 +666,24 @@
 
             <FormField v-slot="{ componentField }" name="theme.footer.tagline">
               <FormItem>
-                <FormLabel>{{ i18n._('Tagline') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Tagline' }) }}</FormLabel>
                 <FormControl>
                   <Textarea
                     :rows="2"
-                    :placeholder="i18n._('A company slogan or contact info')"
+                    :placeholder="t({ message: 'A company slogan or contact info' })"
                     v-bind="componentField"
                   />
                 </FormControl>
-                <FormDescription>{{ i18n._('Markdown is supported, e.g. **bold**, *italic* and [links](https://example.com).') }}</FormDescription>
+                <FormDescription>{{ t({ message: 'Markdown is supported, e.g. **bold**, *italic* and [links](https://example.com).' }) }}</FormDescription>
                 <FormMessage />
               </FormItem>
             </FormField>
 
-            <LinkListField name="theme.footer_links" :label="i18n.ngettext('Link', 'Links', 2)" />
+            <LinkListField name="theme.footer_links" :label="t(linkMessage, { count: 2 })" />
 
             <LinkListField
               name="theme.social_links"
-              :label="i18n._('Social links')"
+              :label="t({ message: 'Social links' })"
               :new-item="{ platform: 'website', url: '' }"
             >
               <template #leading="{ index }">
@@ -695,7 +695,7 @@
                     <FormControl>
                       <Select v-bind="componentField">
                         <SelectTrigger>
-                          <SelectValue :placeholder="i18n._('Platform')" />
+                          <SelectValue :placeholder="t({ message: 'Platform' })" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem v-for="(label, p) in socialPlatforms" :key="p" :value="p">{{
@@ -712,17 +712,17 @@
           </CollapsibleSection>
 
           <CollapsibleSection
-            :title="i18n._('Custom code')"
+            :title="t({ message: 'Custom code' })"
             :open="openSection === 'code'"
             @toggle="toggleSection('code')"
           >
             <Alert>
               <Info class="h-4 w-4" />
-              <AlertDescription>{{ i18n._('Custom CSS and JS run only on a custom domain.') }}</AlertDescription>
+              <AlertDescription>{{ t({ message: 'Custom CSS and JS run only on a custom domain.' }) }}</AlertDescription>
             </Alert>
             <FormField v-slot="{ componentField }" name="custom_css">
               <FormItem>
-                <FormLabel>{{ i18n._('Custom CSS') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Custom CSS' }) }}</FormLabel>
                 <FormControl>
                   <Textarea
                     rows="4"
@@ -737,7 +737,7 @@
 
             <FormField v-slot="{ componentField }" name="custom_js">
               <FormItem>
-                <FormLabel>{{ i18n._('Custom JS') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Custom JS' }) }}</FormLabel>
                 <FormControl>
                   <Textarea
                     rows="4"
@@ -756,7 +756,7 @@
 
     <div class="flex justify-end space-x-2 pt-4">
       <Button type="button" variant="outline" @click="$emit('cancel')">
-        {{ i18n._('Cancel') }}
+        {{ t({ message: 'Cancel' }) }}
       </Button>
       <Button type="submit" :isLoading="isLoading">
         {{ submitLabel }}
@@ -766,6 +766,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { watch, computed, ref, inject, onMounted, nextTick } from 'vue'
@@ -801,7 +802,19 @@ import SelectComboBox from '@/components/combobox/SelectCombobox.vue'
 import { useInboxStore } from '@/stores/inbox'
 import { createHelpCenterFormSchema } from './helpCenterFormSchema.js'
 import api from '@/api'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
+
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const slugMessage = msg({ message: '{count, plural, one {Slug} other {Slugs}}' })
+const liveChatInboxMessage = msg({ message: '{count, plural, one {Live chat inbox} other {Live chat inboxes}}' })
+const helpCenterLayoutTemplateMessage = msg({ message: '{count, plural, one {Template} other {Templates}}', context: 'Help center layout' })
+const primaryColorMessage = msg({ message: '{count, plural, one {Primary color} other {Primary colors}}' })
+const imageMessage = msg({ message: '{count, plural, one {Image} other {Images}}' })
+const announcementMessage = msg({ message: '{count, plural, one {Announcement} other {Announcements}}' })
+const messageMessage = msg({ message: '{count, plural, one {Message} other {Messages}}' })
+const labelMessage = msg({ message: '{count, plural, one {Label} other {Labels}}' })
+const urlMessage = msg({ message: '{count, plural, one {URL} other {URLs}}' })
+const linkMessage = msg({ message: '{count, plural, one {Link} other {Links}}' })
 
 // Field path prefix -> [tab, section] to reveal when that field errors on submit.
 const FIELD_LOCATION = [
@@ -851,21 +864,22 @@ const props = defineProps({
 
 const emit = defineEmits(['cancel', 'change'])
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const inboxStore = useInboxStore()
 
 const submitLabel = computed(() =>
-  props.helpCenter ? i18n._('Update') : i18n._('Create')
+  props.helpCenter ? i18n._(msg({ message: 'Update' })) : i18n._(msg({ message: 'Create' }))
 )
 
 const socialPlatforms = computed(() => ({
-  website: i18n._('Website'),
-  twitter: i18n._('X (Twitter)'),
-  github: i18n._('GitHub'),
-  linkedin: i18n._('LinkedIn'),
-  facebook: i18n._('Facebook'),
-  instagram: i18n._('Instagram'),
-  youtube: i18n._('YouTube')
+  website: i18n._(msg({ message: 'Website' })),
+  twitter: i18n._(msg({ message: 'X (Twitter)' })),
+  github: i18n._(msg({ message: 'GitHub' })),
+  linkedin: i18n._(msg({ message: 'LinkedIn' })),
+  facebook: i18n._(msg({ message: 'Facebook' })),
+  instagram: i18n._(msg({ message: 'Instagram' })),
+  youtube: i18n._(msg({ message: 'YouTube' }))
 }))
 
 const toFormValues = (hc) => ({
@@ -905,7 +919,7 @@ const toFormValues = (hc) => ({
       show_popular_articles: hc?.theme?.layout?.show_popular_articles ?? true,
       popular_articles_label: hc
         ? hc.theme?.layout?.popular_articles_label || ''
-        : i18n._('Popular articles')
+        : i18n._(msg({ message: 'Popular articles' }))
     },
     cards: {
       hide_description: !!hc?.theme?.cards?.hide_description,

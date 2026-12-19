@@ -1,4 +1,5 @@
 <script setup>
+import { useLingui } from '@lingui/vue'
 import {
   ComboboxContent,
   ComboboxInput,
@@ -7,6 +8,8 @@ import {
   ComboboxViewport,
   ComboboxVirtualizer
 } from 'reka-ui'
+
+const { t } = useLingui()
 
 defineProps({
   items: { type: Array, required: true },
@@ -33,7 +36,7 @@ const searchTerm = defineModel('searchTerm', { type: String, default: '' })
       class="flex h-9 w-full border-b bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
     />
     <div v-if="!items.length" class="py-6 text-center text-sm">
-      {{ i18n._('Not found') }}
+      {{ t({ message: 'Not found' }) }}
     </div>
     <ComboboxContent>
       <ComboboxViewport class="h-[300px] overflow-y-auto overflow-x-hidden p-1">

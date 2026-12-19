@@ -3,7 +3,7 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="name">
         <FormItem v-auto-animate>
-          <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+          <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" v-bind="componentField" :disabled="!isOutgoingTemplate" />
           </FormControl>
@@ -14,7 +14,7 @@
       <FormField v-slot="{ componentField }" name="subject" v-if="!hideSubject">
         <FormItem>
           <div class="flex items-center gap-1">
-            <FormLabel>{{ i18n.ngettext('Subject', 'Subjects', 1) }}</FormLabel>
+            <FormLabel>{{ t(subjectMessage, { count: 1 }) }}</FormLabel>
             <MessageVariablesHelp :template-name="initialValues?.name" />
           </div>
           <FormControl>
@@ -28,7 +28,7 @@
     <FormField v-slot="{ componentField, handleChange }" name="body">
       <FormItem>
         <div class="flex items-center gap-1">
-          <FormLabel>{{ i18n._('Body') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Body' }) }}</FormLabel>
           <MessageVariablesHelp :template-name="initialValues?.name" :outgoing="isOutgoingTemplate" />
         </div>
         <FormControl>
@@ -36,7 +36,7 @@
         </FormControl>
         <FormDescription v-if="isOutgoingTemplate">
           {{
-            i18n._('Make sure the template has {content} only once.', {
+            t({ message: 'Make sure the template has {content} only once.' }, {
               content: '\u007b\u007b template "content" . \u007d\u007d'
             })
           }}
@@ -50,10 +50,10 @@
         <FormControl>
           <div class="flex items-center space-x-2">
             <Checkbox :checked="value" @update:checked="handleChange" />
-            <Label>{{ i18n._('Is default') }}</Label>
+            <Label>{{ t({ message: 'Is default' }) }}</Label>
           </div>
         </FormControl>
-        <FormDescription>{{ i18n._('You can have only one default outgoing email template.') }}</FormDescription>
+        <FormDescription>{{ t({ message: 'You can have only one default outgoing email template.' }) }}</FormDescription>
         <FormMessage />
       </FormItem>
     </FormField>
@@ -67,13 +67,14 @@
         :disabled="isLoading"
         @click="resetToDefault"
       >
-        {{ i18n._('Reset to default') }}
+        {{ t({ message: 'Reset to default' }) }}
       </Button>
     </div>
   </form>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import MessageVariablesHelp from '@main/components/editor/MessageVariablesHelp.vue'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { watch, computed } from 'vue'
@@ -94,8 +95,11 @@ import { Input } from '@shared-ui/components/ui/input/index.js'
 import CodeEditor from '@main/components/editor/CodeEditor.vue'
 import { Checkbox } from '@shared-ui/components/ui/checkbox/index.js'
 import { Label } from '@shared-ui/components/ui/label/index.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { BUILT_IN_TEMPLATE_BODIES, DEFAULT_OUTGOING_TEMPLATE_BODY } from './defaults.js'
+
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const subjectMessage = msg({ message: '{count, plural, one {Subject} other {Subjects}}' })
 
 const props = defineProps({
   initialValues: {
@@ -116,10 +120,11 @@ const props = defineProps({
     required: false
   }
 })
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 const submitLabel = computed(() => {
-  return props.submitLabel || i18n._('Save')
+  return props.submitLabel || i18n._(msg({ message: 'Save' }))
 })
 
 const form = useForm({

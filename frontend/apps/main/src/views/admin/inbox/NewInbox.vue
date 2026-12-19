@@ -4,7 +4,7 @@
   </div>
   <div class="space-y-6">
     <div v-if="currentStep === 1" class="space-y-4 mt-10">
-      <h3 class="ui-heading">{{ i18n._('Choose channel') }}</h3>
+      <h3 class="ui-heading">{{ t({ message: 'Choose channel' }) }}</h3>
       <FormGrid>
         <MenuCard
           v-for="channel in channels"
@@ -20,7 +20,7 @@
     </div>
 
     <div v-else-if="currentStep === 2" class="space-y-6">
-      <Button @click="goBack" variant="link" size="xs">← {{ i18n._('Back') }}</Button>
+      <Button @click="goBack" variant="link" size="xs">← {{ t({ message: 'Back' }) }}</Button>
       <div v-if="selectedChannel === 'email'">
         <EmailInboxForm
           :initial-values="{}"
@@ -51,6 +51,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, onMounted } from 'vue'
 import { Button } from '@shared-ui/components/ui/button'
 import { useRouter } from 'vue-router'
@@ -66,10 +67,12 @@ import api from '@/api'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { useEmitter } from '@/composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { AUTH_TYPE_OAUTH2_APP } from '@/constants/auth.js'
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
+
 const emitter = useEmitter()
 const isLoading = ref(false)
 const availableLanguages = ref([])
@@ -77,8 +80,8 @@ const currentStep = ref(1)
 const selectedChannel = ref(null)
 const router = useRouter()
 const breadcrumbLinks = [
-  { path: 'inbox-list', label: i18n._('{count, plural, one {Inbox} other {Inboxes}}', 2) },
-  { path: '', label: i18n._('New inbox') }
+  { path: 'inbox-list', label: i18n._(msg({ message: '{count, plural, one {Inbox} other {Inboxes}}' }), { count: 2 }) },
+  { path: '', label: i18n._(msg({ message: 'New inbox' })) }
 ]
 
 const selectChannel = (channel) => {
@@ -100,23 +103,23 @@ const selectWhatsAppChannel = () => {
 
 const channels = [
   {
-    title: i18n.ngettext('Email', 'Emails', 1, {}, 'Communication channel'),
-    subTitle: i18n._('Create an email inbox for email-based customer support'),
+    title: i18n._(msg({ message: '{count, plural, one {Email} other {Emails}}', context: 'Communication channel' }), { count: 1 }),
+    subTitle: i18n._(msg({ message: 'Create an email inbox for email-based customer support' })),
     onClick: selectEmailChannel,
     icon: Mail
   },
   {
-    title: i18n._('Live Chat'),
-    subTitle: i18n._('Create a live chat inbox for real-time customer support'),
+    title: i18n._(msg({ message: 'Live Chat' })),
+    subTitle: i18n._(msg({ message: 'Create a live chat inbox for real-time customer support' })),
     onClick: selectLiveChatChannel,
     icon: MessageCircle
   },
   {
-    title: i18n._('WhatsApp'),
-    subTitle: i18n._('Connect a WhatsApp number through the Meta Cloud API to receive and reply to contact messages on WhatsApp.'),
+    title: i18n._(msg({ message: 'WhatsApp' })),
+    subTitle: i18n._(msg({ message: 'Connect a WhatsApp number through the Meta Cloud API to receive and reply to contact messages on WhatsApp.' })),
     onClick: selectWhatsAppChannel,
     icon: WhatsAppIcon,
-    badge: i18n._('Beta')
+    badge: i18n._(msg({ message: 'Beta' }))
   }
 ]
 
@@ -195,7 +198,7 @@ async function createInbox(payload) {
     isLoading.value = true
     await api.createInbox(payload)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
     router.push({ name: 'inbox-list' })
   } catch (error) {

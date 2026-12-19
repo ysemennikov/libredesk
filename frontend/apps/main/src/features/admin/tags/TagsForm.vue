@@ -2,7 +2,7 @@
     <form>
         <FormField v-slot="{ componentField }" name="name">
             <FormItem>
-                <FormLabel>{{i18n.ngettext('Name', 'Names', 1)}}</FormLabel>
+                <FormLabel>{{t(nameMessage, { count: 1 })}}</FormLabel>
                 <FormControl>
                     <Input type="text" placeholder="billing" v-bind="componentField" />
                 </FormControl>
@@ -16,6 +16,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import {
     FormControl,
     FormDescription,
@@ -25,4 +27,8 @@ import {
     FormMessage
 } from '@shared-ui/components/ui/form'
 import { Input } from '@shared-ui/components/ui/input'
+
+const { t } = useLingui()
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+
 </script>

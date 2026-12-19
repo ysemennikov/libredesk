@@ -2,7 +2,7 @@
   <DropdownMenu :modal="false">
     <DropdownMenuTrigger as-child>
       <Button variant="ghost" class="h-6 w-6 p-0" @click.stop>
-        <span class="sr-only">{{ i18n._('Open menu') }}</span>
+        <span class="sr-only">{{ t({ message: 'Open menu' }) }}</span>
         <MoreHorizontal class="h-3 w-3" />
       </Button>
     </DropdownMenuTrigger>
@@ -10,18 +10,18 @@
     <DropdownMenuContent align="end" class="w-48">
       <DropdownMenuItem @click="emit('edit', item)">
         <Pencil class="mr-2 h-4 w-4" />
-        {{ i18n._('Edit') }}
+        {{ t({ message: 'Edit' }) }}
       </DropdownMenuItem>
 
       <template v-if="item.type === 'collection'">
         <DropdownMenuSeparator />
         <DropdownMenuItem v-if="canCreateCollection" @click="emit('create-collection', item.id)">
           <FolderPlus class="mr-2 h-4 w-4" />
-          {{ i18n._('New collection') }}
+          {{ t({ message: 'New collection' }) }}
         </DropdownMenuItem>
         <DropdownMenuItem @click="emit('create-article', item)">
           <FilePlus class="mr-2 h-4 w-4" />
-          {{ i18n._('New article') }}
+          {{ t({ message: 'New article' }) }}
         </DropdownMenuItem>
       </template>
 
@@ -30,11 +30,11 @@
 
         <DropdownMenuItem v-if="!isFirst" @click="emit('move', { item, direction: -1 })">
           <ArrowUp class="mr-2 h-4 w-4" />
-          {{ i18n._('Move up') }}
+          {{ t({ message: 'Move up' }) }}
         </DropdownMenuItem>
         <DropdownMenuItem v-if="!isLast" @click="emit('move', { item, direction: 1 })">
           <ArrowDown class="mr-2 h-4 w-4" />
-          {{ i18n._('Move down') }}
+          {{ t({ message: 'Move down' }) }}
         </DropdownMenuItem>
       </template>
 
@@ -44,15 +44,15 @@
         <template v-if="item.type === 'collection'">
           <Eye v-if="!item.is_published" class="mr-2 h-4 w-4" />
           <EyeOff v-else class="mr-2 h-4 w-4" />
-          {{ item.is_published ? i18n._('Unpublish') : i18n._('Publish') }}
+          {{ item.is_published ? t({ message: 'Unpublish' }) : t({ message: 'Publish' }) }}
         </template>
         <template v-else>
           <Eye v-if="item.status === 'draft'" class="mr-2 h-4 w-4" />
           <EyeOff v-else class="mr-2 h-4 w-4" />
           {{
             item.status === 'published'
-              ? i18n._('Unpublish')
-              : i18n._('Publish')
+              ? t({ message: 'Unpublish' })
+              : t({ message: 'Publish' })
           }}
         </template>
       </DropdownMenuItem>
@@ -64,7 +64,7 @@
         class="text-destructive focus:text-destructive"
       >
         <Trash class="mr-2 h-4 w-4" />
-        {{ i18n._('Delete') }}
+        {{ t({ message: 'Delete' }) }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
@@ -90,9 +90,9 @@ import {
   Pencil,
   Trash
 } from 'lucide-vue-next'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
-const i18n = useI18n()
+const { t } = useLingui()
 
 defineProps({
   item: {

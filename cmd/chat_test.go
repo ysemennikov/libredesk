@@ -252,3 +252,16 @@ func TestNormalizeChatSubject(t *testing.T) {
 		})
 	}
 }
+
+func TestRequiredChatFieldUsesSingularLabel(t *testing.T) {
+	app := &App{i18n: testutil.NewI18n(t)}
+	for key, label := range map[string]string{"name": "Name", "email": "Email", "phone": "Phone number"} {
+		var cfg livechat.Config
+		cfg.PreChatForm.Enabled = true
+		cfg.PreChatForm.Fields = []livechat.PreChatFormField{{Key: key, Enabled: true, IsDefault: true, Required: true}}
+		_, err := validateFormData(app, nil, cfg)
+		if err == nil || !strings.Contains(err.Error(), label+" Required") {
+			t.Errorf("%s: expected singular field label, got %v", key, err)
+		}
+	}
+}

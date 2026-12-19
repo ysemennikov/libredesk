@@ -34,7 +34,7 @@
 import { defineMessage as msg } from '@lingui/core/macro'
 
 import { computed } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 const props = defineProps({
   status: {
@@ -48,7 +48,7 @@ const props = defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
 
 const isOnline = computed(() => ['online', 'away'].includes(props.status))
 

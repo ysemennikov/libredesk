@@ -5,19 +5,23 @@
     </template>
 
     <template #help>
-      <p>{{ i18n._('Customize the look and content of outgoing emails to customers and notification emails to your team.') }}</p>
+      <p>{{ t({ message: 'Customize the look and content of outgoing emails to customers and notification emails to your team.' }) }}</p>
       <a
         href="https://docs.libredesk.io/configuration/email-templates"
         target="_blank"
         rel="noopener noreferrer"
         class="link-style"
       >
-        {{ i18n._('Learn more') }}
+        {{ t({ message: 'Learn more' }) }}
       </a>
     </template>
   </AdminSplitLayout>
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import AdminSplitLayout from '@/layouts/admin/AdminSplitLayout.vue'
+
+const { t } = useLingui()
+
 </script>

@@ -17,7 +17,7 @@
       <div class="flex items-center gap-1">
         <Button
           type="button"
-          :aria-label="i18n._('Previous page')"
+          :aria-label="t({ message: 'Previous page' })"
           variant="ghost"
           size="sm"
           :class="STEP_BUTTON_CLASS"
@@ -28,7 +28,7 @@
         </Button>
         <Button
           type="button"
-          :aria-label="i18n._('Next page')"
+          :aria-label="t({ message: 'Next page' })"
           variant="ghost"
           size="sm"
           :class="STEP_BUTTON_CLASS"
@@ -43,6 +43,10 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
+
+const { t } = useLingui()
+
 const STEP_BUTTON_CLASS = 'h-10 w-10 p-0 sm:h-8 sm:w-8'
 
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'

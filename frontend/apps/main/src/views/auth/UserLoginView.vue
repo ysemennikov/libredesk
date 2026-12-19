@@ -11,7 +11,7 @@
           <CardTitle class="ui-display-heading">
             {{ appSettingsStore.public_config?.['app.site_name'] || 'libredesk' }}
           </CardTitle>
-          <p class="text-sm text-muted-foreground">{{ i18n._('Sign in to your account') }}</p>
+          <p class="text-sm text-muted-foreground">{{ t({ message: 'Sign in to your account' }) }}</p>
         </div>
 
         <div v-if="enabledOIDCProviders.length" class="space-y-3">
@@ -37,14 +37,14 @@
               <span class="w-full border-t border-border"></span>
             </div>
             <div class="relative flex justify-center text-xs uppercase">
-              <span class="px-2 text-muted-foreground bg-card">{{ i18n._('Or continue with') }}</span>
+              <span class="px-2 text-muted-foreground bg-card">{{ t({ message: 'Or continue with' }) }}</span>
             </div>
           </div>
         </div>
 
         <form v-if="localLoginEnabled" @submit.prevent="loginAction" class="space-y-3">
           <div class="space-y-2">
-            <Label for="email" class="text-muted-foreground">{{ i18n.ngettext('Email', 'Emails', 1) }}</Label>
+            <Label for="email" class="text-muted-foreground">{{ t(emailMessage, { count: 1 }) }}</Label>
             <Input
               id="email"
               type="text"
@@ -60,7 +60,7 @@
 
           <div class="space-y-2">
             <Label for="password" class="text-muted-foreground">
-              {{ i18n.ngettext('Password', 'Passwords', 1) }}
+              {{ t(passwordMessage, { count: 1 }) }}
             </Label>
             <div class="relative">
               <Input
@@ -76,7 +76,7 @@
                 type="button"
                 variant="ghost"
                 size="icon"
-                :aria-label="showPassword ? i18n._('Hide password') : i18n._('Show password')"
+                :aria-label="showPassword ? t({ message: 'Hide password' }) : t({ message: 'Show password' })"
                 class="absolute right-0 top-0 text-muted-foreground"
                 @click="showPassword = !showPassword"
               >
@@ -91,7 +91,7 @@
               to="/reset-password"
               class="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              {{ i18n._('Forgot password?') }}
+              {{ t({ message: 'Forgot password?' }) }}
             </router-link>
           </div>
 
@@ -100,9 +100,9 @@
               <div
                 class="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin mr-3"
               ></div>
-              {{ i18n._('Logging in...') }}
+              {{ t({ message: 'Logging in...' }) }}
             </span>
-            <span v-else>{{ i18n._('Sign in') }}</span>
+            <span v-else>{{ t({ message: 'Sign in' }) }}</span>
           </Button>
         </form>
 
@@ -133,14 +133,18 @@ import { Input } from '@shared-ui/components/ui/input'
 import { Label } from '@shared-ui/components/ui/label'
 import { useEmitter } from '@main/composables/useEmitter'
 import { useUserStore } from '@main/stores/user'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { useAppSettingsStore } from '@main/stores/appSettings'
 import AuthLayout from '@/layouts/auth/AuthLayout.vue'
 import { Eye, EyeOff } from 'lucide-vue-next'
 
+const emailMessage = msg({ message: '{count, plural, one {Email} other {Emails}}' })
+const passwordMessage = msg({ message: '{count, plural, one {Password} other {Passwords}}' })
+
 const emitter = useEmitter()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const errorMessage = ref('')
 const isLoading = ref(false)
 const router = useRouter()
@@ -218,12 +222,12 @@ const redirectToOIDC = (provider) => {
 
 const validateForm = () => {
   if (!validateEmail(loginForm.value.email) && loginForm.value.email !== 'System') {
-    errorMessage.value = i18n._('Invalid email address')
+    errorMessage.value = i18n._(msg({ message: 'Invalid email address' }))
     applyTemporaryClass('login-container', 'animate-shake')
     return false
   }
   if (!loginForm.value.password) {
-    errorMessage.value = i18n._('Password cannot be empty')
+    errorMessage.value = i18n._(msg({ message: 'Password cannot be empty' }))
     applyTemporaryClass('login-container', 'animate-shake')
     return false
   }

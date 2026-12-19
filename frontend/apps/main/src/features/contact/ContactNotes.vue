@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="flex items-center mb-4" :class="compact ? 'justify-end' : 'justify-between'">
       <span v-if="!compact" class="ui-heading">
-        {{ i18n.ngettext('Note', 'Notes', 2) }}
+        {{ t(noteMessage, { count: 2 }) }}
       </span>
       <Button
         type="button"
@@ -14,7 +14,7 @@
         :class="compact ? 'gap-1 text-xs [&_svg]:size-3.5' : 'hover:bg-primary/10 hover:border-primary/30'"
       >
         <PlusIcon size="18" />
-        {{ i18n._('New note') }}
+        {{ t({ message: 'New note' }) }}
       </Button>
     </div>
 
@@ -34,15 +34,15 @@
             <Editor
               v-model:htmlContent="newNote"
               @update:htmlContent="(value) => (newNote = value)"
-              :placeholder="i18n._('Shift + Enter to add a new line. Ctrl + Enter to send.')"
+              :placeholder="t({ message: 'Shift + Enter to add a new line. Ctrl + Enter to send.' })"
             />
           </div>
           <div class="flex justify-end space-x-3 pt-2">
             <Button type="button" variant="outline" @click="cancelAddNote">
-              {{ i18n._('Cancel') }}
+              {{ t({ message: 'Cancel' }) }}
             </Button>
             <Button type="submit" :disabled="!newNote.trim() || isSaving" :isLoading="isSaving">
-              {{ i18n._('Save note') }}
+              {{ t({ message: 'Save note' }) }}
             </Button>
           </div>
         </div>
@@ -100,7 +100,7 @@
                   :class="compact ? 'h-6 w-6 -mr-1' : 'h-8 w-8'"
                 >
                   <MoreVerticalIcon :class="compact ? 'h-3.5 w-3.5' : 'h-4 w-4'" />
-                  <span class="sr-only">{{ i18n._('Open menu') }}</span>
+                  <span class="sr-only">{{ t({ message: 'Open menu' }) }}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" class="w-[180px]">
@@ -110,7 +110,7 @@
                 >
                   <TrashIcon class="mr-2" size="15" />
                   {{
-                    i18n._('Delete note')
+                    t({ message: 'Delete note' })
                   }}
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -130,7 +130,7 @@
       <!-- Load more notes -->
       <div v-if="compact && notes.length > NOTES_LIMIT && !showAll" class="flex justify-center pt-2">
        <Button variant="ghost" size="sm" @click="showAll = true">
-         {{ i18n._('Load more') }} ({{ notes.length - NOTES_LIMIT }})
+         {{ t({ message: 'Load more' }) }} ({{ notes.length - NOTES_LIMIT }})
        </Button>
       </div>
     </div>
@@ -138,13 +138,13 @@
     <AlertDialog :open="deleteDialogOpen" @update:open="(v) => (deleteDialogOpen = v)">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
-          <AlertDialogDescription>{{ i18n._('This will permanently delete the note.') }}</AlertDialogDescription>
+          <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
+          <AlertDialogDescription>{{ t({ message: 'This will permanently delete the note.' }) }}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+          <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" @click="confirmDeleteNote">
-            {{ i18n._('Delete') }}
+            {{ t({ message: 'Delete' }) }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -153,15 +153,15 @@
     <!-- No notes message -->
     <template v-if="showEmpty">
       <div v-if="compact" class="text-center text-sm text-muted-foreground py-4">
-        {{ i18n._('No notes yet') }}
+        {{ t({ message: 'No notes yet' }) }}
       </div>
       <div v-else class="box border-dashed p-10 text-center bg-muted/50 mt-6">
         <div class="flex flex-col items-center">
           <h3 class="ui-heading mt-2">
-            {{ i18n._('No notes yet') }}
+            {{ t({ message: 'No notes yet' }) }}
           </h3>
           <p class="mt-1 text-sm text-muted-foreground max-w-sm mx-auto">
-            {{ i18n._('Add note for this contact to keep track of important information and conversations.') }}
+            {{ t({ message: 'Add note for this contact to keep track of important information and conversations.' }) }}
           </p>
           <Button
             v-if="userStore.can('contact_notes:write')"
@@ -170,7 +170,7 @@
             @click="startAddingNote"
           >
             <PlusIcon size="15" />
-            {{ i18n._('Add note') }}
+            {{ t({ message: 'Add note' }) }}
           </Button>
         </div>
       </div>
@@ -183,6 +183,7 @@ const notesCache = new Map()
 </script>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue'
 import { format, formatDistanceToNow } from 'date-fns'
 import { Button } from '@shared-ui/components/ui/button'
@@ -207,7 +208,7 @@ import {
 } from '@shared-ui/components/ui/alert-dialog'
 import { PlusIcon, MoreVerticalIcon, TrashIcon, ClockIcon } from 'lucide-vue-next'
 import Editor from '@main/components/editor/ConversationEditor.vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useEmitter } from '@main/composables/useEmitter'
 import { EMITTER_EVENTS, CONTACT_ACTIONS } from '@main/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
@@ -216,9 +217,11 @@ import { useUserStore } from '@main/stores/user'
 import { Letter } from 'vue-letter'
 import api from '@main/api'
 
+const noteMessage = msg({ message: '{count, plural, one {Note} other {Notes}}' })
+
 const props = defineProps({ contactId: Number, compact: { type: Boolean, default: false } })
 
-const i18n = useI18n()
+const { t } = useLingui()
 const emitter = useEmitter()
 const userStore = useUserStore()
 

@@ -1,9 +1,7 @@
-const awayMessage = msg({ message: "Away", context: "Conversation navigation" })
 import { defineMessage as msg } from '@lingui/core/macro'
 
-
 import { computed } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useColorMode } from '@vueuse/core'
 import {
   CircleCheck,
@@ -20,6 +18,8 @@ import { useKeyboardShortcutsDialog } from '@main/composables/useKeyboardShortcu
 import { useLogout } from '@main/composables/useLogout'
 import { SECTIONS } from '@main/features/command/sections'
 
+const awayMessage = msg({ message: "Away", context: "Conversation navigation" })
+
 const AWAY_STATUSES = ['away_manual', 'away_and_reassigning']
 
 const THEME_COMMANDS = [
@@ -29,7 +29,7 @@ const THEME_COMMANDS = [
 ]
 
 export function useAccountCommands() {
-  const i18n = useI18n()
+  const i18n = useLingui()
   const { store: themePreference } = useColorMode()
   const userStore = useUserStore()
   const shortcutsDialog = useKeyboardShortcutsDialog()
@@ -45,7 +45,7 @@ export function useAccountCommands() {
     ).map((option) => ({
       id: `account.theme.${option.value}`,
       label: i18n._(option.labelMessage),
-      keywords: [i18n._('Theme'), 'theme'],
+      keywords: [i18n._(msg({ message: 'Theme' })), 'theme'],
       section: SECTIONS.ACCOUNT,
       icon: option.icon,
       run: () => {
@@ -57,16 +57,16 @@ export function useAccountCommands() {
       ...themeCommands,
       {
         id: 'account.availability',
-        label: isAway ? i18n._('Set status to online') : i18n._('Set status to away'),
-        keywords: [i18n._(awayMessage), i18n._('{count, plural, one {Online} other {Online}}'), i18n._('{count, plural, one {Status} other {Statuses}}')],
+        label: isAway ? i18n._(msg({ message: 'Set status to online' })) : i18n._(msg({ message: 'Set status to away' })),
+        keywords: [i18n._(awayMessage), i18n._(msg({ message: '{count, plural, one {Online} other {Online}}' }), { count: 1 }), i18n._(msg({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 })],
         section: SECTIONS.ACCOUNT,
         icon: isAway ? CircleCheck : Clock,
         run: () => userStore.updateUserAvailability(isAway ? 'online' : 'away_manual')
       },
       {
         id: 'account.reassign',
-        label: isReassigning ? i18n._('Disable reassign replies') : i18n._('Enable reassign replies'),
-        keywords: [i18n._('Reassign replies'), i18n._(awayMessage)],
+        label: isReassigning ? i18n._(msg({ message: 'Disable reassign replies' })) : i18n._(msg({ message: 'Enable reassign replies' })),
+        keywords: [i18n._(msg({ message: 'Reassign replies' })), i18n._(awayMessage)],
         section: SECTIONS.ACCOUNT,
         icon: UserRoundCog,
         run: () =>
@@ -74,7 +74,7 @@ export function useAccountCommands() {
       },
       {
         id: 'account.shortcuts',
-        label: i18n._('Keyboard shortcuts'),
+        label: i18n._(msg({ message: 'Keyboard shortcuts' })),
         section: SECTIONS.ACCOUNT,
         icon: Keyboard,
         shortcut: ['Ctrl', '/'],
@@ -82,7 +82,7 @@ export function useAccountCommands() {
       },
       {
         id: 'account.logout',
-        label: i18n._('Logout'),
+        label: i18n._(msg({ message: 'Logout' })),
         keywords: ['sign out'],
         section: SECTIONS.ACCOUNT,
         icon: LogOut,

@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -8,7 +9,7 @@ import dropdown from './assistantDropdown.vue'
 export const createAssistantColumns = (i18n, { onEdit } = {}) => [
   {
     accessorKey: 'name',
-    header: () => h('div', null, i18n._('{count, plural, one {Name} other {Names}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 })),
     cell: ({ row }) =>
       h(
         'div',
@@ -27,7 +28,7 @@ export const createAssistantColumns = (i18n, { onEdit } = {}) => [
   },
   {
     accessorKey: 'description',
-    header: () => h('div', null, i18n._('{count, plural, one {Description} other {Descriptions}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Description} other {Descriptions}}' }), { count: 1 })),
     cell: ({ row }) =>
       h(
         'div',
@@ -39,13 +40,13 @@ export const createAssistantColumns = (i18n, { onEdit } = {}) => [
     accessorKey: 'enabled',
     meta: { compact: true },
     enableGlobalFilter: false,
-    header: () => h('div', null, i18n._('{count, plural, one {Status} other {Statuses}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 })),
     cell: ({ row }) =>
       h(
         'div',
         null,
         h(Badge, { variant: row.getValue('enabled') ? 'success' : 'secondary' }, () =>
-          row.getValue('enabled') ? i18n._('Enabled') : i18n._('Disabled')
+          row.getValue('enabled') ? i18n._(msg({ message: 'Enabled' })) : i18n._(msg({ message: 'Disabled' }))
         )
       )
   },
@@ -53,7 +54,7 @@ export const createAssistantColumns = (i18n, { onEdit } = {}) => [
     accessorKey: 'updated_at',
     meta: { compact: true },
     enableGlobalFilter: false,
-    header: () => h('div', null, i18n._('Updated at')),
+    header: () => h('div', null, i18n._(msg({ message: 'Updated at' }))),
     cell: ({ row }) =>
       h(TableDate, { value: row.getValue('updated_at') })
   },

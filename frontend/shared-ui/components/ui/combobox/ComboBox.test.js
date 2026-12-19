@@ -1,3 +1,6 @@
+import { createLingui } from '@lingui/vue'
+import { createI18n } from '@shared-ui/i18n'
+import english from '../../../../../locales/en-US/LC_MESSAGES/frontend.json'
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 import { createApp, createSSRApp, h, nextTick } from 'vue'
@@ -18,7 +21,7 @@ describe('combobox trigger', () => {
           ...props
         })
     })
-    app.config.globalProperties.i18n = { _: (message) => message }
+    app.use(createLingui({ i18n: createI18n({ ...english, english: english.messages }) }))
     const html = await renderToString(app)
     const container = document.createElement('div')
     container.innerHTML = html
@@ -46,8 +49,8 @@ describe('combobox trigger', () => {
           onBlur
         })
     })
-    app.config.globalProperties.i18n = { _: (message) => message }
     try {
+      app.use(createLingui({ i18n: createI18n({ ...english, english: english.messages }) }))
       app.mount(container)
       const trigger = container.querySelector('button[role="combobox"]')
       const triggerBlur = new FocusEvent('blur')

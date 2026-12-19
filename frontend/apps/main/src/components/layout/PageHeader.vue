@@ -15,14 +15,14 @@ import { computed } from 'vue'
 import { Separator } from '@shared-ui/components/ui/separator'
 import { SidebarTrigger } from '@shared-ui/components/ui/sidebar'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 const route = useRoute()
-const i18n = useI18n()
+const i18n = useLingui()
 const title = computed(() => {
   const message = route.meta?.titleMessage
   if (!message) return ''
-  return i18n._(message, route.meta?.titleCount || 1)
+  return i18n._(message, { count: route.meta?.titleCount || 1 })
 })
 const isHidden = computed(() => route.meta.hidePageHeader === true)
 </script>

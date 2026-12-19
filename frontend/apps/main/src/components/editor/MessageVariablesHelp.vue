@@ -1,12 +1,12 @@
 <template>
-  <HelpPopover :label="i18n.ngettext('Variable', 'Variables', 2)" @update:open="onOpen">
+  <HelpPopover :label="t(variableMessage, { count: 2 })" @update:open="onOpen">
     <div class="space-y-2">
-      <h3 class="ui-subheading">{{ i18n.ngettext('Variable', 'Variables', 2) }}</h3>
+      <h3 class="ui-subheading">{{ t(variableMessage, { count: 2 }) }}</h3>
       <Input
         v-model="query"
         type="search"
-        :placeholder="i18n._('Search')"
-        :aria-label="i18n._('Search')"
+        :placeholder="t({ message: 'Search' })"
+        :aria-label="t({ message: 'Search' })"
         @keydown.enter.prevent
       />
       <div class="max-h-72 overflow-y-auto overscroll-contain">
@@ -18,12 +18,12 @@
           <code class="select-all text-xs [overflow-wrap:anywhere]">{{ variable }}</code>
           <CopyButton
             :text="variable"
-            :aria-label="`${i18n._('Copy')} ${variable}`"
+            :aria-label="`${t({ message: 'Copy' })} ${variable}`"
             class="shrink-0"
           />
         </div>
         <p v-if="!variables.length" class="py-3 text-center text-sm text-muted-foreground">
-          {{ i18n._('No results found') }}
+          {{ t({ message: 'No results found' }) }}
         </p>
       </div>
     </div>
@@ -31,13 +31,16 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, ref } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import HelpPopover from '@main/components/HelpPopover.vue'
 import CopyButton from '@main/components/button/CopyButton.vue'
 import { useCustomAttributeStore } from '@main/stores/customAttributes'
 import { Input } from '@shared-ui/components/ui/input'
 import { formatTemplateVariables } from '@shared-ui/utils/string'
+
+const variableMessage = msg({ message: '{count, plural, one {Variable} other {Variables}}' })
 
 const props = defineProps({
   automation: Boolean,
@@ -45,7 +48,7 @@ const props = defineProps({
   templateName: String
 })
 
-const i18n = useI18n()
+const { t } = useLingui()
 const attributes = useCustomAttributeStore()
 const query = ref('')
 

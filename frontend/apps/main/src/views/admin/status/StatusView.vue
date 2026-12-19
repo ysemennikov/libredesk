@@ -8,16 +8,16 @@
               <Dialog v-model:open="dialogOpen">
                 <DialogTrigger as-child @click="newStatus">
                   <Button class="ml-auto">
-                    {{ i18n._('New status') }}
+                    {{ t({ message: 'New status' }) }}
                   </Button>
                 </DialogTrigger>
                 <DialogContent class="sm:max-w-[425px]">
                   <DialogHeader>
                     <DialogTitle>
-                      {{ isEditing ? i18n._('Edit status') : i18n._('New status') }}
+                      {{ isEditing ? t({ message: 'Edit status' }) : t({ message: 'New status' }) }}
                     </DialogTitle>
                     <DialogDescription>
-                      {{ i18n._('Set status name. Click save when you\'\'re done.') }}
+                      {{ t({ message: 'Set status name. Click save when you\'\'re done.' }) }}
                     </DialogDescription>
                   </DialogHeader>
                   <StatusForm @submit.prevent="onSubmit">
@@ -25,7 +25,7 @@
                       <DialogFooter class="mt-10">
                         <Button type="submit" :isLoading="isLoading" :disabled="isLoading">
                           {{
-                            isEditing ? i18n._('Save') : i18n._('Create')
+                            isEditing ? t({ message: 'Save' }) : t({ message: 'Create' })
                           }}
                         </Button>
                       </DialogFooter>
@@ -48,13 +48,14 @@
       </template>
 
       <template #help>
-        <p>{{ i18n._('Create custom conversation statuses to extend default workflow.') }}</p>
+        <p>{{ t({ message: 'Create custom conversation statuses to extend default workflow.' }) }}</p>
       </template>
     </AdminSplitLayout>
   </div>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 
 import { ref, onMounted, onUnmounted } from 'vue'
@@ -79,11 +80,12 @@ import { createFormSchema } from '@/features/admin/status/formSchema.js'
 import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
 
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const isLoading = ref(false)
 const statuses = ref([])
 const emit = useEmitter()
@@ -150,7 +152,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     dialogOpen.value = false
     getStatuses()
     emit.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emit.emit(EMITTER_EVENTS.SHOW_TOAST, {

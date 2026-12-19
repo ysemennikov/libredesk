@@ -5,11 +5,11 @@
         <FormControl>
           <div class="flex items-center space-x-2">
             <Checkbox
-              :aria-label="i18n._('Active')"
+              :aria-label="t({ message: 'Active' })"
               :checked="value"
               @update:checked="handleChange"
             />
-            <Label>{{ i18n._('Active') }}</Label>
+            <Label>{{ t({ message: 'Active' }) }}</Label>
           </div>
         </FormControl>
         <FormMessage />
@@ -19,7 +19,7 @@
     <FormGrid class="webhook-settings-grid">
       <FormField v-slot="{ componentField }" name="name">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+          <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="My Webhook" v-bind="componentField" />
           </FormControl>
@@ -29,7 +29,7 @@
 
       <FormField v-slot="{ componentField }" name="url">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('URL', 'URLs', 1) }}</FormLabel>
+          <FormLabel>{{ t(urlMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="url" placeholder="https://your-app.com/webhook" v-bind="componentField" />
           </FormControl>
@@ -40,9 +40,9 @@
 
     <FormField name="events" v-slot="{ componentField, handleChange }">
       <FormItem>
-        <FormLabel>{{ i18n.ngettext('Event', 'Events', 2) }}</FormLabel>
+        <FormLabel>{{ t(eventMessage, { count: 2 }) }}</FormLabel>
         <FormDescription>
-          {{ i18n._('Select the events you want to subscribe to.') }}
+          {{ t({ message: 'Select the events you want to subscribe to.' }) }}
         </FormDescription>
         <FormControl>
           <div class="space-y-6">
@@ -90,11 +90,11 @@
     <FormGrid class="webhook-settings-grid">
       <FormField v-slot="{ componentField }" name="secret">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Secret', 'Secrets', 1) }}</FormLabel>
+          <FormLabel>{{ t(secretMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="password" v-bind="componentField" />
           </FormControl>
-          <FormDescription>{{ i18n._('Optional secret key for webhook signature verification.') }}</FormDescription>
+          <FormDescription>{{ t({ message: 'Optional secret key for webhook signature verification.' }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -106,12 +106,13 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { useId } from 'vue'
 import { Label } from '@shared-ui/components/ui/label'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { ref } from 'vue'
 import { Checkbox } from '@shared-ui/components/ui/checkbox'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   FormControl,
   FormField,
@@ -121,6 +122,11 @@ import {
   FormDescription
 } from '@shared-ui/components/ui/form'
 import { Input } from '@shared-ui/components/ui/input'
+
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const urlMessage = msg({ message: '{count, plural, one {URL} other {URLs}}' })
+const eventMessage = msg({ message: '{count, plural, one {Event} other {Events}}' })
+const secretMessage = msg({ message: '{count, plural, one {Secret} other {Secrets}}' })
 
 defineProps({
   form: {
@@ -132,111 +138,112 @@ defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const eventId = useId()
 
 const webhookEvents = ref([
   {
-    name: i18n._('{count, plural, one {Conversation} other {Conversations}}'),
+    name: i18n._(msg({ message: '{count, plural, one {Conversation} other {Conversations}}' }), { count: 1 }),
     events: [
       {
         value: 'conversation.created',
-        label: i18n._('Conversation created')
+        label: i18n._(msg({ message: 'Conversation created' }))
       },
       {
         value: 'conversation.status_changed',
-        label: i18n._('Conversation status changed')
+        label: i18n._(msg({ message: 'Conversation status changed' }))
       },
       {
         value: 'conversation.priority_changed',
-        label: i18n._('Conversation priority changed')
+        label: i18n._(msg({ message: 'Conversation priority changed' }))
       },
       {
         value: 'conversation.tags_changed',
-        label: i18n._('Conversation tags changed')
+        label: i18n._(msg({ message: 'Conversation tags changed' }))
       },
       {
         value: 'conversation.attributes_changed',
-        label: i18n._('Conversation custom attributes changed')
+        label: i18n._(msg({ message: 'Conversation custom attributes changed' }))
       },
       {
         value: 'conversation.assigned',
-        label: i18n._('Conversation assigned')
+        label: i18n._(msg({ message: 'Conversation assigned' }))
       },
       {
         value: 'conversation.team_assigned',
-        label: i18n._('Conversation assigned to a team')
+        label: i18n._(msg({ message: 'Conversation assigned to a team' }))
       },
       {
         value: 'conversation.team_unassigned',
-        label: i18n._('Conversation unassigned from a team')
+        label: i18n._(msg({ message: 'Conversation unassigned from a team' }))
       },
       {
         value: 'conversation.unassigned',
-        label: i18n._('Conversation unassigned')
+        label: i18n._(msg({ message: 'Conversation unassigned' }))
       },
       {
         value: 'csat.submitted',
-        label: i18n._('CSAT submitted')
+        label: i18n._(msg({ message: 'CSAT submitted' }))
       },
       {
         value: 'ai.handed_off',
-        label: i18n._('AI handed off to a human')
+        label: i18n._(msg({ message: 'AI handed off to a human' }))
       }
     ]
   },
   {
-    name: i18n._('{count, plural, one {Message} other {Messages}}'),
+    name: i18n._(msg({ message: '{count, plural, one {Message} other {Messages}}' }), { count: 1 }),
     events: [
       {
         value: 'message.created',
-        label: i18n._('Message created')
+        label: i18n._(msg({ message: 'Message created' }))
       },
       {
         value: 'message.updated',
-        label: i18n._('Message updated')
+        label: i18n._(msg({ message: 'Message updated' }))
       },
       {
         value: 'message.deleted',
-        label: i18n._('Private note deleted')
+        label: i18n._(msg({ message: 'Private note deleted' }))
       }
     ]
   },
   {
-    name: i18n._('{count, plural, one {Contact} other {Contacts}}'),
+    name: i18n._(msg({ message: '{count, plural, one {Contact} other {Contacts}}' }), { count: 1 }),
     events: [
       {
         value: 'contact.created',
-        label: i18n._('Contact created')
+        label: i18n._(msg({ message: 'Contact created' }))
       },
       {
         value: 'contact.updated',
-        label: i18n._('Contact updated')
+        label: i18n._(msg({ message: 'Contact updated' }))
       },
       {
         value: 'contact.attributes_changed',
-        label: i18n._('Contact custom attributes changed')
+        label: i18n._(msg({ message: 'Contact custom attributes changed' }))
       },
       {
         value: 'contact.deleted',
-        label: i18n._('Contact deleted')
+        label: i18n._(msg({ message: 'Contact deleted' }))
       },
       {
         value: 'contact.blocked',
-        label: i18n._('Contact blocked or unblocked')
+        label: i18n._(msg({ message: 'Contact blocked or unblocked' }))
       }
     ]
   },
   {
-    name: i18n._('{count, plural, one {SLA} other {SLAs}}'),
+    name: i18n._(msg({ message: '{count, plural, one {SLA} other {SLAs}}' }), { count: 1 }),
     events: [
       {
         value: 'sla.applied',
-        label: i18n._('SLA applied')
+        label: i18n._(msg({ message: 'SLA applied' }))
       },
       {
         value: 'sla.breached',
-        label: i18n._('SLA breached')
+        label: i18n._(msg({ message: 'SLA breached' }))
       }
     ]
   }

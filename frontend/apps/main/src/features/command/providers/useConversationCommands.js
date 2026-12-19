@@ -4,7 +4,7 @@ import { defineMessage as msg } from '@lingui/core/macro'
 
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   CalendarClock,
   CheckCircle2,
@@ -65,7 +65,7 @@ export const formatSnoozeDuration = (minutes) =>
 
 export function useConversationCommands({ openSnoozeDatePicker }) {
   const router = useRouter()
-  const i18n = useI18n()
+  const i18n = useLingui()
   const emitter = useEmitter()
   const conversationStore = useConversationStore()
   const userStore = useUserStore()
@@ -78,24 +78,24 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
   const snoozeCommands = () => [
     {
       id: SNOOZE_COMMAND,
-      label: i18n._('Snooze'),
+      label: i18n._(msg({ message: 'Snooze' })),
       section,
       icon: CalendarClock,
       permission: perms.CONVERSATIONS_UPDATE_STATUS,
       group: true,
       shortcut: ['Alt', 'Z'],
-      placeholder: i18n._('Snooze for')
+      placeholder: i18n._(msg({ message: 'Snooze for' }))
     },
     ...SNOOZE_PRESETS.map(({ minutes, unitMessage, count }) => ({
       id: `conv.snooze.${minutes}`,
-      label: `${count} ${i18n._(unitMessage, count)}`,
+      label: `${count} ${i18n._(unitMessage, { count })}`,
       parent: SNOOZE_COMMAND,
       icon: CalendarClock,
       run: () => conversationStore.snoozeConversation(formatSnoozeDuration(minutes))
     })),
     {
       id: SNOOZE_CUSTOM_COMMAND,
-      label: i18n._('Pick date and time'),
+      label: i18n._(msg({ message: 'Pick date and time' })),
       parent: SNOOZE_COMMAND,
       icon: CalendarClock,
       run: openSnoozeDatePicker
@@ -108,7 +108,7 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     if (current !== CONVERSATION_DEFAULT_STATUSES.RESOLVED) {
       commands.push({
         id: 'conv.resolve',
-        label: i18n._('Resolve'),
+        label: i18n._(msg({ message: 'Resolve' })),
         keywords: ['close', 'done'],
         section,
         icon: CheckCircle2,
@@ -120,8 +120,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     if (REOPENABLE_STATUSES.includes(current)) {
       commands.push({
         id: 'conv.reopen',
-        label: i18n._('Reopen'),
-        keywords: [i18n._('Open')],
+        label: i18n._(msg({ message: 'Reopen' })),
+        keywords: [i18n._(msg({ message: 'Open' }))],
         section,
         icon: RotateCcw,
         permission: perms.CONVERSATIONS_UPDATE_STATUS,
@@ -132,8 +132,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     commands.push(...snoozeCommands())
     commands.push({
       id: 'conv.status',
-      label: i18n._('Set status'),
-      keywords: [i18n._('{count, plural, one {Status} other {Statuses}}')],
+      label: i18n._(msg({ message: 'Set status' })),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 })],
       section,
       icon: CircleDot,
       permission: perms.CONVERSATIONS_UPDATE_STATUS,
@@ -157,8 +157,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
   const priorityCommands = (conv) => [
     {
       id: 'conv.priority',
-      label: i18n._('Set priority'),
-      keywords: [i18n._('{count, plural, one {Priority} other {Priorities}}')],
+      label: i18n._(msg({ message: 'Set priority' })),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Priority} other {Priorities}}' }), { count: 1 })],
       section,
       icon: Flag,
       permission: perms.CONVERSATIONS_UPDATE_PRIORITY,
@@ -190,7 +190,7 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     if (conv.assigned_user_id !== userStore.userID) {
       commands.push({
         id: 'conv.assign-me',
-        label: i18n._('Assign to me'),
+        label: i18n._(msg({ message: 'Assign to me' })),
         keywords: ['self', 'me'],
         section,
         icon: UserCheck,
@@ -200,14 +200,14 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     }
     commands.push({
       id: 'conv.assign-agent',
-      label: i18n._('Assign agent'),
-      keywords: [i18n._('{count, plural, one {Agent} other {Agents}}')],
+      label: i18n._(msg({ message: 'Assign agent' })),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Agent} other {Agents}}' }), { count: 1 })],
       section,
       icon: UserPlus,
       permission: perms.CONVERSATIONS_UPDATE_USER_ASSIGNEE,
       group: true,
       shortcut: ['Alt', 'A'],
-      placeholder: i18n._('Search agents...'),
+      placeholder: i18n._(msg({ message: 'Search agents...' })),
       search: async (term) =>
         (await usersStore.searchEnabledUsers(term))
           .filter((agent) => String(agent.value) !== String(conv.assigned_user_id))
@@ -222,8 +222,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     if (conv.assigned_user_id) {
       commands.push({
         id: 'conv.unassign-agent',
-        label: i18n._('Unassign agent'),
-        keywords: [i18n._('{count, plural, one {Agent} other {Agents}}'), 'remove'],
+        label: i18n._(msg({ message: 'Unassign agent' })),
+        keywords: [i18n._(msg({ message: '{count, plural, one {Agent} other {Agents}}' }), { count: 1 }), 'remove'],
         section,
         icon: UserX,
         permission: perms.CONVERSATIONS_UPDATE_USER_ASSIGNEE,
@@ -237,13 +237,13 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     const commands = [
       {
         id: 'conv.assign-team',
-        label: i18n._('Assign team'),
-        keywords: [i18n._('{count, plural, one {Team} other {Teams}}')],
+        label: i18n._(msg({ message: 'Assign team' })),
+        keywords: [i18n._(msg({ message: '{count, plural, one {Team} other {Teams}}' }), { count: 1 })],
         section,
         icon: Users,
         permission: perms.CONVERSATIONS_UPDATE_TEAM_ASSIGNEE,
         group: true,
-        placeholder: i18n._('Search teams...'),
+        placeholder: i18n._(msg({ message: 'Search teams...' })),
         search: async (term) =>
           (await teamStore.searchTeams(term))
             .filter((team) => String(team.value) !== String(conv.assigned_team_id))
@@ -258,8 +258,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
       },
       {
         id: 'conv.suggest-tags',
-        label: i18n._('Suggest tags'),
-        keywords: ['ai', i18n._('{count, plural, one {Tag} other {Tags}}')],
+        label: i18n._(msg({ message: 'Suggest tags' })),
+        keywords: ['ai', i18n._(msg({ message: '{count, plural, one {Tag} other {Tags}}' }), { count: 1 })],
         section,
         icon: Sparkles,
         permission: perms.CONVERSATIONS_UPDATE_TAGS,
@@ -270,8 +270,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     if (conv.assigned_team_id) {
       commands.push({
         id: 'conv.unassign-team',
-        label: i18n._('Unassign team'),
-        keywords: [i18n._('{count, plural, one {Team} other {Teams}}'), 'remove'],
+        label: i18n._(msg({ message: 'Unassign team' })),
+        keywords: [i18n._(msg({ message: '{count, plural, one {Team} other {Teams}}' }), { count: 1 }), 'remove'],
         section,
         icon: UserX,
         permission: perms.CONVERSATIONS_UPDATE_TEAM_ASSIGNEE,
@@ -286,13 +286,13 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     const commands = [
       {
         id: 'conv.add-tag',
-        label: i18n._('Add tags'),
-        keywords: [i18n._('{count, plural, one {Tag} other {Tags}}')],
+        label: i18n._(msg({ message: 'Add tags' })),
+        keywords: [i18n._(msg({ message: '{count, plural, one {Tag} other {Tags}}' }), { count: 1 })],
         section,
         icon: Tag,
         permission: perms.CONVERSATIONS_UPDATE_TAGS,
         group: true,
-        placeholder: i18n._('Search tags...'),
+        placeholder: i18n._(msg({ message: 'Search tags...' })),
         search: async (term) =>
           (await tagStore.searchTagNames(term))
             .filter((tag) => !currentTags.includes(tag.value))
@@ -310,8 +310,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
       commands.push(
         {
           id: 'conv.remove-tag',
-          label: i18n._('Remove tags'),
-          keywords: [i18n._('{count, plural, one {Tag} other {Tags}}')],
+          label: i18n._(msg({ message: 'Remove tags' })),
+          keywords: [i18n._(msg({ message: '{count, plural, one {Tag} other {Tags}}' }), { count: 1 })],
           section,
           icon: Tag,
           permission: perms.CONVERSATIONS_UPDATE_TAGS,
@@ -332,8 +332,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
   const composeCommands = () => [
     {
       id: 'conv.reply',
-      label: i18n._('Switch to reply'),
-      keywords: [i18n._('{count, plural, one {Reply} other {Replies}}')],
+      label: i18n._(msg({ message: 'Switch to reply' })),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Reply} other {Replies}}' }), { count: 1 })],
       section,
       icon: MessageSquare,
       permission: perms.MESSAGES_WRITE,
@@ -342,8 +342,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     },
     {
       id: 'conv.private-note',
-      label: i18n._('Switch to private note'),
-      keywords: [i18n._('{count, plural, one {Private note} other {Private notes}}'), i18n._('{count, plural, one {Note} other {Notes}}')],
+      label: i18n._(msg({ message: 'Switch to private note' })),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Private note} other {Private notes}}' }), { count: 1 }), i18n._(msg({ message: '{count, plural, one {Note} other {Notes}}' }), { count: 1 })],
       section,
       icon: StickyNote,
       permission: perms.MESSAGES_WRITE_PRIVATE,
@@ -352,8 +352,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     },
     {
       id: 'conv.focus-reply',
-      label: i18n._('Focus reply box'),
-      keywords: [i18n._('{count, plural, one {Reply} other {Replies}}'), 'editor', 'compose'],
+      label: i18n._(msg({ message: 'Focus reply box' })),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Reply} other {Replies}}' }), { count: 1 }), 'editor', 'compose'],
       section,
       icon: PenLine,
       permission: [perms.MESSAGES_WRITE, perms.MESSAGES_WRITE_PRIVATE],
@@ -363,14 +363,14 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
 
   const copyLink = async () => {
     await navigator.clipboard.writeText(window.location.href)
-    emitter.emit(EMITTER_EVENTS.SHOW_TOAST, { description: i18n._('Copied to clipboard') })
+    emitter.emit(EMITTER_EVENTS.SHOW_TOAST, { description: i18n._(msg({ message: 'Copied to clipboard' })) })
   }
 
   const miscCommands = (conv) => [
     {
       id: 'conv.macro',
-      label: i18n._('Apply macro'),
-      keywords: [i18n._('{count, plural, one {Macro} other {Macros}}')],
+      label: i18n._(msg({ message: 'Apply macro' })),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Macro} other {Macros}}' }), { count: 1 })],
       section,
       icon: Zap,
       shortcut: ['Ctrl', 'M'],
@@ -378,7 +378,7 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     },
     {
       id: 'conv.mark-unread',
-      label: i18n._('Mark as unread'),
+      label: i18n._(msg({ message: 'Mark as unread' })),
       keywords: ['unread'],
       section,
       icon: MailOpen,
@@ -386,15 +386,15 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     },
     {
       id: 'conv.copy-link',
-      label: i18n._('Copy link'),
-      keywords: [i18n._('Copy'), i18n._('{count, plural, one {Link} other {Links}}'), 'url'],
+      label: i18n._(msg({ message: 'Copy link' })),
+      keywords: [i18n._(msg({ message: 'Copy' })), i18n._(msg({ message: '{count, plural, one {Link} other {Links}}' }), { count: 1 }), 'url'],
       section,
       icon: Link2,
       run: copyLink
     },
     {
       id: 'conv.transcript',
-      label: i18n._('Download transcript'),
+      label: i18n._(msg({ message: 'Download transcript' })),
       keywords: ['export'],
       section,
       icon: Download,
@@ -402,7 +402,7 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     },
     {
       id: 'conv.transcript.txt',
-      label: i18n._('Plain text (.txt)'),
+      label: i18n._(msg({ message: 'Plain text (.txt)' })),
       keywords: ['txt', 'text'],
       parent: 'conv.transcript',
       icon: Download,
@@ -411,7 +411,7 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     },
     {
       id: 'conv.transcript.pdf',
-      label: i18n._('PDF'),
+      label: i18n._(msg({ message: 'PDF' })),
       parent: 'conv.transcript',
       icon: Download,
       run: () =>
@@ -419,8 +419,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
     },
     {
       id: 'conv.summarize',
-      label: i18n._('Summarize with AI'),
-      keywords: ['ai', i18n._('Summary')],
+      label: i18n._(msg({ message: 'Summarize with AI' })),
+      keywords: ['ai', i18n._(msg({ message: 'Summary' }))],
       section,
       icon: Sparkles,
       permission: perms.MESSAGES_WRITE_PRIVATE,
@@ -430,8 +430,8 @@ export function useConversationCommands({ openSnoozeDatePicker }) {
       ? [
           {
             id: 'conv.open-contact',
-            label: i18n._('Open contact'),
-            keywords: [i18n._('{count, plural, one {Contact} other {Contacts}}')],
+            label: i18n._(msg({ message: 'Open contact' })),
+            keywords: [i18n._(msg({ message: '{count, plural, one {Contact} other {Contacts}}' }), { count: 1 })],
             section,
             icon: Contact,
             permission: perms.CONTACTS_READ,

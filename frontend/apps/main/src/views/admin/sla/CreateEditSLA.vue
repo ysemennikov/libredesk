@@ -12,6 +12,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref } from 'vue'
 import api from '../../../api'
 import SLAForm from '@/features/admin/sla/SLAForm.vue'
@@ -20,10 +21,11 @@ import LoadingOverlay from '@/components/layout/LoadingOverlay.vue'
 import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
 import { EMITTER_EVENTS } from '../../../constants/emitterEvents.js'
 import { useEmitter } from '../../../composables/useEmitter'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 
-const i18n = useI18n()
+const i18n = useLingui()
+
 const slaData = ref({})
 const emitter = useEmitter()
 const isLoading = ref(false)
@@ -42,12 +44,12 @@ const submitForm = async (values) => {
     if (props.id) {
       await api.updateSLA(props.id, values)
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('Changes saved')
+        description: i18n._(msg({ message: 'Changes saved' }))
       })
     } else {
       await api.createSLA(values)
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('Changes saved')
+        description: i18n._(msg({ message: 'Changes saved' }))
       })
       router.push({ name: 'sla-list' })
     }
@@ -62,11 +64,11 @@ const submitForm = async (values) => {
 }
 
 const breadCrumLabel = () => {
-  return props.id ? i18n._('Edit') : i18n.pgettext('New SLA policy', 'New')
+  return props.id ? i18n._(msg({ message: 'Edit' })) : i18n._(msg({ message: 'New', context: 'New SLA policy' }))
 }
 
 const breadcrumbLinks = [
-  { path: 'sla-list', label: i18n._('{count, plural, one {SLA} other {SLAs}}') },
+  { path: 'sla-list', label: i18n._(msg({ message: '{count, plural, one {SLA} other {SLAs}}' }), { count: 1 }) },
   { path: '', label: breadCrumLabel() }
 ]
 

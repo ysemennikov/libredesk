@@ -12,5 +12,5 @@ export const lastMessagePreview = (lastMessage, i18n) => {
   if (content) return content
   const attachment = lastMessage?.attachments?.[0]
   if (!attachment) return ''
-  return i18n._(attachmentTerm(attachment.content_type), 1)
+  return i18n._(attachmentTerm(attachment.content_type), { count: 1 })
 }

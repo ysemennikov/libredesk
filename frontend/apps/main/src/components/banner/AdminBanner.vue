@@ -11,7 +11,7 @@
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 text-sm text-foreground">
-            <span>{{ i18n._('A new update is available') }}</span>
+            <span>{{ t({ message: 'A new update is available' }) }}</span>
             <a
               :href="appSettingsStore.settings['app.update'].update.url"
               target="_blank"
@@ -48,7 +48,7 @@
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-sm text-foreground">
-            {{ i18n._('Some settings have been changed that require an application restart to take effect.') }}
+            {{ t({ message: 'Some settings have been changed that require an application restart to take effect.' }) }}
           </div>
         </div>
       </div>
@@ -57,7 +57,11 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { Download, Info } from 'lucide-vue-next'
 import { useAppSettingsStore } from '@/stores/appSettings'
+
+const { t } = useLingui()
+
 const appSettingsStore = useAppSettingsStore()
 </script>

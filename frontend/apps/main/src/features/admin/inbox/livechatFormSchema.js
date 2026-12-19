@@ -1,24 +1,25 @@
+import { defineMessage } from '@lingui/core/macro'
 import { z } from 'zod'
 import { isGoDuration } from '@shared-ui/utils/string'
 
 const hexColorRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/
-const hexColor = (i18n) => z.string().regex(hexColorRegex, { message: i18n._('Invalid color') })
+const hexColor = (i18n) => z.string().regex(hexColorRegex, { message: i18n._(defineMessage({ message: 'Invalid color' })) })
 const optionalHexColor = (i18n) => hexColor(i18n).optional().or(z.literal(''))
 const optionalUrl = (i18n) =>
   z
     .string()
-    .url({ message: i18n._('Invalid URL') })
+    .url({ message: i18n._(defineMessage({ message: 'Invalid URL' })) })
     .optional()
     .or(z.literal(''))
 const rangeNumber = (i18n, min, max) => {
-  const msg = i18n._('Must be between {min} and {max}', { min, max })
+  const msg = i18n._(defineMessage({ message: 'Must be between {min} and {max}' }), { min, max })
   return z.coerce
     .number({ invalid_type_error: msg })
     .min(min, { message: msg })
     .max(max, { message: msg })
 }
 const rangeInteger = (i18n, min, max) => {
-  const msg = i18n._('Must be between {min} and {max}', { min, max })
+  const msg = i18n._(defineMessage({ message: 'Must be between {min} and {max}' }), { min, max })
   return rangeNumber(i18n, min, max).int({ message: msg })
 }
 const spacingNumber = (i18n) => rangeNumber(i18n, 0, 200)
@@ -54,19 +55,19 @@ const branding = (i18n) =>
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 path: ['gradient_start'],
-                message: i18n._('{name} Required')
+                message: i18n._(defineMessage({ message: 'Required' }))
               })
             if (!bg.gradient_end)
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 path: ['gradient_end'],
-                message: i18n._('{name} Required')
+                message: i18n._(defineMessage({ message: 'Required' }))
               })
           } else if (bg.type === 'image' && !bg.image_url) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               path: ['image_url'],
-              message: i18n._('{name} Required')
+              message: i18n._(defineMessage({ message: 'Required' }))
             })
           }
         }),
@@ -84,17 +85,17 @@ const quickReplies = (i18n) =>
           .map((reply) => reply.trim())
           .filter(Boolean).length <= 6,
       {
-        message: i18n._('Add up to 6 quick replies.')
+        message: i18n._(defineMessage({ message: 'Add up to 6 quick replies.' }))
       }
     )
     .refine((value) => value.split('\n').every((reply) => reply.trim().length <= 120), {
-      message: i18n._('Must be at most {max} characters', { max: 120 })
+      message: i18n._(defineMessage({ message: 'Must be at most {max} characters' }), { max: 120 })
     })
 const prechatField = (i18n) =>
   z.object({
     key: z.string().min(1),
     type: z.enum(['text', 'email', 'number', 'checkbox', 'date', 'link', 'list', 'phone']),
-    label: z.string().min(1, { message: i18n._('{name} Required') }),
+    label: z.string().min(1, { message: i18n._(defineMessage({ message: 'Required' })) }),
     placeholder: z.string().optional(),
     required: z.boolean(),
     enabled: z.boolean(),
@@ -121,9 +122,9 @@ export const createWidgetConditionsSchema = (i18n) =>
     rules: z
       .array(
         z.object({
-          field: z.string().min(1, i18n._('Required')),
+          field: z.string().min(1, i18n._(defineMessage({ message: 'Required' }))),
           field_type: z.literal('contact_custom_attribute'),
-          operator: z.string().min(1, i18n._('Required')),
+          operator: z.string().min(1, i18n._(defineMessage({ message: 'Required' }))),
           value: z.string(),
           case_sensitive_match: z.boolean()
         })
@@ -190,20 +191,20 @@ export const createCampaignSchema = (i18n) =>
   z
     .object({
       id: z.string().uuid(),
-      name: z.string().trim().min(1, i18n._('Required')).max(128),
+      name: z.string().trim().min(1, i18n._(defineMessage({ message: 'Required' }))).max(128),
       enabled: z.boolean(),
-      message: z.string().trim().min(1, i18n._('Message cannot be empty')).max(10000),
+      message: z.string().trim().min(1, i18n._(defineMessage({ message: 'Message cannot be empty' }))).max(10000),
       sender_id: z.number().int().min(0),
       team_id: z.number().int().min(0),
       audience: z.enum(['all', 'visitors', 'users']),
       include_urls: z
         .array(z.string().max(2048))
         .transform((items) => items.map((item) => item.trim()).filter(Boolean))
-        .refine((items) => items.length <= 20, i18n._('Add up to 20 page patterns.')),
+        .refine((items) => items.length <= 20, i18n._(defineMessage({ message: 'Add up to 20 page patterns.' }))),
       exclude_urls: z
         .array(z.string().max(2048))
         .transform((items) => items.map((item) => item.trim()).filter(Boolean))
-        .refine((items) => items.length <= 20, i18n._('Add up to 20 page patterns.')),
+        .refine((items) => items.length <= 20, i18n._(defineMessage({ message: 'Add up to 20 page patterns.' }))),
       conditions: createWidgetConditionsSchema(i18n),
       event: z.string().max(128),
       delay_seconds: rangeInteger(i18n, 0, 86400),
@@ -219,14 +220,14 @@ export const createCampaignSchema = (i18n) =>
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['desktop'],
-          message: i18n._('Select at least one device. This proactive message cannot appear until desktop or mobile is enabled.')
+          message: i18n._(defineMessage({ message: 'Select at least one device. This proactive message cannot appear until desktop or mobile is enabled.' }))
         })
       }
       if (campaign.business_hours !== 'any' && campaign.business_hours_id === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['business_hours_id'],
-          message: i18n._('Required')
+          message: i18n._(defineMessage({ message: 'Required' }))
         })
       }
     })
@@ -234,7 +235,7 @@ const helpAudience = z.object({ tab: z.boolean() })
 
 export const createFormSchema = (i18n) =>
   z.object({
-    name: z.string().min(1, { message: i18n._('{name} Required') }),
+    name: z.string().min(1, { message: i18n._(defineMessage({ message: 'Required' })) }),
     enabled: z.boolean(),
     csat_enabled: z.boolean(),
     prompt_tags_on_reply: z.boolean(),
@@ -244,8 +245,8 @@ export const createFormSchema = (i18n) =>
       campaigns: z.array(createCampaignSchema(i18n)).max(50).default([]),
       campaign_cooldown: z
         .string()
-        .min(1, { message: i18n._('{name} Required') })
-        .refine(isGoDuration, { message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).') })
+        .min(1, { message: i18n._(defineMessage({ message: 'Required' })) })
+        .refine(isGoDuration, { message: i18n._(defineMessage({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' })) })
         .default('24h'),
       help: z
         .object({
@@ -255,11 +256,11 @@ export const createFormSchema = (i18n) =>
           featured_ids: z.array(z.number().int().positive()).max(10)
         })
         .default(defaultWidgetHelp),
-      brand_name: z.string().min(1, { message: i18n._('{name} Required') }),
+      brand_name: z.string().min(1, { message: i18n._(defineMessage({ message: 'Required' })) }),
       website_url: optionalUrl(i18n),
       theme: z.enum(['system', 'light', 'dark']),
       show_powered_by: z.boolean(),
-      language: z.string().min(1, { message: i18n._('{name} Required') }),
+      language: z.string().min(1, { message: i18n._(defineMessage({ message: 'Required' })) }),
       fallback_language: z.string().optional(),
       branding: z.object({
         light: branding(i18n),
@@ -289,7 +290,7 @@ export const createFormSchema = (i18n) =>
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               path: ['text'],
-              message: i18n._('{name} Required')
+              message: i18n._(defineMessage({ message: 'Required' }))
             })
           }
         }),
@@ -307,11 +308,11 @@ export const createFormSchema = (i18n) =>
         .optional(),
       session_duration: z
         .string()
-        .min(1, { message: i18n._('{name} Required') })
-        .refine(isGoDuration, { message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).') })
+        .min(1, { message: i18n._(defineMessage({ message: 'Required' })) })
+        .refine(isGoDuration, { message: i18n._(defineMessage({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' })) })
         .refine((value) => goDurationSeconds(value) >= 3600, {
-          message: i18n._('{name} must be at least {min}.', {
-            name: i18n._('Authenticated user session duration'),
+          message: i18n._(defineMessage({ message: '{name} must be at least {min}.' }), {
+            name: i18n._(defineMessage({ message: 'Authenticated user session duration' })),
             min: '1h'
           })
         }),
@@ -365,13 +366,13 @@ export const createFormSchema = (i18n) =>
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['config', 'continuity', field],
-            message: i18n._('{name} Required')
+            message: i18n._(defineMessage({ message: 'Required' }))
           })
         } else if (!isGoDuration(continuity[field])) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['config', 'continuity', field],
-            message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).')
+            message: i18n._(defineMessage({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' }))
           })
         }
       }
@@ -380,7 +381,7 @@ export const createFormSchema = (i18n) =>
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['config', 'continuity', 'max_messages_per_email'],
-          message: i18n._('Must be between {min} and {max}', { min: 1, max: 100 })
+          message: i18n._(defineMessage({ message: 'Must be between {min} and {max}' }), { min: 1, max: 100 })
         })
       }
     })

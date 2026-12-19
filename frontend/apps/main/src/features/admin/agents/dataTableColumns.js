@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -10,7 +11,7 @@ export const createColumns = (i18n) => [
   {
     accessorKey: 'first_name',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {First name} other {First names}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {First name} other {First names}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h('div', null,
@@ -27,7 +28,7 @@ export const createColumns = (i18n) => [
   {
     accessorKey: 'last_name',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Last name} other {Last names}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Last name} other {Last names}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h('div', null, row.getValue('last_name'))
@@ -38,14 +39,14 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Status} other {Statuses}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h(
         'div',
         null,
         h(Badge, { variant: row.getValue('enabled') ? 'success' : 'secondary' }, () =>
-          row.getValue('enabled') ? i18n._('Enabled') : i18n._('Disabled')
+          row.getValue('enabled') ? i18n._(msg({ message: 'Enabled' })) : i18n._(msg({ message: 'Disabled' }))
         )
       )
     }
@@ -53,7 +54,7 @@ export const createColumns = (i18n) => [
   {
     accessorKey: 'email',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Email} other {Emails}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Email} other {Emails}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h('div', null, row.getValue('email'))
@@ -64,7 +65,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Created at'))
+      return h('div', null, i18n._(msg({ message: 'Created at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('created_at') })
@@ -75,7 +76,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Updated at'))
+      return h('div', null, i18n._(msg({ message: 'Updated at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('updated_at') })

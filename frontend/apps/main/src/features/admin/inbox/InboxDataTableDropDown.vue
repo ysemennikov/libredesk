@@ -4,15 +4,15 @@
     <DropdownMenuContent>
       <DropdownMenuItem @click="editInbox(props.inbox.id)">
         <Pencil class="mr-2 h-4 w-4" />
-        {{ i18n._('Edit') }}
+        {{ t({ message: 'Edit' }) }}
       </DropdownMenuItem>
       <DropdownMenuItem @click="toggleInbox(props.inbox.id)" v-if="props.inbox.enabled">
         <PowerOff class="mr-2 h-4 w-4" />
-        {{ i18n._('Disable') }}
+        {{ t({ message: 'Disable' }) }}
       </DropdownMenuItem>
       <DropdownMenuItem @click="toggleInbox(props.inbox.id)" v-else>
         <Power class="mr-2 h-4 w-4" />
-        {{ i18n._('Enable') }}
+        {{ t({ message: 'Enable' }) }}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
@@ -20,7 +20,7 @@
         class="text-destructive focus:text-destructive"
       >
         <Trash class="mr-2 h-4 w-4" />
-        {{ i18n._('Delete') }}
+        {{ t({ message: 'Delete' }) }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
@@ -28,15 +28,15 @@
   <AlertDialog :open="alertOpen" @update:open="alertOpen = $event">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ i18n._('This action cannot be undone. This will permanently delete this inbox.') }}
+          {{ t({ message: 'This action cannot be undone. This will permanently delete this inbox.' }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="handleDelete">{{
-          i18n._('Delete')
+          t({ message: 'Delete' })
         }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -44,6 +44,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import DataTableActionTrigger from '@main/components/datatable/DataTableActionTrigger.vue'
 import { ref } from 'vue'
 import { Pencil, Power, PowerOff, Trash } from 'lucide-vue-next'
@@ -63,6 +64,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '@shared-ui/components/ui/alert-dialog'
+
+const { t } = useLingui()
 
 const alertOpen = ref(false)
 const props = defineProps({

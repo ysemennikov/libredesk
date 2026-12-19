@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -10,7 +11,7 @@ export const createColumns = (i18n) => [
   {
     accessorKey: 'name',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Name} other {Names}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h('div', null,
@@ -27,7 +28,7 @@ export const createColumns = (i18n) => [
   {
     accessorKey: 'url',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {URL} other {URLs}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {URL} other {URLs}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       const url = row.getValue('url')
@@ -39,7 +40,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Event} other {Events}}', 2))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Event} other {Events}}' }), { count: 2 }))
     },
     cell: function ({ row }) {
       const events = row.getValue('events')
@@ -47,7 +48,7 @@ export const createColumns = (i18n) => [
         h(
           Badge,
           { variant: 'secondary', class: 'text-xs' },
-          () => `${events.length} ${i18n._('{count, plural, one {Event} other {Events}}', 2)}`
+          () => `${events.length} ${i18n._(msg({ message: '{count, plural, one {Event} other {Events}}' }), { count: 2 })}`
         )
       ])
     },
@@ -61,7 +62,7 @@ export const createColumns = (i18n) => [
     accessorKey: 'is_active',
     meta: { compact: true },
     enableGlobalFilter: false,
-    header: () => h('div', null, i18n._('{count, plural, one {Status} other {Statuses}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 })),
     cell: ({ row }) => {
       const isActive = row.getValue('is_active')
       return h('div', null, [
@@ -71,7 +72,7 @@ export const createColumns = (i18n) => [
             variant: isActive ? 'success' : 'secondary',
             class: 'text-xs'
           },
-          () => isActive ? i18n._('Active') : i18n._('{count, plural, one {Inactive} other {Inactives}}')
+          () => isActive ? i18n._(msg({ message: 'Active' })) : i18n._(msg({ message: '{count, plural, one {Inactive} other {Inactives}}' }), { count: 1 })
         )
       ])
     }
@@ -81,7 +82,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Created at'))
+      return h('div', null, i18n._(msg({ message: 'Created at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('created_at') })

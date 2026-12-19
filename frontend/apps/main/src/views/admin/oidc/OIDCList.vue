@@ -3,7 +3,7 @@
     <AdminToolbar v-model:search="searchTerm" searchable class="mb-5">
       <template #actions>
         <RouterLink :to="{ name: 'new-sso' }">
-          <Button>{{ i18n._('New SSO') }}</Button>
+          <Button>{{ t({ message: 'New SSO' }) }}</Button>
         </RouterLink>
       </template>
     </AdminToolbar>
@@ -27,14 +27,15 @@ import DataTable from '@main/components/datatable/DataTable.vue'
 import { createColumns } from '@/features/admin/oidc/dataTableColumns.js'
 import { Button } from '@shared-ui/components/ui/button'
 import { useEmitter } from '@/composables/useEmitter'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import api from '@/api'
 
 const oidc = ref([])
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const isLoading = ref(false)
 const emit = useEmitter()
 

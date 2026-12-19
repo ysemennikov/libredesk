@@ -4,7 +4,7 @@
     <DropdownMenuContent>
       <DropdownMenuItem @click="edit(props.role.id)">
         <Pencil class="mr-2 h-4 w-4" />
-        {{ i18n._('Edit') }}
+        {{ t({ message: 'Edit' }) }}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
@@ -12,7 +12,7 @@
         class="text-destructive focus:text-destructive"
       >
         <Trash class="mr-2 h-4 w-4" />
-        {{ i18n._('Delete') }}
+        {{ t({ message: 'Delete' }) }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
@@ -20,15 +20,15 @@
   <AlertDialog :open="alertOpen" @update:open="alertOpen = $event">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ i18n._('This action cannot be undone. This will permanently delete this SLA policy.') }}
+          {{ t({ message: 'This action cannot be undone. This will permanently delete this SLA policy.' }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="handleDelete">
-          {{ i18n._('Delete') }}
+          {{ t({ message: 'Delete' }) }}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -59,10 +59,11 @@ import { useRouter } from 'vue-router'
 import api from '@/api'
 import { useEmitter } from '@/composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 
-const i18n = useI18n()
+const { t } = useLingui()
+
 const router = useRouter()
 const emitter = useEmitter()
 const alertOpen = ref(false)

@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import * as z from 'zod'
 
 // Mirrors the length caps on the backend.
@@ -22,7 +23,7 @@ export const createHelpCenterBasicsSchema = (i18n) =>
 export const createHelpCenterFormSchema = (i18n) =>
   createBaseSchema(i18n)
     .refine((v) => v.allowed_locales.includes(v.default_locale), {
-      message: i18n._('The default language is not in the help center\'\'s languages. Add it to the list or pick another default.'),
+      message: i18n._(msg({ message: 'The default language is not in the help center\'\'s languages. Add it to the list or pick another default.' })),
       path: ['default_locale']
     })
     // The banner is dropped on save when its text is blank, taking any link with it.
@@ -33,7 +34,7 @@ export const createHelpCenterFormSchema = (i18n) =>
         return !a.link_label?.trim() && !a.link_url?.trim()
       },
       {
-        message: i18n._('The announcement needs text. A link on its own is not shown.'),
+        message: i18n._(msg({ message: 'The announcement needs text. A link on its own is not shown.' })),
         path: ['theme', 'announcement', 'text']
       }
     )
@@ -41,22 +42,22 @@ export const createHelpCenterFormSchema = (i18n) =>
 const createBaseSchema = (i18n) => {
   const optionalURL = z
     .string()
-    .refine((v) => !v || urlRe.test(v), i18n._('Enter a full URL starting with https:// or a path starting with /.'))
+    .refine((v) => !v || urlRe.test(v), i18n._(msg({ message: 'Enter a full URL starting with https:// or a path starting with /.' })))
     .optional()
 
   const optionalHexColor = z
     .string()
-    .refine((v) => !v || hexColorRe.test(v), i18n._('Invalid color'))
+    .refine((v) => !v || hexColorRe.test(v), i18n._(msg({ message: 'Invalid color' })))
     .optional()
 
   const linkArray = z
     .array(
       z.object({
-        label: z.string().min(1, i18n._('{name} Required')),
+        label: z.string().min(1, i18n._(msg({ message: 'Required' }))),
         url: z
           .string()
-          .min(1, i18n._('{name} Required'))
-          .regex(urlRe, i18n._('Enter a full URL starting with https:// or a path starting with /.'))
+          .min(1, i18n._(msg({ message: 'Required' })))
+          .regex(urlRe, i18n._(msg({ message: 'Enter a full URL starting with https:// or a path starting with /.' })))
       })
     )
     .optional()
@@ -65,35 +66,35 @@ const createBaseSchema = (i18n) => {
     name: z
       .string()
       .trim()
-      .min(1, i18n._('{name} Required'))
-      .refine(withinLength(MAX_NAME), i18n._('Must be at most {max} characters', { max: MAX_NAME })),
+      .min(1, i18n._(msg({ message: 'Required' })))
+      .refine(withinLength(MAX_NAME), i18n._(msg({ message: 'Must be at most {max} characters' }), { max: MAX_NAME })),
     slug: z
       .string()
       .trim()
-      .min(1, i18n._('{name} Required'))
-      .max(200, i18n._('This slug is not allowed. Use a different slug.'))
-      .regex(/^[a-z0-9_-]+$/, i18n._('This slug is not allowed. Use a different slug.')),
+      .min(1, i18n._(msg({ message: 'Required' })))
+      .max(200, i18n._(msg({ message: 'This slug is not allowed. Use a different slug.' })))
+      .regex(/^[a-z0-9_-]+$/, i18n._(msg({ message: 'This slug is not allowed. Use a different slug.' }))),
     page_title: z
       .string()
       .trim()
-      .min(1, i18n._('{name} Required'))
+      .min(1, i18n._(msg({ message: 'Required' })))
       .refine(
         withinLength(MAX_PAGE_TITLE),
-        i18n._('Must be at most {max} characters', { max: MAX_PAGE_TITLE })
+        i18n._(msg({ message: 'Must be at most {max} characters' }), { max: MAX_PAGE_TITLE })
       ),
     template: z.enum(['docs', 'classic']).default('classic'),
     meta_description: z
       .string()
       .refine(
         withinLength(MAX_META_DESCRIPTION),
-        i18n._('Must be at most {max} characters', { max: MAX_META_DESCRIPTION })
+        i18n._(msg({ message: 'Must be at most {max} characters' }), { max: MAX_META_DESCRIPTION })
       )
       .optional(),
     custom_domain: z
       .string()
       .refine(
         (v) => !v || /^https?:\/\/[^"'()\s\\<>;{}/]+$/.test(v),
-        i18n._('Enter the domain\'\'s root URL starting with https://, with no path or trailing slash, e.g. https://help.example.com.')
+        i18n._(msg({ message: 'Enter the domain\'\'s root URL starting with https://, with no path or trailing slash, e.g. https://help.example.com.' }))
       )
       .optional(),
     livechat_inbox_id: z.string().optional(),
@@ -101,17 +102,17 @@ const createBaseSchema = (i18n) => {
     custom_js: z.string().optional(),
     default_locale: z
       .string()
-      .min(1, i18n._('{name} Required'))
-      .regex(localeRe, i18n._('Invalid language code. Use a code like en or en-US.'))
+      .min(1, i18n._(msg({ message: 'Required' })))
+      .regex(localeRe, i18n._(msg({ message: 'Invalid language code. Use a code like en or en-US.' })))
       .default('en'),
     allowed_locales: z
       .array(
         z
           .string()
-          .min(1, i18n._('{name} Required'))
-          .regex(localeRe, i18n._('Invalid language code. Use a code like en or en-US.'))
+          .min(1, i18n._(msg({ message: 'Required' })))
+          .regex(localeRe, i18n._(msg({ message: 'Invalid language code. Use a code like en or en-US.' })))
       )
-      .min(1, i18n._('{name} Required'))
+      .min(1, i18n._(msg({ message: 'Required' })))
       .default(['en']),
     theme: z
       .object({
@@ -171,11 +172,11 @@ const createBaseSchema = (i18n) => {
         social_links: z
           .array(
             z.object({
-              platform: z.string().min(1, i18n._('{name} Required')),
+              platform: z.string().min(1, i18n._(msg({ message: 'Required' }))),
               url: z
                 .string()
-                .min(1, i18n._('{name} Required'))
-                .regex(urlRe, i18n._('Enter a full URL starting with https:// or a path starting with /.'))
+                .min(1, i18n._(msg({ message: 'Required' })))
+                .regex(urlRe, i18n._(msg({ message: 'Enter a full URL starting with https:// or a path starting with /.' })))
             })
           )
           .optional(),

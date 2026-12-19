@@ -7,8 +7,8 @@
         <SearchInput
           class="min-w-0 flex-1 max-w-sm"
           v-model="searchTerm"
-          :placeholder="i18n._('Search by name, email or phone')"
-          :clear-label="i18n._('Clear search')"
+          :placeholder="t({ message: 'Search by name, email or phone' })"
+          :clear-label="t({ message: 'Clear search' })"
           @update:model-value="fetchContactsDebounced"
         />
 
@@ -20,7 +20,7 @@
               variant="outline"
               size="icon"
               class="size-9"
-              :aria-label="i18n._('Sort by')"
+              :aria-label="t({ message: 'Sort by' })"
             >
               <ArrowDownWideNarrow size="18" class="text-muted-foreground cursor-pointer" />
             </Button>
@@ -33,9 +33,9 @@
               </SelectTrigger>
               <SelectContent>
                 <SelectItem :value="'users.created_at'">{{
-                  i18n._('Created at')
+                  t({ message: 'Created at' })
                 }}</SelectItem>
-                <SelectItem :value="'users.email'">{{ i18n.ngettext('Email', 'Emails', 1) }}</SelectItem>
+                <SelectItem :value="'users.email'">{{ t(emailMessage, { count: 1 }) }}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -45,8 +45,8 @@
                 <SelectValue :placeholder="orderByDirection" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem :value="'asc'">{{ i18n._('Ascending') }}</SelectItem>
-                <SelectItem :value="'desc'">{{ i18n._('Descending') }}</SelectItem>
+                <SelectItem :value="'asc'">{{ t({ message: 'Ascending' }) }}</SelectItem>
+                <SelectItem :value="'desc'">{{ t({ message: 'Descending' }) }}</SelectItem>
               </SelectContent>
             </Select>
           </PopoverContent>
@@ -59,7 +59,7 @@
           class="flex items-center h-8 ml-auto"
           @click="showCreateDialog = true"
         >
-          {{ i18n._('New contact') }}
+          {{ t({ message: 'New contact' }) }}
         </Button>
       </div>
 
@@ -101,8 +101,8 @@
                   <Badge v-if="contact.type" variant="secondary" class="text-xs px-1.5 py-0">
                     {{
                       contact.type === 'visitor'
-                        ? i18n.pgettext('Contact type', 'Visitor')
-                        : i18n.pgettext('Contact type', 'Contact')
+                        ? t({ message: 'Visitor', context: 'Contact type' })
+                        : t({ message: 'Contact', context: 'Contact type' })
                     }}
                   </Badge>
                 </div>
@@ -121,7 +121,7 @@
           </Card>
         </router-link>
         <div v-if="contacts.length === 0" class="flex items-center justify-center w-full h-32">
-          <p class="text-lg text-muted-foreground">{{ i18n._('No contacts found') }}</p>
+          <p class="text-lg text-muted-foreground">{{ t({ message: 'No contacts found' }) }}</p>
         </div>
       </template>
     </div>
@@ -133,6 +133,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Card } from '@shared-ui/components/ui/card'
@@ -158,6 +160,9 @@ import PaginationBar from '@main/components/pagination/PaginationBar.vue'
 import CreateContactDialog from './CreateContactDialog.vue'
 import { useUserStore } from '@main/stores/user'
 import api from '@main/api'
+
+const { t } = useLingui()
+const emailMessage = msg({ message: '{count, plural, one {Email} other {Emails}}' })
 
 const contacts = ref([])
 const loading = ref(false)

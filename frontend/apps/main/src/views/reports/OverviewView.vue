@@ -10,15 +10,15 @@
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div class="flex items-center gap-3">
             <span class="text-sm text-muted-foreground">
-              {{ i18n._('Last updated') }}: {{ lastUpdateFormatted }}
+              {{ t({ message: 'Last updated:' }) }} {{ lastUpdateFormatted }}
             </span>
             <template v-if="autoRefreshPaused">
               <Separator orientation="vertical" class="h-4" />
               <span class="text-sm text-muted-foreground">{{
-                i18n._('Auto-refresh paused')
+                t({ message: 'Auto-refresh paused' })
               }}</span>
               <Button size="sm" variant="outline" :disabled="isLoading" @click="manualRefresh">
-                {{ i18n._('Refresh') }}
+                {{ t({ message: 'Refresh' }) }}
               </Button>
             </template>
           </div>
@@ -31,7 +31,7 @@
               :disabled="isLoading"
               @click="selectRange(option)"
             >
-              {{ i18n._('{days} days', { days: option }) }}
+              {{ t({ message: '{days} days' }, { days: option }) }}
             </Button>
             <Separator orientation="vertical" class="h-6 mx-1" />
             <Button
@@ -40,12 +40,12 @@
               :disabled="isLoading"
               @click="enableCustom"
             >
-              {{ i18n._('Custom') }}
+              {{ t({ message: 'Custom' }) }}
             </Button>
             <Input
               v-if="isCustom"
               v-model="customDays"
-              :aria-label="i18n._('Custom range in days')"
+              :aria-label="t({ message: 'Custom range in days' })"
               type="number"
               min="1"
               max="365"
@@ -61,14 +61,14 @@
         <div :class="REPORT_ROW_CLASS">
           <Card
             class="flex-1"
-            :title="i18n._('Open conversations')"
+            :title="t({ message: 'Open conversations' })"
             :counts="cardCounts"
             :labels="conversationCountLabels"
             size="large"
           />
           <Card
             class="flex-1"
-            :title="i18n._('Agent status')"
+            :title="t({ message: 'Agent status' })"
             :counts="agentStatusCounts"
             :labels="agentStatusLabels"
             size="large"
@@ -79,52 +79,52 @@
         <div :class="REPORT_ROW_CLASS">
           <!-- CSAT Card -->
           <div class="flex-1 box p-5">
-            <p class="ui-heading mb-4">{{ i18n._('Customer satisfaction') }}</p>
+            <p class="ui-heading mb-4">{{ t({ message: 'Customer satisfaction' }) }}</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div class="metric-item">
                 <span class="metric-value">{{ formatRating(csatData.average_rating) }}</span>
-                <span class="metric-label">{{ i18n._('Avg Rating') }}</span>
+                <span class="metric-label">{{ t({ message: 'Avg Rating' }) }}</span>
               </div>
               <div class="metric-item">
                 <span class="metric-value">{{ formatPercent(csatData.response_rate) }}</span>
-                <span class="metric-label">{{ i18n._('Response Rate') }}</span>
+                <span class="metric-label">{{ t({ message: 'Response Rate' }) }}</span>
               </div>
               <div class="metric-item">
                 <span class="metric-value">{{
                   formatCompactNumber(csatData.total_responses || 0)
                 }}</span>
-                <span class="metric-label">{{ i18n._('Responses') }}</span>
+                <span class="metric-label">{{ t({ message: 'Responses' }) }}</span>
               </div>
             </div>
           </div>
 
           <!-- Message Volume Card -->
           <div class="flex-1 box p-5">
-            <p class="ui-heading mb-4">{{ i18n._('Message volume') }}</p>
+            <p class="ui-heading mb-4">{{ t({ message: 'Message volume' }) }}</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
               <div class="metric-item">
                 <span class="metric-value">{{
                   formatCompactNumber(messageVolumeData.total_messages || 0)
                 }}</span>
-                <span class="metric-label">{{ i18n._('Total') }}</span>
+                <span class="metric-label">{{ t({ message: 'Total' }) }}</span>
               </div>
               <div class="metric-item">
                 <span class="metric-value">{{
                   formatCompactNumber(messageVolumeData.incoming_messages || 0)
                 }}</span>
-                <span class="metric-label">{{ i18n._('Incoming') }}</span>
+                <span class="metric-label">{{ t({ message: 'Incoming' }) }}</span>
               </div>
               <div class="metric-item">
                 <span class="metric-value">{{
                   formatCompactNumber(messageVolumeData.outgoing_messages || 0)
                 }}</span>
-                <span class="metric-label">{{ i18n._('Outgoing') }}</span>
+                <span class="metric-label">{{ t({ message: 'Outgoing' }) }}</span>
               </div>
               <div class="metric-item">
                 <span class="metric-value">{{
                   messageVolumeData.messages_per_conversation || 0
                 }}</span>
-                <span class="metric-label">{{ i18n._('Per Conversation') }}</span>
+                <span class="metric-label">{{ t({ message: 'Per Conversation' }) }}</span>
               </div>
             </div>
           </div>
@@ -132,99 +132,99 @@
 
         <!-- Row 3: SLA Card with Compliance Percentages -->
         <div class="w-full box p-5">
-          <p class="ui-heading mb-4">{{ i18n._('SLA performance') }}</p>
+          <p class="ui-heading mb-4">{{ t({ message: 'SLA performance' }) }}</p>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <!-- First Response -->
             <div class="space-y-4">
-              <p class="ui-subheading text-center">{{ i18n._('First Response') }}</p>
+              <p class="ui-subheading text-center">{{ t({ message: 'First Response' }) }}</p>
               <div class="metric-item">
                 <span class="metric-value"
                   >{{ slaCounts.first_response_compliance_percent || 0 }}%</span
                 >
-                <span class="metric-label">{{ i18n._('Compliance') }}</span>
+                <span class="metric-label">{{ t({ message: 'Compliance' }) }}</span>
               </div>
               <div :class="SLA_COUNT_GRID_CLASS">
                 <div>
                   <span class="text-2xl font-semibold tabular-nums text-success">{{
                     slaCounts.first_response_met_count || 0
                   }}</span>
-                  <p class="metric-label">{{ i18n._('Met') }}</p>
+                  <p class="metric-label">{{ t({ message: 'Met' }) }}</p>
                 </div>
                 <div>
                   <span class="text-2xl font-semibold tabular-nums text-destructive">{{
                     slaCounts.first_response_breached_count || 0
                   }}</span>
-                  <p class="metric-label">{{ i18n._('Breached') }}</p>
+                  <p class="metric-label">{{ t({ message: 'Breached' }) }}</p>
                 </div>
               </div>
               <div class="text-center pt-2">
                 <span class="text-lg font-medium tabular-nums">{{
                   formattedSlaCounts.avg_first_response_time_sec
                 }}</span>
-                <p class="metric-label">{{ i18n._('Avg First Response Time') }}</p>
+                <p class="metric-label">{{ t({ message: 'Avg First Response Time' }) }}</p>
               </div>
             </div>
 
             <!-- Next Response -->
             <div class="space-y-4 border-y py-6 md:border-y-0 md:border-x md:px-8 md:py-0">
-              <p class="ui-subheading text-center">{{ i18n._('Next Response') }}</p>
+              <p class="ui-subheading text-center">{{ t({ message: 'Next Response' }) }}</p>
               <div class="metric-item">
                 <span class="metric-value"
                   >{{ slaCounts.next_response_compliance_percent || 0 }}%</span
                 >
-                <span class="metric-label">{{ i18n._('Compliance') }}</span>
+                <span class="metric-label">{{ t({ message: 'Compliance' }) }}</span>
               </div>
               <div :class="SLA_COUNT_GRID_CLASS">
                 <div>
                   <span class="text-2xl font-semibold tabular-nums text-success">{{
                     slaCounts.next_response_met_count || 0
                   }}</span>
-                  <p class="metric-label">{{ i18n._('Met') }}</p>
+                  <p class="metric-label">{{ t({ message: 'Met' }) }}</p>
                 </div>
                 <div>
                   <span class="text-2xl font-semibold tabular-nums text-destructive">{{
                     slaCounts.next_response_breached_count || 0
                   }}</span>
-                  <p class="metric-label">{{ i18n._('Breached') }}</p>
+                  <p class="metric-label">{{ t({ message: 'Breached' }) }}</p>
                 </div>
               </div>
               <div class="text-center pt-2">
                 <span class="text-lg font-medium tabular-nums">{{
                   formattedSlaCounts.avg_next_response_time_sec
                 }}</span>
-                <p class="metric-label">{{ i18n._('Avg Next Response Time') }}</p>
+                <p class="metric-label">{{ t({ message: 'Avg Next Response Time' }) }}</p>
               </div>
             </div>
 
             <!-- Resolution -->
             <div class="space-y-4">
-              <p class="ui-subheading text-center">{{ i18n._('Resolution') }}</p>
+              <p class="ui-subheading text-center">{{ t({ message: 'Resolution' }) }}</p>
               <div class="metric-item">
                 <span class="metric-value"
                   >{{ slaCounts.resolution_compliance_percent || 0 }}%</span
                 >
-                <span class="metric-label">{{ i18n._('Compliance') }}</span>
+                <span class="metric-label">{{ t({ message: 'Compliance' }) }}</span>
               </div>
               <div :class="SLA_COUNT_GRID_CLASS">
                 <div>
                   <span class="text-2xl font-semibold tabular-nums text-success">{{
                     slaCounts.resolution_met_count || 0
                   }}</span>
-                  <p class="metric-label">{{ i18n._('Met') }}</p>
+                  <p class="metric-label">{{ t({ message: 'Met' }) }}</p>
                 </div>
                 <div>
                   <span class="text-2xl font-semibold tabular-nums text-destructive">{{
                     slaCounts.resolution_breached_count || 0
                   }}</span>
-                  <p class="metric-label">{{ i18n._('Breached') }}</p>
+                  <p class="metric-label">{{ t({ message: 'Breached' }) }}</p>
                 </div>
               </div>
               <div class="text-center pt-2">
                 <span class="text-lg font-medium tabular-nums">{{
                   formattedSlaCounts.avg_resolution_time_sec
                 }}</span>
-                <p class="metric-label">{{ i18n._('Avg Resolution Time') }}</p>
+                <p class="metric-label">{{ t({ message: 'Avg Resolution Time' }) }}</p>
               </div>
             </div>
           </div>
@@ -232,13 +232,13 @@
 
         <!-- Row 4: Tag Distribution -->
         <div class="w-full box p-5">
-          <p class="ui-heading mb-4">{{ i18n._('Tag distribution') }}</p>
+          <p class="ui-heading mb-4">{{ t({ message: 'Tag distribution' }) }}</p>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Tagged percentage metric -->
             <div class="metric-item justify-center p-4">
               <span class="metric-value">{{ tagDistributionData.tagged_percentage || 0 }}%</span>
-              <span class="metric-label mt-2">{{ i18n._('Tagged') }}</span>
+              <span class="metric-label mt-2">{{ t({ message: 'Tagged' }) }}</span>
               <span class="text-sm text-muted-foreground mt-1">
                 {{ tagDistributionData.tagged_conversations || 0 }} /
                 {{
@@ -250,7 +250,7 @@
 
             <!-- Top tags list -->
             <div class="space-y-3">
-              <p class="ui-subheading mb-3 text-left">{{ i18n._('Top Tags') }}</p>
+              <p class="ui-subheading mb-3 text-left">{{ t({ message: 'Top Tags' }) }}</p>
               <div
                 v-for="tag in (tagDistributionData.top_tags || []).slice(0, 5)"
                 :key="tag.tag_id"
@@ -260,7 +260,7 @@
                 <span class="text-sm font-semibold">{{ formatCompactNumber(tag.count) }}</span>
               </div>
               <p v-if="!tagDistributionData.top_tags?.length" class="text-sm text-muted-foreground">
-                {{ i18n._('No tags found') }}
+                {{ t({ message: 'No tags found' }) }}
               </p>
             </div>
           </div>
@@ -268,7 +268,7 @@
 
         <!-- Row 5: Line Chart -->
         <div class="box w-full p-5">
-          <p class="ui-heading mb-4">{{ i18n._('Conversation trends') }}</p>
+          <p class="ui-heading mb-4">{{ t({ message: 'Conversation trends' }) }}</p>
           <LineChart :data="processedLineData" />
         </div>
       </div>
@@ -277,6 +277,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 const REPORT_ROW_CLASS = 'flex flex-col w-full gap-4 md:flex-row'
 const SLA_COUNT_GRID_CLASS = 'grid grid-cols-2 gap-4 text-center pt-2'
 
@@ -292,11 +293,12 @@ import Spinner from '@shared-ui/components/ui/spinner/Spinner.vue'
 import { Button } from '@shared-ui/components/ui/button/index.js'
 import { Input } from '@shared-ui/components/ui/input'
 import { Separator } from '@shared-ui/components/ui/separator'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@main/api'
 
 const emitter = useEmitter()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const isLoading = ref(false)
 const lastUpdate = ref(new Date())
 const rangeOptions = [7, 30, 90]
@@ -406,17 +408,17 @@ const formattedSlaCounts = computed(() => ({
 const lastUpdateFormatted = computed(() => lastUpdate.value.toLocaleTimeString())
 
 const conversationCountLabels = computed(() => ({
-  open: i18n._('Open'),
-  awaiting_response: i18n._('Awaiting Response'),
-  unassigned: i18n._('Unassigned'),
-  pending: i18n._('Awaiting First Reply')
+  open: i18n._(msg({ message: 'Open' })),
+  awaiting_response: i18n._(msg({ message: 'Awaiting Response' })),
+  unassigned: i18n._(msg({ message: 'Unassigned' })),
+  pending: i18n._(msg({ message: 'Awaiting First Reply' }))
 }))
 
 const agentStatusLabels = computed(() => ({
-  agents_online: i18n._('{count, plural, one {Online} other {Online}}'),
-  agents_offline: i18n._('{count, plural, one {Offline} other {Offline}}'),
-  agents_away: i18n._('{count, plural, one {Away} other {Away}}'),
-  agents_reassigning: i18n._('Reassigning')
+  agents_online: i18n._(msg({ message: '{count, plural, one {Online} other {Online}}' }), { count: 1 }),
+  agents_offline: i18n._(msg({ message: '{count, plural, one {Offline} other {Offline}}' }), { count: 1 }),
+  agents_away: i18n._(msg({ message: '{count, plural, one {Away} other {Away}}' }), { count: 1 }),
+  agents_reassigning: i18n._(msg({ message: 'Reassigning' }))
 }))
 
 const processedLineData = computed(() => {
@@ -427,20 +429,20 @@ const processedLineData = computed(() => {
   new_conversations.forEach((item) => {
     dateMap.set(item.date, {
       date: item.date,
-      [i18n._('New conversations')]: item.count,
-      [i18n._('Resolved conversations')]: 0
+      [i18n._(msg({ message: 'New conversations' }))]: item.count,
+      [i18n._(msg({ message: 'Resolved conversations' }))]: 0
     })
   })
 
   resolved_conversations.forEach((item) => {
     const existing = dateMap.get(item.date)
     if (existing) {
-      existing[i18n._('Resolved conversations')] = item.count
+      existing[i18n._(msg({ message: 'Resolved conversations' }))] = item.count
     } else {
       dateMap.set(item.date, {
         date: item.date,
-        [i18n._('New conversations')]: 0,
-        [i18n._('Resolved conversations')]: item.count
+        [i18n._(msg({ message: 'New conversations' }))]: 0,
+        [i18n._(msg({ message: 'Resolved conversations' }))]: item.count
       })
     }
   })

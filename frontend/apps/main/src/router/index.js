@@ -727,7 +727,7 @@ router.beforeEach((to, from, next) => {
   const typeMessage = typeof to.meta?.typeMessage === 'function' ? to.meta.typeMessage(to) : ''
   const titleMessage = typeMessage || to.meta?.titleMessage
   const pageTitle = titleMessage && i18n
-    ? i18n.global._(titleMessage, to.meta?.titleCount || 1)
+    ? i18n._(titleMessage, { count: to.meta?.titleCount || 1 })
     : ''
   document.title = `${pageTitle} - ${siteName}`
   next()

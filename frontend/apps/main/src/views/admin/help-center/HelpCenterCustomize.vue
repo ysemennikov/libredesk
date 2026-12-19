@@ -1,7 +1,7 @@
 <template>
   <LoadingOverlay v-if="loading" :loading="loading" reserve-height />
   <p v-else-if="loadFailed" class="ui-description">
-    {{ i18n._('Something went wrong') }}
+    {{ t({ message: 'Something went wrong' }) }}
   </p>
   <div v-else class="flex flex-col">
     <CustomBreadcrumb :links="breadcrumbLinks" class="mb-5" />
@@ -25,11 +25,11 @@
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="landing">{{ i18n._('Landing page') }}</SelectItem>
+                <SelectItem value="landing">{{ t({ message: 'Landing page' }) }}</SelectItem>
                 <SelectItem value="collection">{{
-                  i18n._('Collection page')
+                  t({ message: 'Collection page' })
                 }}</SelectItem>
-                <SelectItem value="article">{{ i18n._('Article page') }}</SelectItem>
+                <SelectItem value="article">{{ t({ message: 'Article page' }) }}</SelectItem>
               </SelectContent>
             </Select>
             <PreviewThemeToggle v-model="previewTheme" class="ml-auto" />
@@ -38,9 +38,9 @@
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="desktop">{{ i18n._('Desktop') }}</SelectItem>
-                <SelectItem value="tablet">{{ i18n._('Tablet') }}</SelectItem>
-                <SelectItem value="mobile">{{ i18n._('Mobile') }}</SelectItem>
+                <SelectItem value="desktop">{{ t({ message: 'Desktop' }) }}</SelectItem>
+                <SelectItem value="tablet">{{ t({ message: 'Tablet' }) }}</SelectItem>
+                <SelectItem value="mobile">{{ t({ message: 'Mobile' }) }}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -85,7 +85,7 @@
                 :class="{ invisible: preview.id !== activePreview?.id }"
                 :style="frameStyle"
                 :srcdoc="preview.html"
-                :title="i18n.ngettext('Help center', 'Help centers', 1)"
+                :title="t(helpCenterMessage, { count: 1 })"
                 :aria-hidden="preview.id !== activePreview?.id"
                 sandbox="allow-same-origin"
                 @load="showPreview(preview)"
@@ -99,9 +99,10 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { ExternalLink, Globe, X } from 'lucide-vue-next'
 import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import {
@@ -120,6 +121,8 @@ import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { useAppSettingsStore } from '@/stores/appSettings'
 import api from '@/api'
 
+const helpCenterMessage = msg({ message: '{count, plural, one {Help center} other {Help centers}}' })
+
 const props = defineProps({
   id: {
     type: [String, Number],
@@ -127,7 +130,8 @@ const props = defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const router = useRouter()
 const emitter = useEmitter()
 const appSettingsStore = useAppSettingsStore()
@@ -150,8 +154,8 @@ provide('helpCenterPreviewScheme', previewTheme)
 const previewBox = ref(null)
 const previewTitle = computed(() => {
   const values = lastFormValues.value || helpCenter.value || {}
-  if (previewPage.value === 'article') return i18n._('Sample article')
-  if (previewPage.value === 'collection') return i18n._('Sample collection')
+  if (previewPage.value === 'article') return i18n._(msg({ message: 'Sample article' }))
+  if (previewPage.value === 'collection') return i18n._(msg({ message: 'Sample collection' }))
   return values.page_title || values.name || ''
 })
 
@@ -192,7 +196,7 @@ const lastFormValues = ref(null)
 let previewTimer = null
 
 const breadcrumbLinks = computed(() => [
-  { path: 'help-center-list', label: i18n._('{count, plural, one {Help center} other {Help centers}}', 2) },
+  { path: 'help-center-list', label: i18n._(msg({ message: '{count, plural, one {Help center} other {Help centers}}' }), { count: 2 }) },
   { path: '', label: helpCenter.value?.name || '' }
 ])
 
@@ -250,7 +254,7 @@ const handleSave = async (formData) => {
     const { data } = await api.updateHelpCenter(props.id, formData)
     helpCenter.value = data.data
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

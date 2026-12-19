@@ -2,7 +2,7 @@
   <Dialog :open="open" @update:open="$emit('update:open', $event)">
     <DialogContent class="sm:max-w-[425px]" @open-auto-focus="focusDateButton">
       <DialogHeader>
-        <DialogTitle>{{ i18n._('Pick a snooze time') }}</DialogTitle>
+        <DialogTitle>{{ t({ message: 'Pick a snooze time' }) }}</DialogTitle>
         <DialogDescription />
       </DialogHeader>
       <div class="grid gap-4 py-4">
@@ -14,7 +14,7 @@
               class="w-full justify-start text-left font-normal"
             >
               <CalendarIcon class="mr-2 h-4 w-4" />
-              {{ selectedDate ? selectedDate : i18n._('Pick a date') }}
+              {{ selectedDate ? selectedDate : t({ message: 'Pick a date' }) }}
             </Button>
           </PopoverTrigger>
           <PopoverContent class="w-auto p-0">
@@ -26,20 +26,21 @@
           </PopoverContent>
         </Popover>
         <div class="grid gap-2">
-          <Label>{{ i18n._('Time') }}</Label>
+          <Label>{{ t({ message: 'Time' }) }}</Label>
           <Input type="time" v-model="selectedTime" />
         </div>
       </div>
       <DialogFooter>
-        <Button @click="snooze">{{ i18n._('Snooze') }}</Button>
+        <Button @click="snooze">{{ t({ message: 'Snooze' }) }}</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { CalendarIcon } from 'lucide-vue-next'
 import {
   Dialog,
@@ -64,7 +65,8 @@ defineProps({
 })
 const emit = defineEmits(['update:open'])
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const conversationStore = useConversationStore()
 const datePickerOpen = ref(false)
@@ -86,7 +88,7 @@ const snooze = () => {
   if (diffMinutes <= 0) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'destructive',
-      description: i18n._('Select a future time')
+      description: i18n._(msg({ message: 'Select a future time' }))
     })
     return
   }

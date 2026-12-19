@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -8,7 +9,7 @@ export const createColumns = (i18n, { onEdit } = {}) => [
     {
         accessorKey: 'name',
         header: function () {
-            return h('div', null, i18n._('{count, plural, one {Name} other {Names}}'))
+            return h('div', null, i18n._(msg({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 }))
         },
         cell: function ({ row }) {
             return h('div', null,
@@ -24,7 +25,7 @@ export const createColumns = (i18n, { onEdit } = {}) => [
     {
         accessorKey: 'key',
         header: function () {
-            return h('div', null, i18n._('{count, plural, one {Key} other {Keys}}'))
+            return h('div', null, i18n._(msg({ message: '{count, plural, one {Key} other {Keys}}' }), { count: 1 }))
         },
         cell: function ({ row }) {
             return h('div', null, row.getValue('key'))
@@ -34,7 +35,7 @@ export const createColumns = (i18n, { onEdit } = {}) => [
         accessorKey: 'data_type',
         meta: { compact: true },
         header: function () {
-            return h('div', null, i18n._('{count, plural, one {Type} other {Types}}'))
+            return h('div', null, i18n._(msg({ message: '{count, plural, one {Type} other {Types}}' }), { count: 1 }))
         },
         cell: function ({ row }) {
             return h('div', null, row.getValue('data_type'))
@@ -44,7 +45,7 @@ export const createColumns = (i18n, { onEdit } = {}) => [
         accessorKey: 'applies_to',
         meta: { compact: true },
         header: function () {
-            return h('div', null, i18n._('Applies to'))
+            return h('div', null, i18n._(msg({ message: 'Applies to' })))
         },
         cell: function ({ row }) {
             return h('div', null, row.getValue('applies_to'))
@@ -55,7 +56,7 @@ export const createColumns = (i18n, { onEdit } = {}) => [
         meta: { compact: true },
         enableGlobalFilter: false,
         header: function () {
-            return h('div', null, i18n._('Created at'))
+            return h('div', null, i18n._(msg({ message: 'Created at' })))
         },
         cell: function ({ row }) {
             return h(TableDate, { value: row.getValue('created_at') })
@@ -66,7 +67,7 @@ export const createColumns = (i18n, { onEdit } = {}) => [
         meta: { compact: true },
         enableGlobalFilter: false,
         header: function () {
-            return h('div', null, i18n._('Updated at'))
+            return h('div', null, i18n._(msg({ message: 'Updated at' })))
         },
         cell: function ({ row }) {
             return h(TableDate, { value: row.getValue('updated_at') })

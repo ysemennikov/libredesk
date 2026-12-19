@@ -6,7 +6,7 @@
         <FormField v-slot="{ componentField }" :name="`${name}[${index}].label`">
           <FormItem class="flex-1">
             <FormControl>
-              <Input type="text" :placeholder="i18n.ngettext('Label', 'Labels', 1)" v-bind="componentField" />
+              <Input type="text" :placeholder="t(labelMessage, { count: 1 })" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -15,7 +15,7 @@
       <FormField v-slot="{ componentField }" :name="`${name}[${index}].url`">
         <FormItem class="flex-1">
           <FormControl>
-            <Input type="text" :placeholder="i18n.ngettext('URL', 'URLs', 1)" v-bind="componentField" />
+            <Input type="text" :placeholder="t(urlMessage, { count: 1 })" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -24,20 +24,21 @@
         type="button"
         variant="ghost"
         size="icon"
-        :aria-label="i18n._('Remove')"
+        :aria-label="t({ message: 'Remove' })"
         @click="remove(index)"
       >
         <X class="w-4 h-4" />
       </Button>
     </div>
     <Button type="button" variant="outline" size="sm" @click="push({ ...newItem })">
-      {{ i18n._('Add') }}
+      {{ t({ message: 'Add' }) }}
     </Button>
   </div>
 </template>
 
 <script setup>
-import { useI18n } from '@shared-ui/i18n'
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import { useFieldArray } from 'vee-validate'
 import { X } from 'lucide-vue-next'
 import { Label } from '@shared-ui/components/ui/label'
@@ -50,12 +51,15 @@ import {
   FormMessage
 } from '@shared-ui/components/ui/form/index.js'
 
+const labelMessage = msg({ message: '{count, plural, one {Label} other {Labels}}' })
+const urlMessage = msg({ message: '{count, plural, one {URL} other {URLs}}' })
+
 const props = defineProps({
   name: { type: String, required: true },
   label: { type: String, required: true },
   newItem: { type: Object, default: () => ({ label: '', url: '' }) }
 })
 
-const i18n = useI18n()
+const { t } = useLingui()
 const { fields, push, remove } = useFieldArray(props.name)
 </script>

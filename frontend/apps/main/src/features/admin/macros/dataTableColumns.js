@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -9,7 +10,7 @@ export const createColumns = (i18n) => [
   {
     accessorKey: 'name',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Name} other {Names}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h('div', null,
@@ -27,7 +28,7 @@ export const createColumns = (i18n) => [
     accessorKey: 'visibility',
     meta: { compact: true },
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Visibility} other {Visibilities}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Visibility} other {Visibilities}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h('div', null, row.getValue('visibility'))
@@ -38,7 +39,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Usage'))
+      return h('div', null, i18n._(msg({ message: 'Usage' })))
     },
     cell: function ({ row }) {
       return h('div', null, row.getValue('usage_count'))
@@ -49,7 +50,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Created at'))
+      return h('div', null, i18n._(msg({ message: 'Created at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('created_at') })
@@ -60,7 +61,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Updated at'))
+      return h('div', null, i18n._(msg({ message: 'Updated at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('updated_at') })

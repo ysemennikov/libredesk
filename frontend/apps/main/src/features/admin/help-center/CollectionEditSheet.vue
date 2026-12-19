@@ -5,10 +5,10 @@
         <div class="flex items-center justify-between p-4 sm:p-6 border-b bg-card/50">
           <div>
             <SheetTitle>
-              {{ collection ? i18n._('Edit collection') : i18n._('New collection') }}
+              {{ collection ? t({ message: 'Edit collection' }) : t({ message: 'New collection' }) }}
             </SheetTitle>
             <SheetDescription v-if="collection" class="mt-1">
-              {{ i18n._('Last updated') }}:
+              {{ t({ message: 'Last updated:' }) }}
               {{ formatDate(collection.updated_at) }}
             </SheetDescription>
           </div>
@@ -22,9 +22,9 @@
                   <FormControl>
                     <Input
                       ref="nameInput"
-                      :aria-label="i18n.ngettext('Name', 'Names', 1)"
+                      :aria-label="t(nameMessage, { count: 1 })"
                       type="text"
-                      :placeholder="i18n.ngettext('Name', 'Names', 1)"
+                      :placeholder="t(nameMessage, { count: 1 })"
                       v-bind="componentField"
                       class="text-xl font-semibold border-0 px-0 py-3 shadow-none focus-visible:ring-0 placeholder:text-muted-foreground/60"
                     />
@@ -38,7 +38,7 @@
                   <FormControl class="flex-1 min-h-0">
                     <Textarea
                       ref="descriptionInput"
-                      :placeholder="i18n.ngettext('Description', 'Descriptions', 1)"
+                      :placeholder="t(descriptionMessage, { count: 1 })"
                       v-bind="componentField"
                       class="h-full border-0 px-0 py-2 shadow-none focus-visible:ring-0 resize-none placeholder:text-muted-foreground/60"
                     />
@@ -55,7 +55,7 @@
             <div class="space-y-6">
               <div class="space-y-4">
                 <h3 class="ui-heading">
-                  {{ i18n.ngettext('Action', 'Actions', 2) }}
+                  {{ t(actionMessage, { count: 2 }) }}
                 </h3>
 
                 <div class="flex gap-2">
@@ -66,7 +66,7 @@
                     @click="$emit('cancel')"
                     class="flex-1"
                   >
-                    {{ i18n._('Cancel') }}
+                    {{ t({ message: 'Cancel' }) }}
                   </Button>
                   <Button
                     type="button"
@@ -83,7 +83,7 @@
               <FormField v-slot="{ componentField, handleChange }" name="is_published">
                 <FormItem>
                   <SwitchField
-                    :title="i18n._('Published')"
+                    :title="t({ message: 'Published' })"
                     :checked="componentField.modelValue"
                     @update:checked="handleChange"
                   />
@@ -92,7 +92,7 @@
 
               <div class="space-y-3">
                 <h3 class="ui-heading">
-                  {{ i18n.ngettext('Icon', 'Icons', 1) }}
+                  {{ t(iconMessage, { count: 1 }) }}
                 </h3>
                 <FormField v-slot="{ value, handleChange }" name="icon">
                   <FormItem>
@@ -106,7 +106,7 @@
 
               <div class="space-y-3">
                 <h3 class="ui-heading">
-                  {{ i18n.ngettext('Language', 'Languages', 1) }}
+                  {{ t(languageMessage, { count: 1 }) }}
                 </h3>
                 <FormField v-slot="{ componentField }" name="locale">
                   <FormItem>
@@ -129,7 +129,7 @@
 
               <div v-if="localeParents.length > 0" class="space-y-3">
                 <h3 class="ui-heading">
-                  {{ i18n._('Parent collection') }}
+                  {{ t({ message: 'Parent collection' }) }}
                 </h3>
 
                 <FormField v-slot="{ componentField }" name="parent_id">
@@ -140,7 +140,7 @@
                           <SelectValue>{{ parentLabel }}</SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="0">{{ i18n.pgettext('No parent collection', 'None') }}</SelectItem>
+                          <SelectItem value="0">{{ t({ message: 'None', context: 'No parent collection' }) }}</SelectItem>
                           <SelectItem
                             v-for="parent in localeParents"
                             :key="parent.id"
@@ -158,15 +158,15 @@
 
               <div v-if="collection" class="space-y-3 text-sm border-t pt-4">
                 <div class="flex justify-between py-1">
-                  <span class="text-muted-foreground">{{ i18n._('Created at') }}</span>
+                  <span class="text-muted-foreground">{{ t({ message: 'Created at' }) }}</span>
                   <span>{{ formatDate(collection.created_at) }}</span>
                 </div>
                 <div class="flex justify-between py-1">
-                  <span class="text-muted-foreground">{{ i18n._('Updated at') }}</span>
+                  <span class="text-muted-foreground">{{ t({ message: 'Updated at' }) }}</span>
                   <span>{{ formatDate(collection.updated_at) }}</span>
                 </div>
                 <div v-if="collection.articles" class="flex justify-between py-1">
-                  <span class="text-muted-foreground">{{ i18n.ngettext('Article', 'Articles', 2) }}</span>
+                  <span class="text-muted-foreground">{{ t(articleMessage, { count: 2 }) }}</span>
                   <Badge variant="outline">{{ collection.articles.length }}</Badge>
                 </div>
               </div>
@@ -179,6 +179,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, watch, computed, nextTick } from 'vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
@@ -203,14 +204,22 @@ import {
 } from '@shared-ui/components/ui/form/index.js'
 import { createCollectionFormSchema } from './collectionFormSchema.js'
 import IconPicker from './IconPicker.vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { useEmitter } from '@/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { format, isValid } from 'date-fns'
 
-const i18n = useI18n()
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const descriptionMessage = msg({ message: '{count, plural, one {Description} other {Descriptions}}' })
+const actionMessage = msg({ message: '{count, plural, one {Action} other {Actions}}' })
+const iconMessage = msg({ message: '{count, plural, one {Icon} other {Icons}}' })
+const languageMessage = msg({ message: '{count, plural, one {Language} other {Languages}}' })
+const articleMessage = msg({ message: '{count, plural, one {Article} other {Articles}}' })
+const i18n = useLingui()
+const { t } = i18n
+
 const formatDate = (value) => {
   const date = new Date(value)
   return isValid(date) ? format(date, 'PPpp') : '-'
@@ -262,7 +271,7 @@ const nameInput = ref(null)
 const descriptionInput = ref(null)
 
 const submitLabel = computed(() =>
-  props.collection ? i18n._('Update') : i18n._('Create')
+  props.collection ? i18n._(msg({ message: 'Update' })) : i18n._(msg({ message: 'Create' }))
 )
 
 const toFormValues = () => ({
@@ -290,7 +299,7 @@ const localeParents = computed(() =>
 // arrives after the value is set, so the label is resolved here instead.
 const parentLabel = computed(() => {
   const id = String(form.values.parent_id ?? '0')
-  if (id === '0') return i18n.pgettext('No parent collection', 'None')
+  if (id === '0') return i18n._(msg({ message: 'None', context: 'No parent collection' }))
   return localeParents.value.find((parent) => String(parent.id) === id)?.name || ''
 })
 

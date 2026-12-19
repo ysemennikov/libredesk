@@ -7,7 +7,7 @@
       <template #footer>
         <div class="flex space-x-3">
           <Button type="submit" :isLoading="formLoading">
-            {{ isNewForm ? i18n._('Create') : i18n._('Save') }}
+            {{ isNewForm ? t({ message: 'Create' }) : t({ message: 'Save' }) }}
           </Button>
           <Button
             v-if="!isNewForm"
@@ -17,7 +17,7 @@
             @click="handleTestWebhook"
           >
             {{
-              i18n._('Send test')
+              t({ message: 'Send test' })
             }}
           </Button>
         </div>
@@ -27,6 +27,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref, computed, nextTick } from 'vue'
 import api from '../../../api'
 import WebhookForm from '@/features/admin/webhooks/WebhookForm.vue'
@@ -36,14 +37,15 @@ import { Button } from '@shared-ui/components/ui/button'
 import { EMITTER_EVENTS } from '../../../constants/emitterEvents.js'
 import { useEmitter } from '../../../composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useRouter } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { createFormSchema } from '../../../features/admin/webhooks/formSchema.js'
 
 const router = useRouter()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const isLoading = ref(false)
 const formLoading = ref(false)
@@ -76,11 +78,11 @@ const onSubmit = form.handleSubmit(async (values) => {
     let toastDescription = ''
     if (props.id) {
       await api.updateWebhook(props.id, values)
-      toastDescription = i18n._('Changes saved')
+      toastDescription = i18n._(msg({ message: 'Changes saved' }))
     } else {
       await api.createWebhook(values)
       router.push({ name: 'webhook-list' })
-      toastDescription = i18n._('Changes saved')
+      toastDescription = i18n._(msg({ message: 'Changes saved' }))
     }
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'success',
@@ -107,7 +109,7 @@ const handleTestWebhook = async () => {
     await api.testWebhook(props.id)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'success',
-      description: i18n._('Webhook sent successfully')
+      description: i18n._(msg({ message: 'Webhook sent successfully' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -120,7 +122,7 @@ const handleTestWebhook = async () => {
 }
 
 const breadCrumLabel = () => {
-  return props.id ? i18n._('Edit') : i18n.pgettext('New webhook', 'New')
+  return props.id ? i18n._(msg({ message: 'Edit' })) : i18n._(msg({ message: 'New', context: 'New webhook' }))
 }
 
 const isNewForm = computed(() => {
@@ -128,7 +130,7 @@ const isNewForm = computed(() => {
 })
 
 const breadcrumbLinks = [
-  { path: 'webhook-list', label: i18n._('{count, plural, one {Webhook} other {Webhooks}}') },
+  { path: 'webhook-list', label: i18n._(msg({ message: '{count, plural, one {Webhook} other {Webhooks}}' }), { count: 1 }) },
   { path: '', label: breadCrumLabel() }
 ]
 

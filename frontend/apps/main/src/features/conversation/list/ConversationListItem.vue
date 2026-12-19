@@ -36,7 +36,7 @@
             >
               <Checkbox
                 :checked="isItemSelected"
-                :aria-label="i18n._('Select conversation')"
+                :aria-label="t({ message: 'Select conversation' })"
                 class="w-5 h-5"
               />
             </div>
@@ -75,13 +75,13 @@
                   </Tooltip>
                   <Tooltip v-if="nearestSlaDeadline">
                     <TooltipTrigger as-child>
-                      <div role="img" :aria-label="`${i18n._(nearestSlaDeadline.title)}: ${formatFullTimestamp(nearestSlaDeadline.dueAt)}`">
+                      <div role="img" :aria-label="`${t(nearestSlaDeadline.title)}: ${formatFullTimestamp(nearestSlaDeadline.dueAt)}`">
                         <SlaBadge :dueAt="nearestSlaDeadline.dueAt" compact :showExtra="false" />
                       </div>
                     </TooltipTrigger>
                     <TooltipContent>
                       <div v-for="deadline in pendingSlaDeadlines" :key="deadline.label" class="py-1">
-                        <p>{{ i18n._(deadline.title) }}</p>
+                        <p>{{ t(deadline.title) }}</p>
                         <p>{{ formatFullTimestamp(deadline.dueAt) }}</p>
                       </div>
                     </TooltipContent>
@@ -93,12 +93,12 @@
                         <span class="inline-flex size-3 shrink-0 items-center justify-center" aria-hidden="true">
                           <Hourglass class="size-2.5" :size="10" :stroke-width="2.4" />
                         </span>
-                        <span class="sr-only">{{ i18n._('Waiting') }}</span>
+                        <span class="sr-only">{{ t({ message: 'Waiting' }) }}</span>
                         <span>{{ relativeWaitingTime }}</span>
                       </span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>{{ i18n._('Waiting since') }}</p>
+                      <p>{{ t({ message: 'Waiting since' }) }}</p>
                       <p>{{ formatFullTimestamp(conversation.waiting_since) }}</p>
                     </TooltipContent>
                   </Tooltip>
@@ -132,10 +132,10 @@
                 :class="isUnread ? 'text-foreground font-medium' : 'text-muted-foreground'"
               >
                 <template v-if="isTyping">
-                  <span class="italic text-foreground">{{ i18n._('Typing...') }}</span>
+                  <span class="italic text-foreground">{{ t({ message: 'Typing...' }) }}</span>
                 </template>
                 <template v-else-if="hasDraftForConversation && !isCurrent">
-                  <span class="font-medium text-foreground">{{ i18n._('Draft') }}:</span>
+                  <span class="font-medium text-foreground">{{ t({ message: 'Draft:' }) }}</span>
                   {{ draftPreview }}
                 </template>
                 <template v-else>
@@ -180,11 +180,11 @@
       <!-- Long press is the only way to reach the first checkbox on touch. -->
       <ContextMenuItem v-if="canBulkAct && !showCheckbox" @click="handleSelect">
         <SquareCheck class="w-4 h-4 mr-2" />
-        {{ i18n._('Select conversation') }}
+        {{ t({ message: 'Select conversation' }) }}
       </ContextMenuItem>
       <ContextMenuItem @click="handleMarkAsUnread">
         <MailOpen class="w-4 h-4 mr-2" />
-        {{ i18n._('Mark as unread') }}
+        {{ t({ message: 'Mark as unread' }) }}
       </ContextMenuItem>
     </ContextMenuContent>
   </ContextMenu>
@@ -216,7 +216,7 @@ import { useUsersStore } from '@main/stores/users'
 import { useTeamStore } from '@main/stores/team'
 import { useAppSettingsStore } from '@main/stores/appSettings'
 import { useBulkActionPermissions } from '@/composables/useBulkActionPermissions'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 let timer = null
 const now = ref(new Date())
@@ -226,7 +226,8 @@ const usersStore = useUsersStore()
 const teamStore = useTeamStore()
 const appSettingsStore = useAppSettingsStore()
 const { canBulkAct } = useBulkActionPermissions()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 const props = defineProps({
   conversation: Object,
@@ -288,9 +289,9 @@ const ownerLabel = computed(() => {
   if (assignedAgent.value) {
     return [assignedAgent.value.first_name, assignedAgent.value.last_name].filter(Boolean).join(' ')
   }
-  if (props.conversation.assigned_user_id) return i18n._('Assignee')
-  if (props.conversation.assigned_team_id) return assignedTeam.value?.name || i18n._('{count, plural, one {Team} other {Teams}}', 1)
-  return i18n._('Unassigned')
+  if (props.conversation.assigned_user_id) return i18n._(msg({ message: 'Assignee' }))
+  if (props.conversation.assigned_team_id) return assignedTeam.value?.name || i18n._(msg({ message: '{count, plural, one {Team} other {Teams}}' }), { count: 1 })
+  return i18n._(msg({ message: 'Unassigned' }))
 })
 const ownerInitials = computed(() => {
   if (assignedAgent.value) {
@@ -330,7 +331,7 @@ const draftPreview = computed(() => {
   const text = (draft.content || '').replace(/<[^>]*>/g, '').trim()
   if (text) return text.length > 120 ? text.slice(0, 120) + '...' : text
   if (draft.meta?.attachments?.length) return conversationStore.getMediaPreview(draft.meta.attachments)
-  if (/<img\b/i.test(draft.content || '')) return i18n._('{count, plural, one {Image} other {Images}}', 1)
+  if (/<img\b/i.test(draft.content || '')) return i18n._(msg({ message: '{count, plural, one {Image} other {Images}}' }), { count: 1 })
   return ''
 })
 

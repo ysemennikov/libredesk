@@ -7,9 +7,9 @@
           <SearchInput
             ref="inputRef"
             v-model="term"
-            :placeholder="i18n._('Search by reference number, contact email address or messages in conversations.')"
-            :aria-label="i18n._('Search')"
-            :clear-label="i18n._('Clear search')"
+            :placeholder="t({ message: 'Search by reference number, contact email address or messages in conversations.' })"
+            :aria-label="t({ message: 'Search' })"
+            :clear-label="t({ message: 'Clear search' })"
             input-class="h-12 text-base"
             :loading="loading"
           />
@@ -20,7 +20,7 @@
         <div class="pt-4">
           <div v-if="error" class="py-16 text-center space-y-4">
             <p class="text-destructive">{{ error }}</p>
-            <Button type="button" @click="search"> {{ i18n._('Try again') }} </Button>
+            <Button type="button" @click="search"> {{ t({ message: 'Try again' }) }} </Button>
           </div>
           <SearchResults
             v-else-if="searchPerformed"
@@ -39,7 +39,7 @@
             v-else-if="term.length < MIN_SEARCH_LENGTH"
             class="py-16 text-center text-sm text-muted-foreground"
           >
-            {{ i18n._('Please enter at least {length} characters to search.', { length: MIN_SEARCH_LENGTH }) }}
+            {{ t({ message: 'Please enter at least {length} characters to search.' }, { length: MIN_SEARCH_LENGTH }) }}
           </p>
         </div>
       </div>
@@ -48,6 +48,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
@@ -62,6 +63,8 @@ import {
   toFiltersJSON
 } from '@main/features/search/searchFilters'
 import api from '@main/api'
+
+const { t } = useLingui()
 
 const MIN_SEARCH_LENGTH = 3
 const DEBOUNCE_DELAY = 300

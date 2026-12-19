@@ -4,19 +4,19 @@
     <DropdownMenuContent>
       <DropdownMenuItem @click="emit('open', props.helpCenter)">
         <FileText class="mr-2 h-4 w-4" />
-        {{ i18n.ngettext('Article', 'Articles', 2) }}
+        {{ t(articleMessage, { count: 2 }) }}
       </DropdownMenuItem>
       <DropdownMenuItem @click="emit('edit', props.helpCenter)">
         <Pencil class="mr-2 h-4 w-4" />
-        {{ i18n._('Edit') }}
+        {{ t({ message: 'Edit' }) }}
       </DropdownMenuItem>
       <DropdownMenuItem @click="visitSite">
         <ExternalLink class="mr-2 h-4 w-4" />
-        {{ i18n._('Visit site') }}
+        {{ t({ message: 'Visit site' }) }}
       </DropdownMenuItem>
       <DropdownMenuItem @click="emit('toggle', props.helpCenter)">
         <component :is="props.helpCenter.is_active ? PowerOff : Power" class="mr-2 h-4 w-4" />
-        {{ props.helpCenter.is_active ? i18n._('Pause site') : i18n._('Resume site') }}
+        {{ props.helpCenter.is_active ? t({ message: 'Pause site' }) : t({ message: 'Resume site' }) }}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
@@ -24,7 +24,7 @@
         class="text-destructive focus:text-destructive"
       >
         <Trash class="mr-2 h-4 w-4" />
-        {{ i18n._('Delete') }}
+        {{ t({ message: 'Delete' }) }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
@@ -32,15 +32,15 @@
   <AlertDialog :open="alertOpen" @update:open="alertOpen = $event">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ i18n._('This will permanently delete the help center, including all its collections and articles.') }}
+          {{ t({ message: 'This will permanently delete the help center, including all its collections and articles.' }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="handleDelete">{{
-          i18n._('Delete')
+          t({ message: 'Delete' })
         }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -48,6 +48,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import DataTableActionTrigger from '@main/components/datatable/DataTableActionTrigger.vue'
 import { ref } from 'vue'
 import { ExternalLink, FileText, Pencil, Power, PowerOff, Trash } from 'lucide-vue-next'
@@ -68,6 +70,9 @@ import {
   AlertDialogTitle
 } from '@shared-ui/components/ui/alert-dialog'
 import { useAppSettingsStore } from '@/stores/appSettings'
+
+const { t } = useLingui()
+const articleMessage = msg({ message: '{count, plural, one {Article} other {Articles}}' })
 
 const alertOpen = ref(false)
 const appSettingsStore = useAppSettingsStore()

@@ -42,6 +42,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, onUnmounted, ref } from 'vue'
 import api from '@/api'
 import EmailInboxForm from '@/features/admin/inbox/EmailInboxForm.vue'
@@ -55,12 +56,12 @@ import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { AUTH_TYPE_PASSWORD, AUTH_TYPE_OAUTH2, AUTH_TYPE_OAUTH2_APP } from '@/constants/auth.js'
 import { useEmitter } from '@/composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useInboxStore } from '@/stores/inbox'
 
 const emitter = useEmitter()
 const inboxStore = useInboxStore()
-const i18n = useI18n()
+const i18n = useLingui()
 const formLoading = ref(false)
 const isLoading = ref(false)
 const inbox = ref({})
@@ -69,8 +70,8 @@ let verificationPollTimer = null
 let isUnmounted = false
 const availableLanguages = ref([])
 const breadcrumbLinks = [
-  { path: 'inbox-list', label: i18n._('{count, plural, one {Inbox} other {Inboxes}}', 2) },
-  { path: '', label: i18n._('Edit inbox') }
+  { path: 'inbox-list', label: i18n._(msg({ message: '{count, plural, one {Inbox} other {Inboxes}}' }), { count: 2 }) },
+  { path: '', label: i18n._(msg({ message: 'Edit inbox' })) }
 ]
 
 const submitForm = (values) => {
@@ -155,7 +156,7 @@ const updateInbox = async (payload) => {
     setInboxData(response.data.data)
     await inboxStore.fetchInboxes(true /* force */)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

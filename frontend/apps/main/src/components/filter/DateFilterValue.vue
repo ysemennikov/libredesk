@@ -13,7 +13,7 @@
           "
         >
           <CalendarIcon class="mr-2 h-4 w-4" aria-hidden="true" />
-          {{ rangeLabel || placeholder || i18n._('Pick a date') }}
+          {{ rangeLabel || placeholder || t({ message: 'Pick a date' }) }}
         </Button>
       </PopoverTrigger>
       <PopoverContent class="w-auto p-0">
@@ -24,7 +24,7 @@
         />
         <div v-if="modelValue" class="flex justify-end border-t border-border p-2">
           <Button type="button" variant="ghost" size="sm" @click="clearRange">
-            {{ i18n._('Clear') }}
+            {{ t({ message: 'Clear' }) }}
           </Button>
         </div>
       </PopoverContent>
@@ -42,7 +42,7 @@
           "
         >
           <CalendarIcon class="mr-2 h-4 w-4" aria-hidden="true" />
-          {{ modelValue ? formatDisplay(modelValue) : placeholder || i18n._('Pick a date') }}
+          {{ modelValue ? formatDisplay(modelValue) : placeholder || t({ message: 'Pick a date' }) }}
         </Button>
       </PopoverTrigger>
       <PopoverContent class="w-auto p-0">
@@ -60,14 +60,15 @@ import { ref, computed, watch } from 'vue'
 import { Calendar as CalendarIcon } from 'lucide-vue-next'
 import { parseDate } from '@internationalized/date'
 import { format, parseISO } from 'date-fns'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { cn } from '@shared-ui/lib/utils.js'
 import { Button } from '@shared-ui/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
 import { Calendar } from '@shared-ui/components/ui/calendar'
 import { RangeCalendar } from '@shared-ui/components/ui/range-calendar'
 
-const i18n = useI18n()
+const { t } = useLingui()
+
 const modelValue = defineModel({ type: String, default: '' })
 
 defineProps({

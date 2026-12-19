@@ -10,18 +10,21 @@
       </LoadingOverlay>
     </template>
     <template #help>
-      <p>{{ i18n._('These are your desk-wide defaults. Team-level settings will override these where configured.') }}</p>
+      <p>{{ t({ message: 'These are your desk-wide defaults. Team-level settings will override these where configured.' }) }}</p>
     </template>
   </AdminSplitLayout>
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, onMounted } from 'vue'
 import LoadingOverlay from '@/components/layout/LoadingOverlay.vue'
 import GeneralSettingForm from '@/features/admin/general/GeneralSettingForm.vue'
 import AdminSplitLayout from '@/layouts/admin/AdminSplitLayout.vue'
 import { useAppSettingsStore } from '@/stores/appSettings'
 import api from '@/api'
+
+const { t } = useLingui()
 
 const initialValues = ref({})
 const availableLanguages = ref([])

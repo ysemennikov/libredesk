@@ -5,7 +5,7 @@ import autoprefixer from 'autoprefixer'
 import tailwind from 'tailwindcss'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { lingui } from './lingui.plugin'
+import { linguiVue } from '@lingui/vue/vite'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
@@ -120,7 +120,7 @@ export default defineConfig(({ mode, command }) => {
         },
       },
     },
-    plugins: [vue(), lingui()],
+    plugins: [vue(), linguiVue()],
     // `root` is the app dir, which would hide the tests living in the other app and in shared-ui.
     test: {
       dir: path.resolve(__dirname),

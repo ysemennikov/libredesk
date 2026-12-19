@@ -4,7 +4,7 @@
       <SidebarMenuButton
         size="default"
         class="relative"
-        :aria-label="i18n.ngettext('Notification', 'Notifications', 2)"
+        :aria-label="t(notificationMessage, { count: 2 })"
       >
         <Bell class="h-5 w-5" aria-hidden="true" />
         <span
@@ -13,7 +13,7 @@
         >
           {{ notificationStore.unreadCount > 99 ? '99' : notificationStore.unreadCount }}
         </span>
-        <span v-if="isMobile">{{ i18n.ngettext('Notification', 'Notifications', 2) }}</span>
+        <span v-if="isMobile">{{ t(notificationMessage, { count: 2 }) }}</span>
       </SidebarMenuButton>
     </PopoverTrigger>
     <PopoverContent
@@ -28,8 +28,9 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, watch, onMounted } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Bell } from 'lucide-vue-next'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
 import { SidebarMenuButton } from '@shared-ui/components/ui/sidebar'
@@ -37,9 +38,11 @@ import { useNotificationStore } from '@main/stores/notification'
 import { useIsMobile } from '@shared-ui/composables'
 import NotificationPanel from './NotificationPanel.vue'
 
+const notificationMessage = msg({ message: '{count, plural, one {Notification} other {Notifications}}' })
+
 const notificationStore = useNotificationStore()
 const isMobile = useIsMobile()
-const i18n = useI18n()
+const { t } = useLingui()
 const isOpen = ref(false)
 
 onMounted(() => {

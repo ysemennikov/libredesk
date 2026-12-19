@@ -4,7 +4,7 @@
       <template #actions>
         <router-link :to="{ name: 'new-inbox' }">
           <Button>
-            {{ i18n._('New inbox') }}
+            {{ t({ message: 'New inbox' }) }}
           </Button>
         </router-link>
       </template>
@@ -22,7 +22,7 @@
 </template>
 
 <script setup>
-import { defineMessage as msg } from '@lingui/core/macro'
+import { defineMessage } from '@lingui/core/macro'
 
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 
@@ -39,14 +39,15 @@ import DataTable from '@main/components/datatable/DataTable.vue'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { useEmitter } from '@main/composables/useEmitter'
 import { useRouter, useRoute } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import TableDate from '@main/components/table/TableDate.vue'
 import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import { useInboxStore } from '@main/stores/inbox'
 import api from '@main/api'
 
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const router = useRouter()
 const route = useRoute()
 const emitter = useEmitter()
@@ -62,17 +63,17 @@ onMounted(async () => {
   if (errorCode) {
     let msg
     if (errorCode === 'oauth_denied') {
-      msg = i18n._('Authorization denied')
+      msg = i18n._(defineMessage({ message: 'Authorization denied' }))
     } else if (errorCode === 'inbox_already_exists') {
-      msg = i18n._('An inbox with this email already exists. Use Reconnect to update credentials.')
+      msg = i18n._(defineMessage({ message: 'An inbox with this email already exists. Use Reconnect to update credentials.' }))
     } else if (errorCode === 'inbox_not_found') {
-      msg = i18n._('No inbox found with this email to reconnect.')
+      msg = i18n._(defineMessage({ message: 'No inbox found with this email to reconnect.' }))
     } else if (errorCode === 'email_mismatch') {
-      msg = i18n._('The authorized email doesn\'t match this inbox. Please authorize with the correct account.')
+      msg = i18n._(defineMessage({ message: 'The authorized email doesn\'t match this inbox. Please authorize with the correct account.' }))
     } else if (errorCode === 'reconnect_not_supported') {
-      msg = i18n._('App-only inboxes don\'t sign in, so they can\'t be reconnected. Update the client secret instead.')
+      msg = i18n._(defineMessage({ message: 'App-only inboxes don\'t sign in, so they can\'t be reconnected. Update the client secret instead.' }))
     } else {
-      msg = i18n._('Error connecting inbox')
+      msg = i18n._(defineMessage({ message: 'Error connecting inbox' }))
     }
     setTimeout(() => {
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -82,7 +83,7 @@ onMounted(async () => {
     }, 500)
   } else if (successCode) {
     const msg =
-      successCode === 'oauth_reconnected' ? i18n._('Inbox reconnected successfully') : i18n._('Inbox connected successfully')
+      successCode === 'oauth_reconnected' ? i18n._(defineMessage({ message: 'Inbox reconnected successfully' })) : i18n._(defineMessage({ message: 'Inbox connected successfully' }))
     setTimeout(() => {
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, { description: msg })
     }, 500)
@@ -108,16 +109,16 @@ const getInboxes = async () => {
 
 // Columns for the data table
 const CHANNEL_LABEL_KEYS = {
-  email: msg({ message: '{count, plural, one {Email} other {Emails}}', context: 'Communication channel' }),
-  livechat: msg({ message: 'Live Chat' }),
-  whatsapp: msg({ message: 'WhatsApp' })
+  email: defineMessage({ message: '{count, plural, one {Email} other {Emails}}', context: 'Communication channel' }),
+  livechat: defineMessage({ message: 'Live Chat' }),
+  whatsapp: defineMessage({ message: 'WhatsApp' })
 }
 
 const columns = [
   {
     accessorKey: 'name',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Name} other {Names}}'))
+      return h('div', null, i18n._(defineMessage({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       const children = [
@@ -137,7 +138,7 @@ const columns = [
               h(TooltipTrigger, { asChild: true }, () =>
                 h(TriangleAlert, { class: 'size-4 text-destructive shrink-0' })
               ),
-              h(TooltipContent, null, () => i18n._('Authentication failed. This inbox can\'\'t send or receive messages until you update its credentials.'))
+              h(TooltipContent, null, () => i18n._(defineMessage({ message: 'Authentication failed. This inbox can\'\'t send or receive messages until you update its credentials.' })))
             ]
           })
         )
@@ -149,28 +150,28 @@ const columns = [
     accessorKey: 'channel',
     meta: { compact: true },
     header: function () {
-      return h('div', null, i18n._('Channel'))
+      return h('div', null, i18n._(defineMessage({ message: 'Channel' })))
     },
     cell: function ({ row }) {
       const channel = row.getValue('channel')
       return h(
         'div',
         null,
-        CHANNEL_LABEL_KEYS[channel] ? i18n._(CHANNEL_LABEL_KEYS[channel], 1) : channel
+        CHANNEL_LABEL_KEYS[channel] ? i18n._(CHANNEL_LABEL_KEYS[channel], { count: 1 }) : channel
       )
     }
   },
   {
     accessorKey: 'enabled',
     meta: { compact: true },
-    header: () => h('div', null, i18n._('{count, plural, one {Status} other {Statuses}}')),
+    header: () => h('div', null, i18n._(defineMessage({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 })),
     cell: ({ row }) => {
       const enabled = row.getValue('enabled')
       return h(
         'div',
         null,
         h(Badge, { variant: enabled ? 'success' : 'secondary' }, () =>
-          enabled ? i18n._('Enabled') : i18n._('Disabled')
+          enabled ? i18n._(defineMessage({ message: 'Enabled' })) : i18n._(defineMessage({ message: 'Disabled' }))
         )
       )
     }
@@ -179,7 +180,7 @@ const columns = [
     accessorKey: 'created_at',
     meta: { compact: true },
     header: function () {
-      return h('div', null, i18n._('Created at'))
+      return h('div', null, i18n._(defineMessage({ message: 'Created at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('created_at') })
@@ -189,7 +190,7 @@ const columns = [
     accessorKey: 'updated_at',
     meta: { compact: true },
     header: function () {
-      return h('div', null, i18n._('Updated at'))
+      return h('div', null, i18n._(defineMessage({ message: 'Updated at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('updated_at') })

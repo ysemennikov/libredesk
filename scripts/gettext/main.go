@@ -76,7 +76,7 @@ func main() {
 			}
 		}
 	}
-	fmt.Print("# LibreDesk " + *domain + " messages.\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: LibreDesk\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n\n")
+	fmt.Print("# LibreDesk " + *domain + " messages.\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: LibreDesk\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n")
 	ids := make([]string, 0, len(c))
 	for id := range c {
 		ids = append(ids, id)
@@ -89,15 +89,16 @@ func main() {
 			refs = append(refs, ref)
 		}
 		sort.Strings(refs)
+		fmt.Println()
 		fmt.Println("#: " + strings.Join(refs, " "))
 		if strings.Contains(id+e.plural, "%") {
 			fmt.Println("#, go-format")
 		}
 		fmt.Printf("msgid %s\n", strconv.Quote(id))
 		if e.plural != "" {
-			fmt.Printf("msgid_plural %s\nmsgstr[0] \"\"\nmsgstr[1] \"\"\n\n", strconv.Quote(e.plural))
+			fmt.Printf("msgid_plural %s\nmsgstr[0] \"\"\nmsgstr[1] \"\"\n", strconv.Quote(e.plural))
 		} else {
-			fmt.Print("msgstr \"\"\n\n")
+			fmt.Print("msgstr \"\"\n")
 		}
 	}
 }

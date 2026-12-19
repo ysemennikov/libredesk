@@ -7,7 +7,7 @@
       <template #footer>
         <div class="flex space-x-3">
           <Button type="submit" :isLoading="formLoading">
-            {{ isNewForm ? i18n._('Create') : i18n._('Save') }}
+            {{ isNewForm ? t({ message: 'Create' }) : t({ message: 'Save' }) }}
           </Button>
         </div>
       </template>
@@ -16,6 +16,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref, computed } from 'vue'
 import api from '@/api'
 import ContextLinkForm from '@/features/admin/context-links/ContextLinkForm.vue'
@@ -25,14 +26,15 @@ import { Button } from '@shared-ui/components/ui/button'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { useEmitter } from '@/composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useRouter } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { createFormSchema } from '@/features/admin/context-links/formSchema.js'
 
 const router = useRouter()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const isLoading = ref(false)
 const formLoading = ref(false)
@@ -67,7 +69,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     }
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'success',
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -82,8 +84,8 @@ const onSubmit = form.handleSubmit(async (values) => {
 const isNewForm = computed(() => !props.id)
 
 const breadcrumbLinks = [
-  { path: 'context-link-list', label: i18n._('{count, plural, one {Context link} other {Context links}}') },
-  { path: '', label: props.id ? i18n._('Edit') : i18n.pgettext('New context link', 'New') }
+  { path: 'context-link-list', label: i18n._(msg({ message: '{count, plural, one {Context link} other {Context links}}' }), { count: 1 }) },
+  { path: '', label: props.id ? i18n._(msg({ message: 'Edit' })) : i18n._(msg({ message: 'New', context: 'New context link' })) }
 ]
 
 onMounted(async () => {

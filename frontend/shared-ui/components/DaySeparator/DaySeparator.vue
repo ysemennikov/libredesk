@@ -7,8 +7,9 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { isToday, isYesterday, format } from 'date-fns'
 
 const props = defineProps({
@@ -18,12 +19,12 @@ const props = defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
 
 const label = computed(() => {
   const date = new Date(props.date)
-  if (isToday(date)) return i18n._('Today')
-  if (isYesterday(date)) return i18n._('Yesterday')
+  if (isToday(date)) return i18n._(msg({ message: 'Today' }))
+  if (isYesterday(date)) return i18n._(msg({ message: 'Yesterday' }))
   return format(date, 'd MMM yyyy')
 })
 </script>

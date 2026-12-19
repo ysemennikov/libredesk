@@ -9,21 +9,13 @@
         <div class="flex items-center space-x-2">
           <RadioGroupItem value="OR" />
           <Label>
-            <TranslatedText :message="matchBelowMessage">
-              <template #any_or_all
-                ><b>{{ i18n._('ANY') }}</b></template
-              >
-            </TranslatedText>
+            <Trans>Match <b>ANY</b> below.</Trans>
           </Label>
         </div>
         <div class="flex items-center space-x-2">
           <RadioGroupItem value="AND" />
           <Label>
-            <TranslatedText :message="matchBelowMessage">
-              <template #any_or_all
-                ><b>{{ i18n._('ALL') }}</b></template
-              >
-            </TranslatedText>
+            <Trans>Match <b>ALL</b> below.</Trans>
           </Label>
         </div>
       </RadioGroup>
@@ -44,12 +36,12 @@
                 @update:modelValue="(value) => handleFieldChange(value, index)"
               >
                 <SelectTrigger :class="FIELD_CLASS">
-                  <SelectValue :placeholder="i18n._('Select field')" />
+                  <SelectValue :placeholder="t({ message: 'Select field' })" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectLabel v-if="!contactsOnly">{{
-                      i18n.ngettext('Conversation', 'Conversations', 1)
+                      t(conversationMessage, { count: 1 })
                     }}</SelectLabel>
                     <SelectItem
                       v-for="(field, key) in currentFilters"
@@ -62,7 +54,7 @@
                       v-if="!contactsOnly && Object.keys(conversationCustomAttributes).length"
                     >
                       <SelectLabel>{{
-                        i18n.ngettext('Conversation custom attribute', 'Conversation custom attributes', 2)
+                        t(conversationCustomAttributeMessage, { count: 2 })
                       }}</SelectLabel>
                       <SelectItem
                         v-for="(field, key) in conversationCustomAttributes"
@@ -73,7 +65,7 @@
                       </SelectItem>
                     </template>
                     <SelectLabel v-if="hasContactCustomAttributes">{{
-                      i18n.ngettext('Contact', 'Contacts', 1)
+                      t(contactMessage, { count: 1 })
                     }}</SelectLabel>
                     <SelectItem
                       v-for="(field, key) in contactCustomAttributes"
@@ -91,7 +83,7 @@
                 @update:modelValue="(value) => handleOperatorChange(value, index)"
               >
                 <SelectTrigger :class="FIELD_CLASS">
-                  <SelectValue :placeholder="i18n._('Select operator')" />
+                  <SelectValue :placeholder="t({ message: 'Select operator' })" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
@@ -115,7 +107,7 @@
                 />
                 <Input
                   type="text"
-                  :placeholder="i18n._('Set value')"
+                  :placeholder="t({ message: 'Set value' })"
                   v-if="inputType(index) === 'text'"
                   v-model="rule.value"
                   @update:modelValue="(value) => handleValueChange(value, index)"
@@ -125,8 +117,8 @@
                 <Input
                   type="number"
                   step="any"
-                  :aria-label="i18n._('Set value')"
-                  :placeholder="i18n._('Set value')"
+                  :aria-label="t({ message: 'Set value' })"
+                  :placeholder="t({ message: 'Set value' })"
                   v-if="inputType(index) === 'number'"
                   v-model="rule.value"
                   @update:modelValue="(value) => handleValueChange(value, index)"
@@ -136,14 +128,14 @@
                 <div v-if="inputType(index) === 'duration'">
                   <Input
                     type="text"
-                    :aria-label="i18n._('Set value')"
-                    :placeholder="i18n._('Set value')"
+                    :aria-label="t({ message: 'Set value' })"
+                    :placeholder="t({ message: 'Set value' })"
                     v-model="rule.value"
                     @update:modelValue="(value) => handleValueChange(value, index)"
                     @keydown.enter.prevent
                   />
                   <p class="text-xs text-muted-foreground mt-1">
-                    {{ i18n._('Duration in hours or minutes. Example: 1h, 30m, 1h30m') }}
+                    {{ t({ message: 'Duration in hours or minutes. Example: 1h, 30m, 1h30m' }) }}
                   </p>
                 </div>
 
@@ -182,16 +174,16 @@
                       <TagsInputItemText />
                       <TagsInputItemDelete type="button" />
                     </TagsInputItem>
-                    <TagsInputInput :placeholder="i18n._('Select value')" />
+                    <TagsInputInput :placeholder="t({ message: 'Select value' })" />
                   </TagsInput>
                   <p class="text-xs text-muted-foreground mt-1">
-                    {{ i18n._('Press enter to select a value') }}
+                    {{ t({ message: 'Press enter to select a value' }) }}
                   </p>
                 </div>
 
                 <Input
                   type="date"
-                  :placeholder="i18n._('Set value')"
+                  :placeholder="t({ message: 'Set value' })"
                   v-if="inputType(index) === 'date'"
                   v-model="rule.value"
                   @update:modelValue="(value) => handleValueChange(value, index)"
@@ -204,12 +196,12 @@
                   v-if="inputType(index) === 'boolean'"
                 >
                   <SelectTrigger>
-                    <SelectValue :placeholder="i18n._('Select value')" />
+                    <SelectValue :placeholder="t({ message: 'Select value' })" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="true">{{ i18n._('True') }}</SelectItem>
-                      <SelectItem value="false">{{ i18n._('False') }}</SelectItem>
+                      <SelectItem value="true">{{ t({ message: 'True' }) }}</SelectItem>
+                      <SelectItem value="false">{{ t({ message: 'False' }) }}</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -226,13 +218,13 @@
               :checked="!!rule.case_sensitive_match"
               @update:checked="(value) => handleCaseSensitiveCheck(value, index)"
             />
-            <label for="terms"> {{ i18n._('Case sensitive match') }} </label>
+            <label for="terms"> {{ t({ message: 'Case sensitive match' }) }} </label>
           </div>
         </div>
       </div>
       <div>
         <Button type="button" variant="outline" size="sm" @click.prevent="addCondition">
-          {{ i18n._('Add condition') }}
+          {{ t({ message: 'Add condition' }) }}
         </Button>
       </div>
     </div>
@@ -241,8 +233,11 @@
 
 <script setup>
 import { defineMessage as msg } from '@lingui/core/macro'
+import { Trans } from '@lingui/vue/macro'
 
-const matchBelowMessage = msg({ message: "Match {any_or_all} below." })
+const conversationMessage = msg({ message: '{count, plural, one {Conversation} other {Conversations}}' })
+const conversationCustomAttributeMessage = msg({ message: '{count, plural, one {Conversation custom attribute} other {Conversation custom attributes}}' })
+const contactMessage = msg({ message: '{count, plural, one {Contact} other {Contacts}}' })
 
 const FIELD_CLASS = 'min-w-0 w-full'
 
@@ -269,7 +264,7 @@ import {
 } from '@shared-ui/components/ui/tags-input'
 import { Label } from '@shared-ui/components/ui/label'
 import { Input } from '@shared-ui/components/ui/input'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useConversationFilters } from '@/composables/useConversationFilters'
 import SelectComboBox from '@main/components/combobox/SelectCombobox.vue'
 import SelectAgentCombobox from '@main/components/combobox/SelectAgentCombobox.vue'
@@ -309,7 +304,8 @@ const hasContactCustomAttributes = computed(
 )
 const { ruleGroup } = toRefs(props)
 const emit = defineEmits(['update-group', 'add-condition', 'remove-condition'])
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 // Computed property to get the correct filters based on type
 const currentFilters = computed(() => {

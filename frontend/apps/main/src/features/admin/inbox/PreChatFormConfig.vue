@@ -2,16 +2,16 @@
   <div class="space-y-6">
     <!-- Master Toggle -->
     <SwitchField
-      :title="i18n._('Enable pre-chat form')"
-      :description="i18n._('Show a form to collect information before chat starts')"
+      :title="t({ message: 'Enable pre-chat form' })"
+      :description="t({ message: 'Show a form to collect information before chat starts' })"
       :checked="prechatConfig.enabled"
       @update:checked="prechatConfig.enabled = $event"
     />
 
     <SwitchField
       v-if="prechatConfig.enabled"
-      :title="i18n._('Show only during AI handoff')"
-      :description="i18n._('Skip this form when a chat starts. Show it when the AI needs to transfer the conversation to a human.')"
+      :title="t({ message: 'Show only during AI handoff' })"
+      :description="t({ message: 'Skip this form when a chat starts. Show it when the AI needs to transfer the conversation to a human.' })"
       :checked="prechatConfig.handoff_only"
       @update:checked="prechatConfig.handoff_only = $event"
     />
@@ -21,10 +21,10 @@
         <template #left>
           <TabsList class="w-max justify-start">
             <TabsTrigger value="visitors">
-              {{ i18n._('Visitors') }}
+              {{ t({ message: 'Visitors' }) }}
             </TabsTrigger>
             <TabsTrigger value="users">
-              {{ i18n._('Users') }}
+              {{ t({ message: 'Users' }) }}
             </TabsTrigger>
           </TabsList>
         </template>
@@ -32,7 +32,7 @@
 
       <div class="mt-4 space-y-6">
         <SwitchField
-          :title="i18n._('Show form to this audience')"
+          :title="t({ message: 'Show form to this audience' })"
           :checked="audienceConfig.enabled"
           @update:checked="audienceConfig.enabled = $event"
         />
@@ -40,19 +40,19 @@
         <div v-if="audienceConfig.enabled" class="space-y-6">
           <div>
             <Label>
-              {{ i18n._('Form title') }}
+              {{ t({ message: 'Form title' }) }}
             </Label>
             <Input
               type="text"
               v-model="audienceConfig.title"
-              :placeholder="i18n._('Tell us about yourself')"
+              :placeholder="t({ message: 'Tell us about yourself' })"
               class="mt-1"
             />
           </div>
 
           <div class="space-y-4">
             <h4 class="ui-heading">
-              {{ i18n._('Form fields') }}
+              {{ t({ message: 'Form fields' }) }}
             </h4>
 
             <div class="space-y-3">
@@ -86,8 +86,8 @@
                           <div class="text-sm text-muted-foreground">
                             {{ field.type }} ({{
                               field.is_default
-                                ? i18n.pgettext('Built-in form field', 'Default')
-                                : i18n._('Custom')
+                                ? t({ message: 'Default', context: 'Built-in form field' })
+                                : t({ message: 'Custom' })
                             }})
                           </div>
                         </div>
@@ -99,7 +99,7 @@
                           type="button"
                           variant="ghost"
                           size="sm"
-                          :aria-label="i18n._('Remove')"
+                          :aria-label="t({ message: 'Remove' })"
                           @click="removeField(index)"
                         >
                           <X class="w-4 h-4" aria-hidden="true" />
@@ -110,21 +110,21 @@
                     <div v-if="field.enabled" class="space-y-4">
                       <div class="grid grid-cols-2 gap-4">
                         <div>
-                          <Label>{{ i18n.ngettext('Label', 'Labels', 1) }}</Label>
+                          <Label>{{ t(labelMessage, { count: 1 }) }}</Label>
                           <Input
                             v-model="field.label"
-                            :placeholder="i18n._('Field label')"
+                            :placeholder="t({ message: 'Field label' })"
                             class="mt-1"
                           />
                         </div>
 
                         <div>
                           <Label>
-                            {{ i18n.ngettext('Placeholder', 'Placeholders', 1) }}
+                            {{ t(placeholderMessage, { count: 1 }) }}
                           </Label>
                           <Input
                             v-model="field.placeholder"
-                            :placeholder="i18n._('Field placeholder')"
+                            :placeholder="t({ message: 'Field placeholder' })"
                             class="mt-1"
                           />
                         </div>
@@ -132,7 +132,7 @@
 
                       <div v-if="field.type !== 'checkbox'" class="flex items-center space-x-2">
                         <Checkbox v-model:checked="field.required" />
-                        <Label class="font-normal">{{ i18n.pgettext('Form field requirement', 'Required') }}</Label>
+                        <Label class="font-normal">{{ t({ message: 'Required', context: 'Form field requirement' }) }}</Label>
                       </div>
                     </div>
                   </div>
@@ -140,13 +140,13 @@
               </Draggable>
 
               <div v-if="formFields.length === 0" class="text-center py-8 text-muted-foreground">
-                {{ i18n._('No fields configured. Add fields from custom attributes.') }}
+                {{ t({ message: 'No fields configured. Add fields from custom attributes.' }) }}
               </div>
             </div>
 
             <div v-if="availableCustomAttributes.length > 0" class="space-y-3">
               <h5 class="ui-subheading">
-                {{ i18n._('Available custom attributes') }}
+                {{ t({ message: 'Available custom attributes' }) }}
               </h5>
               <div class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
                 <div
@@ -206,6 +206,8 @@ export const getDefaultPrechatFields = () => [
 </script>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
@@ -220,6 +222,10 @@ import { Tabs, TabsList, TabsTrigger } from '@shared-ui/components/ui/tabs'
 import { Plus, X, GripVertical } from 'lucide-vue-next'
 import Draggable from 'vuedraggable'
 import api from '@/api'
+
+const { t } = useLingui()
+const labelMessage = msg({ message: '{count, plural, one {Label} other {Labels}}' })
+const placeholderMessage = msg({ message: '{count, plural, one {Placeholder} other {Placeholders}}' })
 
 const reducedMotion = usePreferredReducedMotion()
 

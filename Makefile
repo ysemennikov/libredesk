@@ -147,6 +147,7 @@ i18n-extract-backend:
 i18n-extract-frontend:
 	@cd ${FRONTEND_DIR} && node scripts/gettext.mjs extract
 
+# Do not auto-match changed English messages to unreviewed translations.
 .PHONY: i18n-update
 i18n-update: i18n-update-backend i18n-update-frontend
 
@@ -154,7 +155,6 @@ i18n-update: i18n-update-backend i18n-update-frontend
 i18n-update-backend: i18n-extract-backend
 	@set -e; for po in $(BACKEND_PO); do \
 		domain=$$(basename "$$po" .po); \
-		# Disable fuzzy matching: a changed English message needs a reviewed translation. \
 		msgmerge --quiet --no-fuzzy-matching --no-wrap "$$po" locales/$$domain.pot -o "$$po.merge"; \
 		msgattrib --no-obsolete --no-wrap "$$po.merge" -o "$$po"; \
 		rm "$$po.merge"; \
@@ -163,7 +163,6 @@ i18n-update-backend: i18n-extract-backend
 .PHONY: i18n-update-frontend
 i18n-update-frontend: i18n-extract-frontend
 	@set -e; for po in $(FRONTEND_PO); do \
-		# Disable fuzzy matching: a changed English message needs a reviewed translation. \
 		msgmerge --quiet --no-fuzzy-matching --no-wrap "$$po" locales/frontend.pot -o "$$po.merge"; \
 		msgattrib --no-obsolete --no-wrap "$$po.merge" -o "$$po"; \
 		rm "$$po.merge"; \

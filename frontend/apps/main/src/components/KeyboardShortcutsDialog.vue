@@ -2,7 +2,7 @@
   <Dialog :open="open" @update:open="$emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>{{ i18n._('Keyboard shortcuts') }}</DialogTitle>
+        <DialogTitle>{{ t({ message: 'Keyboard shortcuts' }) }}</DialogTitle>
       </DialogHeader>
       <div class="mt-2 space-y-6">
         <div v-for="group in groups" :key="group.title" class="space-y-3">
@@ -34,8 +34,9 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@shared-ui/components/ui/dialog'
 
 defineProps({
@@ -46,7 +47,8 @@ defineProps({
 })
 defineEmits(['update:open'])
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const mod = isMac ? '⌘' : 'Ctrl'
@@ -54,37 +56,37 @@ const alt = isMac ? '⌥' : 'Alt'
 
 const groups = computed(() => [
   {
-    title: i18n._('General'),
+    title: i18n._(msg({ message: 'General' })),
     items: [
-      { label: i18n._('Open command bar'), keys: [mod, 'K'] },
-      { label: i18n._('Keyboard shortcuts'), keys: [mod, '/'] },
-      { label: i18n._('New conversation'), keys: [alt, 'C'] }
+      { label: i18n._(msg({ message: 'Open command bar' })), keys: [mod, 'K'] },
+      { label: i18n._(msg({ message: 'Keyboard shortcuts' })), keys: [mod, '/'] },
+      { label: i18n._(msg({ message: 'New conversation' })), keys: [alt, 'C'] }
     ]
   },
   {
-    title: i18n._('{count, plural, one {Conversation} other {Conversations}}', 2),
+    title: i18n._(msg({ message: '{count, plural, one {Conversation} other {Conversations}}' }), { count: 2 }),
     items: [
-      { label: i18n._('Previous conversation'), keys: [alt, 'J'] },
-      { label: i18n._('Next conversation'), keys: [alt, 'K'] },
-      { label: i18n._('Snooze'), keys: [alt, 'Z'] },
-      { label: i18n._('Set priority'), keys: [alt, 'P'] },
-      { label: i18n._('Assign agent'), keys: [alt, 'A'] },
-      { label: i18n._('Switch to reply'), keys: [alt, 'R'] },
-      { label: i18n._('Switch to private note'), keys: [alt, 'N'] },
-      { label: i18n._('Select conversation'), keys: [alt, 'X'] },
-      { label: i18n._('Resolve'), keys: [alt, 'E'] },
-      { label: i18n._('Reopen'), keys: [alt, 'O'] }
+      { label: i18n._(msg({ message: 'Previous conversation' })), keys: [alt, 'J'] },
+      { label: i18n._(msg({ message: 'Next conversation' })), keys: [alt, 'K'] },
+      { label: i18n._(msg({ message: 'Snooze' })), keys: [alt, 'Z'] },
+      { label: i18n._(msg({ message: 'Set priority' })), keys: [alt, 'P'] },
+      { label: i18n._(msg({ message: 'Assign agent' })), keys: [alt, 'A'] },
+      { label: i18n._(msg({ message: 'Switch to reply' })), keys: [alt, 'R'] },
+      { label: i18n._(msg({ message: 'Switch to private note' })), keys: [alt, 'N'] },
+      { label: i18n._(msg({ message: 'Select conversation' })), keys: [alt, 'X'] },
+      { label: i18n._(msg({ message: 'Resolve' })), keys: [alt, 'E'] },
+      { label: i18n._(msg({ message: 'Reopen' })), keys: [alt, 'O'] }
     ]
   },
   {
-    title: i18n._('Reply editor'),
+    title: i18n._(msg({ message: 'Reply editor' })),
     items: [
-      { label: i18n._('Open macros'), keys: [mod, 'M'] },
-      { label: i18n._('Switch between reply and private note'), keys: [mod, 'P'] },
-      { label: i18n._('Minimize reply box'), keys: [alt, 'M'] },
-      { label: i18n._('Send reply'), keys: ['Ctrl', 'Enter'] },
-      { label: i18n._('Bold'), keys: [mod, 'B'] },
-      { label: i18n._('Italic'), keys: [mod, 'I'] }
+      { label: i18n._(msg({ message: 'Open macros' })), keys: [mod, 'M'] },
+      { label: i18n._(msg({ message: 'Switch between reply and private note' })), keys: [mod, 'P'] },
+      { label: i18n._(msg({ message: 'Minimize reply box' })), keys: [alt, 'M'] },
+      { label: i18n._(msg({ message: 'Send reply' })), keys: ['Ctrl', 'Enter'] },
+      { label: i18n._(msg({ message: 'Bold' })), keys: [mod, 'B'] },
+      { label: i18n._(msg({ message: 'Italic' })), keys: [mod, 'I'] }
     ]
   }
 ])

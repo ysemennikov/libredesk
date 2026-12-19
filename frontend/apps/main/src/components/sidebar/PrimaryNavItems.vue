@@ -21,9 +21,10 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useStorage } from '@vueuse/core'
 import { Inbox, Shield, FileLineChart, BookUser } from 'lucide-vue-next'
 import { SidebarMenuButton, SidebarMenuItem } from '@shared-ui/components/ui/sidebar'
@@ -37,7 +38,7 @@ defineProps({
 })
 
 const route = useRoute()
-const i18n = useI18n()
+const i18n = useLingui()
 const userStore = useUserStore()
 const isMobile = useIsMobile()
 
@@ -54,7 +55,7 @@ const items = computed(() =>
     {
       key: 'inboxes',
       icon: Inbox,
-      label: i18n._('{count, plural, one {Inbox} other {Inboxes}}', 2),
+      label: i18n._(msg({ message: '{count, plural, one {Inbox} other {Inboxes}}' }), { count: 2 }),
       to: inboxTarget.value,
       isActive: route.path.startsWith('/inboxes'),
       show: true
@@ -62,7 +63,7 @@ const items = computed(() =>
     {
       key: 'contacts',
       icon: BookUser,
-      label: i18n._('{count, plural, one {Contact} other {Contacts}}', 2),
+      label: i18n._(msg({ message: '{count, plural, one {Contact} other {Contacts}}' }), { count: 2 }),
       to: { name: 'contacts' },
       isActive: route.path.startsWith('/contacts'),
       show: userStore.can('contacts:read_all')
@@ -70,7 +71,7 @@ const items = computed(() =>
     {
       key: 'reports',
       icon: FileLineChart,
-      label: i18n._('{count, plural, one {Report} other {Reports}}', 2),
+      label: i18n._(msg({ message: '{count, plural, one {Report} other {Reports}}' }), { count: 2 }),
       to: { name: 'reports' },
       isActive: route.path.startsWith('/reports'),
       show: userStore.hasReportTabPermissions
@@ -78,7 +79,7 @@ const items = computed(() =>
     {
       key: 'admin',
       icon: Shield,
-      label: i18n._('{count, plural, one {Admin} other {Admins}}'),
+      label: i18n._(msg({ message: '{count, plural, one {Admin} other {Admins}}' }), { count: 1 }),
       to: { name: userStore.can('general_settings:manage') ? 'general' : 'admin' },
       isActive: route.path.startsWith('/admin'),
       show: userStore.hasAdminTabPermissions

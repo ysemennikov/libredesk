@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -7,7 +8,7 @@ import dropdown from './editorPromptDropdown.vue'
 export const createEditorPromptColumns = (i18n, { onEdit } = {}) => [
   {
     accessorKey: 'title',
-    header: () => h('div', null, i18n._('{count, plural, one {Title} other {Titles}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Title} other {Titles}}' }), { count: 1 })),
     cell: ({ row }) =>
       h(
         'div',
@@ -28,7 +29,7 @@ export const createEditorPromptColumns = (i18n, { onEdit } = {}) => [
     accessorKey: 'updated_at',
     meta: { compact: true },
     enableGlobalFilter: false,
-    header: () => h('div', null, i18n._('Updated at')),
+    header: () => h('div', null, i18n._(msg({ message: 'Updated at' }))),
     cell: ({ row }) =>
       h(TableDate, { value: row.getValue('updated_at') })
   },

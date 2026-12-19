@@ -1,9 +1,12 @@
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onBeforeUnmount, ref } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { BookOpen } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
+
+const helpCenterArticleMessage = msg({ message: '{count, plural, one {Help center article} other {Help center articles}}' })
 
 defineProps({
   number: { type: String, required: true },
@@ -11,7 +14,7 @@ defineProps({
   href: { type: String, required: true }
 })
 
-const i18n = useI18n()
+const { t } = useLingui()
 const open = ref(false)
 const articleLink = ref(null)
 let hoverOpened = false
@@ -73,7 +76,7 @@ onBeforeUnmount(cancelClose)
     >
       <span class="flex items-center gap-1 text-muted-foreground">
         <BookOpen class="h-3 w-3" aria-hidden="true" />
-        {{ i18n.ngettext('Help center article', 'Help center articles', 1) }}
+        {{ t(helpCenterArticleMessage, { count: 1 }) }}
       </span>
       <Button
         ref="articleLink"

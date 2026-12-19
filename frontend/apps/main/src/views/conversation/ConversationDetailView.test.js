@@ -1,3 +1,6 @@
+import english from '../../../../../../locales/en-US/LC_MESSAGES/frontend.json'
+import { createLingui } from '@lingui/vue'
+import { createI18n } from '@shared-ui/i18n'
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
@@ -42,8 +45,9 @@ const mount = async () => {
   document.body.append(host)
   emitter = mitt()
   app = createApp(ConversationDetailView)
-  app.config.globalProperties.i18n = { ngettext: (one, other, count) => count === 1 ? one : other, pgettext: (_, message) => message, _: (message) => typeof message === 'string' ? message : message.message }
+
   app.config.globalProperties.emitter = emitter
+  app.use(createLingui({ i18n: createI18n({ ...english, english: english.messages }) }))
   app.mount(host)
   await settle()
 }

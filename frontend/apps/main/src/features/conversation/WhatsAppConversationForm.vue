@@ -2,10 +2,10 @@
   <form @submit.prevent="createConversation" novalidate class="flex flex-col flex-1 min-h-0">
     <div class="shrink-0">
       <div :class="[ROW_CLASS, 'flex items-center gap-2']">
-        <span :class="ROW_LABEL_CLASS">{{ i18n._('From') }}</span>
+        <span :class="ROW_LABEL_CLASS">{{ t({ message: 'From' }) }}</span>
         <Select v-model="inboxId">
-          <SelectTrigger :class="ROW_INPUT_CLASS" :aria-label="i18n.ngettext('Inbox', 'Inboxes', 1)">
-            <SelectValue :placeholder="i18n._('Select inbox')" />
+          <SelectTrigger :class="ROW_INPUT_CLASS" :aria-label="t(inboxMessage, { count: 1 })">
+            <SelectValue :placeholder="t({ message: 'Select inbox' })" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
@@ -23,12 +23,12 @@
 
       <div :class="ROW_CLASS">
         <div class="flex items-center gap-2">
-          <span :class="ROW_LABEL_CLASS">{{ i18n._('To') }}</span>
+          <span :class="ROW_LABEL_CLASS">{{ t({ message: 'To' }) }}</span>
           <div v-if="!selectedContact || phoneCountryCode" class="w-fit shrink-0">
             <ComboBox
               v-model="phoneCountryCode"
               :items="allCountries"
-              :placeholder="i18n._('Select')"
+              :placeholder="t({ message: 'Select' })"
               :buttonClass="phoneCountryCode ? COUNTRY_CODE_CLASS : `${COUNTRY_CODE_CLASS} text-muted-foreground/60`"
             >
               <template #item="{ item }">
@@ -54,8 +54,8 @@
             type="tel"
             v-model="phoneNumber"
             :class="ROW_INPUT_CLASS"
-            :aria-label="i18n.ngettext('Phone number', 'Phone numbers', 1)"
-            :placeholder="i18n._('Search or enter a number')"
+            :aria-label="t(phoneNumberMessage, { count: 1 })"
+            :placeholder="t({ message: 'Search or enter a number' })"
             @input="handleSearchContacts"
             @keydown="handleSearchKeydown"
             @blur="clearSearchResults"
@@ -90,28 +90,28 @@
       </div>
 
       <div :class="[ROW_CLASS, 'flex items-center gap-2']">
-          <span :class="ROW_LABEL_CLASS">{{ i18n.ngettext('Name', 'Names', 1, {}, 'Person name') }}</span>
+          <span :class="ROW_LABEL_CLASS">{{ t(personNameNameMessage, { count: 1 }) }}</span>
         <Input
           type="text"
           v-model="firstName"
           :class="ROW_INPUT_CLASS"
-          :placeholder="i18n.ngettext('First name', 'First names', 1)"
-          :aria-label="i18n.ngettext('First name', 'First names', 1)"
+          :placeholder="t(firstNameMessage, { count: 1 })"
+          :aria-label="t(firstNameMessage, { count: 1 })"
           :disabled="!!selectedContact"
         />
         <Input
           type="text"
           v-model="lastName"
           :class="ROW_INPUT_CLASS"
-          :placeholder="i18n.ngettext('Last name', 'Last names', 1)"
-          :aria-label="i18n.ngettext('Last name', 'Last names', 1)"
+          :placeholder="t(lastNameMessage, { count: 1 })"
+          :aria-label="t(lastNameMessage, { count: 1 })"
           :disabled="!!selectedContact"
         />
       </div>
 
       <div :class="[ROW_CLASS, 'grid grid-cols-1 gap-y-1 py-1 sm:grid-cols-2 sm:gap-4']">
         <div class="flex items-center gap-2 min-w-0">
-          <span :class="ROW_LABEL_CLASS">{{ i18n.ngettext('Team', 'Teams', 1) }}</span>
+          <span :class="ROW_LABEL_CLASS">{{ t(teamMessage, { count: 1 }) }}</span>
           <SelectTeamCombobox
             v-model="teamId"
             include-none
@@ -119,7 +119,7 @@
           />
         </div>
         <div class="flex items-center gap-2 min-w-0">
-          <span :class="ROW_LABEL_CLASS">{{ i18n.ngettext('Agent', 'Agents', 1) }}</span>
+          <span :class="ROW_LABEL_CLASS">{{ t(agentMessage, { count: 1 }) }}</span>
           <SelectAgentCombobox
             v-model="agentId"
             include-none
@@ -141,13 +141,13 @@
           class="shrink-0"
           @click="openExistingConversation"
         >
-          {{ i18n._('Open conversation') }}
+          {{ t({ message: 'Open conversation' }) }}
         </Button>
       </AlertDescription>
     </Alert>
 
     <div v-else class="flex-1 flex flex-col min-h-0 px-3 pt-3">
-      <p class="text-sm text-muted-foreground mb-2">{{ i18n.ngettext('Template', 'Templates', 1) }}</p>
+      <p class="text-sm text-muted-foreground mb-2">{{ t(templateMessage, { count: 1 }) }}</p>
 
       <template v-if="inboxId">
         <WhatsAppTemplatePicker
@@ -169,7 +169,7 @@
 
     <div v-if="!existingConversation?.exists" class="flex justify-end px-3 py-2 shrink-0">
       <Button type="submit" :disabled="!canSubmit || loading" :isLoading="loading">
-        {{ i18n._('Send template') }}
+        {{ t({ message: 'Send template' }) }}
       </Button>
     </div>
   </form>
@@ -179,7 +179,7 @@
 import { defineMessage as msg } from '@lingui/core/macro'
 
 import { ref, computed, watch, onMounted } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { IdCard } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { Alert, AlertDescription } from '@shared-ui/components/ui/alert'
@@ -218,6 +218,15 @@ import {
   isUnset
 } from '@/features/conversation/composerRowClasses.js'
 
+const inboxMessage = msg({ message: '{count, plural, one {Inbox} other {Inboxes}}' })
+const phoneNumberMessage = msg({ message: '{count, plural, one {Phone number} other {Phone numbers}}' })
+const personNameNameMessage = msg({ message: '{count, plural, one {Name} other {Names}}', context: 'Person name' })
+const firstNameMessage = msg({ message: '{count, plural, one {First name} other {First names}}' })
+const lastNameMessage = msg({ message: '{count, plural, one {Last name} other {Last names}}' })
+const teamMessage = msg({ message: '{count, plural, one {Team} other {Teams}}' })
+const agentMessage = msg({ message: '{count, plural, one {Agent} other {Agents}}' })
+const templateMessage = msg({ message: '{count, plural, one {Template} other {Templates}}' })
+
 const COUNTRY_CODE_CLASS = 'h-9 min-w-16 border-0 bg-transparent px-0 font-normal shadow-none hover:bg-transparent'
 
 const emit = defineEmits(['close'])
@@ -225,7 +234,8 @@ const props = defineProps({
   initialContact: { type: Object, default: null }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const router = useRouter()
 const emitter = useEmitter()
 const inboxStore = useInboxStore()

@@ -3,7 +3,7 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="name">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+          <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="" v-bind="componentField" />
           </FormControl>
@@ -14,7 +14,7 @@
 
       <FormField v-slot="{ componentField }" name="key">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Key', 'Keys', 1) }}</FormLabel>
+          <FormLabel>{{ t(keyMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input
               type="text"
@@ -29,7 +29,7 @@
 
       <FormField v-slot="{ componentField }" name="applies_to">
         <FormItem>
-          <FormLabel>{{ i18n._('Applies to') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Applies to' }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField" :modelValue="componentField.modelValue">
               <SelectTrigger>
@@ -38,10 +38,10 @@
               <SelectContent>
                 <SelectGroup>
                   <SelectItem value="contact">
-                    {{ i18n.ngettext('Contact', 'Contacts', 1) }}
+                    {{ t(contactMessage, { count: 1 }) }}
                   </SelectItem>
                   <SelectItem value="conversation">
-                    {{ i18n.ngettext('Conversation', 'Conversations', 1) }}
+                    {{ t(conversationMessage, { count: 1 }) }}
                   </SelectItem>
                 </SelectGroup>
               </SelectContent>
@@ -54,7 +54,7 @@
 
       <FormField v-slot="{ componentField }" name="data_type">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Type', 'Types', 1) }}</FormLabel>
+          <FormLabel>{{ t(typeMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField" :disabled="!!(form.values.id && form.values.id > 0)">
               <SelectTrigger>
@@ -79,7 +79,7 @@
 
       <FormField v-slot="{ componentField }" name="description">
         <FormItem class="col-span-full">
-          <FormLabel>{{ i18n.ngettext('Description', 'Descriptions', 1) }}</FormLabel>
+          <FormLabel>{{ t(descriptionMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" v-bind="componentField" />
           </FormControl>
@@ -92,7 +92,7 @@
     <FormField name="values" v-slot="{ componentField, handleChange }">
       <FormItem v-show="form.values.data_type === 'list'">
         <FormLabel>
-          {{ i18n._('List values') }}
+          {{ t({ message: 'List values' }) }}
         </FormLabel>
         <FormControl>
           <TagsInput :modelValue="componentField.modelValue" @update:modelValue="handleChange">
@@ -112,13 +112,13 @@
       <FormField name="regex" v-slot="{ componentField }">
         <FormItem v-show="form.values.data_type === 'text'">
           <FormLabel>
-            {{ i18n.ngettext('Regex', 'Regexes', 1) }} ({{ i18n.ngettext('Optional', 'Optionals', 1) }})
+            {{ t(regexMessage, { count: 1 }) }} ({{ t(optionalMessage, { count: 1 }) }})
           </FormLabel>
           <FormControl>
             <Input type="text" v-bind="componentField" />
           </FormControl>
           <FormDescription>
-            {{ i18n._('Regex to validate the value of this custom attribute. Leave empty to skip validation.') }} e.g. ^[a-zA-Z]*$</FormDescription
+            {{ t({ message: 'Regex to validate the value of this custom attribute. Leave empty to skip validation.' }) }} e.g. ^[a-zA-Z]*$</FormDescription
           >
           <FormMessage />
         </FormItem>
@@ -127,13 +127,13 @@
       <FormField name="regex_hint" v-slot="{ componentField }">
         <FormItem v-show="form.values.data_type === 'text'">
           <FormLabel>
-            {{ i18n._('Regex hint') }} ({{ i18n.ngettext('Optional', 'Optionals', 1) }})
+            {{ t({ message: 'Regex hint' }) }} ({{ t(optionalMessage, { count: 1 }) }})
           </FormLabel>
           <FormControl>
             <Input type="text" v-bind="componentField" />
           </FormControl>
           <FormDescription>
-            {{ i18n._('Regex pattern hint.') }}
+            {{ t({ message: 'Regex pattern hint.' }) }}
           </FormDescription>
           <FormMessage />
         </FormItem>
@@ -146,6 +146,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { watch } from 'vue'
 import {
@@ -172,6 +174,16 @@ import {
   SelectValue
 } from '@shared-ui/components/ui/select'
 import { Input } from '@shared-ui/components/ui/input'
+
+const { t } = useLingui()
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const keyMessage = msg({ message: '{count, plural, one {Key} other {Keys}}' })
+const contactMessage = msg({ message: '{count, plural, one {Contact} other {Contacts}}' })
+const conversationMessage = msg({ message: '{count, plural, one {Conversation} other {Conversations}}' })
+const typeMessage = msg({ message: '{count, plural, one {Type} other {Types}}' })
+const descriptionMessage = msg({ message: '{count, plural, one {Description} other {Descriptions}}' })
+const regexMessage = msg({ message: '{count, plural, one {Regex} other {Regexes}}' })
+const optionalMessage = msg({ message: '{count, plural, one {Optional} other {Optionals}}' })
 
 const props = defineProps({
   form: {

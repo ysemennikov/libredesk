@@ -2,7 +2,7 @@
   <form>
     <FormField v-slot="{ componentField }" name="name">
       <FormItem>
-        <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+        <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
         <FormControl>
           <Input type="text" placeholder="Spam" v-bind="componentField" />
         </FormControl>
@@ -12,7 +12,7 @@
 
     <FormField v-slot="{ componentField }" name="category">
       <FormItem class="mt-4">
-        <FormLabel>{{ i18n._('Category') }}</FormLabel>
+        <FormLabel>{{ t({ message: 'Category' }) }}</FormLabel>
         <FormControl>
           <Select v-bind="componentField">
             <SelectTrigger class="w-full">
@@ -20,9 +20,9 @@
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="open">{{ i18n._('Open') }}</SelectItem>
-                <SelectItem value="waiting">{{ i18n._('Waiting') }}</SelectItem>
-                <SelectItem value="resolved">{{ i18n._('Resolved') }}</SelectItem>
+                <SelectItem value="open">{{ t({ message: 'Open' }) }}</SelectItem>
+                <SelectItem value="waiting">{{ t({ message: 'Waiting' }) }}</SelectItem>
+                <SelectItem value="resolved">{{ t({ message: 'Resolved' }) }}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -36,6 +36,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import {
   FormControl,
   FormField,
@@ -52,4 +54,8 @@ import {
   SelectTrigger,
   SelectValue
 } from '@shared-ui/components/ui/select'
+
+const { t } = useLingui()
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+
 </script>

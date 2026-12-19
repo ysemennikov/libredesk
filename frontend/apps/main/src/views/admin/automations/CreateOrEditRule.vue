@@ -18,7 +18,7 @@
                   <Checkbox :checked="value" @update:checked="handleChange" />
                 </FormControl>
                 <div class="space-y-1 leading-none">
-                  <FormLabel class="text-foreground"> {{ i18n._('Enabled') }} </FormLabel>
+                  <FormLabel class="text-foreground"> {{ t({ message: 'Enabled' }) }} </FormLabel>
                   <FormMessage />
                 </div>
               </FormItem>
@@ -27,7 +27,7 @@
             <FormGrid>
               <FormField v-slot="{ field }" name="name">
                 <FormItem>
-                  <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+                  <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
                   <FormControl>
                     <Input type="text" placeholder="" v-bind="field" @keydown.enter.prevent />
                   </FormControl>
@@ -37,7 +37,7 @@
 
               <FormField v-slot="{ field }" name="description">
                 <FormItem>
-                  <FormLabel>{{ i18n.ngettext('Description', 'Descriptions', 1) }}</FormLabel>
+                  <FormLabel>{{ t(descriptionMessage, { count: 1 }) }}</FormLabel>
                   <FormControl>
                     <Input type="text" placeholder="" v-bind="field" @keydown.enter.prevent />
                   </FormControl>
@@ -48,22 +48,22 @@
 
             <FormField v-slot="{ componentField, handleInput }" name="type">
               <FormItem class="max-w-xl">
-                <FormLabel>{{ i18n.ngettext('Type', 'Types', 1) }}</FormLabel>
+                <FormLabel>{{ t(typeMessage, { count: 1 }) }}</FormLabel>
                 <FormControl>
                   <Select v-bind="componentField" @update:modelValue="handleInput">
                     <SelectTrigger>
-                      <SelectValue :placeholder="i18n._('Select type')" />
+                      <SelectValue :placeholder="t({ message: 'Select type' })" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
                         <SelectItem value="new_conversation">
-                          {{ i18n._('New conversation') }}
+                          {{ t({ message: 'New conversation' }) }}
                         </SelectItem>
                         <SelectItem value="conversation_update">
-                          {{ i18n._('Conversation update') }}
+                          {{ t({ message: 'Conversation update' }) }}
                         </SelectItem>
                         <SelectItem value="time_trigger">
-                          {{ i18n._('Time triggers') }}
+                          {{ t({ message: 'Time triggers' }) }}
                         </SelectItem>
                       </SelectGroup>
                     </SelectContent>
@@ -76,18 +76,18 @@
             <div :class="{ hidden: form.values.type !== 'conversation_update' }">
               <FormField v-slot="{ componentField, handleChange }" name="events">
                 <FormItem>
-                  <FormLabel>{{ i18n.ngettext('Event', 'Events', 2) }}</FormLabel>
+                  <FormLabel>{{ t(eventMessage, { count: 2 }) }}</FormLabel>
                   <FormControl>
                     <SelectTag
                       v-model="componentField.modelValue"
                       @update:modelValue="handleChange"
                       :items="conversationEventOptions"
-                      :placeholder="i18n._('Select events')"
+                      :placeholder="t({ message: 'Select events' })"
                     >
                     </SelectTag>
                   </FormControl>
                   <FormDescription>{{
-                    i18n._('Evaluate rule on these events.')
+                    t({ message: 'Evaluate rule on these events.' })
                   }}</FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -96,7 +96,7 @@
           </div>
 
           <h4 class="ui-heading">
-            {{ i18n._('Match these rules') }}
+            {{ t({ message: 'Match these rules' }) }}
           </h4>
 
           <RuleBox
@@ -116,14 +116,14 @@
                 :variant="groupOperator === 'AND' ? 'default' : 'outline'"
                 @click.prevent="toggleGroupOperator('AND')"
               >
-                {{ i18n._('AND') }}
+                {{ t({ message: 'AND' }) }}
               </Button>
               <Button
                 type="button"
                 :variant="groupOperator === 'OR' ? 'default' : 'outline'"
                 @click.prevent="toggleGroupOperator('OR')"
               >
-                {{ i18n._('OR') }}
+                {{ t({ message: 'OR' }) }}
               </Button>
             </div>
           </div>
@@ -138,7 +138,7 @@
             :groupIndex="1"
           />
           <h4 class="ui-heading mt-2">
-            {{ i18n._('Perform these actions') }}
+            {{ t({ message: 'Perform these actions' }) }}
           </h4>
 
           <ActionBox
@@ -148,7 +148,7 @@
             @remove-action="handleRemoveAction"
           />
           <Button type="submit" :isLoading="isLoading">{{
-            isNewForm ? i18n._('Create') : i18n._('Save')
+            isNewForm ? t({ message: 'Create' }) : t({ message: 'Save' })
           }}</Button>
         </div>
       </form>
@@ -157,6 +157,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { onMounted, ref, computed } from 'vue'
 import { Input } from '@shared-ui/components/ui/input'
@@ -175,7 +176,7 @@ import { SelectTag } from '@shared-ui/components/ui/select'
 import { OPERATOR, FIELD_TYPE, AUTOMATION_ACTIONS_WITHOUT_VALUE } from '@main/constants/filterConfig'
 import { hoursToGoDuration, isSignedGoDuration } from '@shared-ui/utils/string'
 import { useConversationFilters } from '@/composables/useConversationFilters'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   Select,
   SelectContent,
@@ -197,8 +198,14 @@ import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
 import { useRoute } from 'vue-router'
 import { useRouter } from 'vue-router'
 
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const descriptionMessage = msg({ message: '{count, plural, one {Description} other {Descriptions}}' })
+const typeMessage = msg({ message: '{count, plural, one {Type} other {Types}}' })
+const eventMessage = msg({ message: '{count, plural, one {Event} other {Events}}' })
+
 const isLoading = ref(false)
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const route = useRoute()
 const router = useRouter()
 const emitter = useEmitter()
@@ -228,27 +235,27 @@ const rule = ref({
 
 const conversationEventOptions = [
   {
-    label: i18n._('Agent assigned'),
+    label: i18n._(msg({ message: 'Agent assigned' })),
     value: 'conversation.user.assigned'
   },
   {
-    label: i18n._('Team assigned'),
+    label: i18n._(msg({ message: 'Team assigned' })),
     value: 'conversation.team.assigned'
   },
-  { label: i18n._('Priority change'), value: 'conversation.priority.change' },
-  { label: i18n._('Status change'), value: 'conversation.status.change' },
-  { label: i18n._('Outgoing message'), value: 'conversation.message.outgoing' },
-  { label: i18n._('Incoming message'), value: 'conversation.message.incoming' },
-  { label: i18n._('Tags changed'), value: 'conversation.tags.change' },
+  { label: i18n._(msg({ message: 'Priority change' })), value: 'conversation.priority.change' },
+  { label: i18n._(msg({ message: 'Status change' })), value: 'conversation.status.change' },
+  { label: i18n._(msg({ message: 'Outgoing message' })), value: 'conversation.message.outgoing' },
+  { label: i18n._(msg({ message: 'Incoming message' })), value: 'conversation.message.incoming' },
+  { label: i18n._(msg({ message: 'Tags changed' })), value: 'conversation.tags.change' },
   {
-    label: i18n._('Conversation custom attributes changed'),
+    label: i18n._(msg({ message: 'Conversation custom attributes changed' })),
     value: 'conversation.custom_attributes.change'
   },
   {
-    label: i18n._('Contact custom attributes changed'),
+    label: i18n._(msg({ message: 'Contact custom attributes changed' })),
     value: 'conversation.contact.custom_attributes.change'
   },
-  { label: i18n._('CSAT submitted'), value: 'conversation.csat.submitted' }
+  { label: i18n._(msg({ message: 'CSAT submitted' })), value: 'conversation.csat.submitted' }
 ]
 
 const props = defineProps({
@@ -259,8 +266,8 @@ const props = defineProps({
 })
 
 const breadcrumbPageLabel = () => {
-  if (props.id > 0) return i18n._('Edit rule')
-  return i18n._('New rule')
+  if (props.id > 0) return i18n._(msg({ message: 'Edit rule' }))
+  return i18n._(msg({ message: 'New rule' }))
 }
 
 const isNewForm = computed(() => {
@@ -268,7 +275,7 @@ const isNewForm = computed(() => {
 })
 
 const breadcrumbLinks = [
-  { path: 'automation-list', label: i18n._('{count, plural, one {Automation} other {Automations}}') },
+  { path: 'automation-list', label: i18n._(msg({ message: '{count, plural, one {Automation} other {Automations}}' }), { count: 1 }) },
   { path: '', label: breadcrumbPageLabel() }
 ]
 
@@ -366,7 +373,7 @@ const handleSave = async (values) => {
       router.push({ name: 'automation-list' })
     }
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -386,35 +393,35 @@ const isDurationCondition = (condition) =>
 const getRulesValidationError = () => {
   // Must have groups.
   if (rule.value.rules[0].groups.length == 0) {
-    return i18n._('Please add at least one condition.')
+    return i18n._(msg({ message: 'Please add at least one condition.' }))
   }
 
   // At least one group should have at least one rule.
   const group1HasRules = rule.value.rules[0].groups[0].rules.length > 0
   const group2HasRules = rule.value.rules[0].groups[1].rules.length > 0
   if (!group1HasRules && !group2HasRules) {
-    return i18n._('Please add at least one condition.')
+    return i18n._(msg({ message: 'Please add at least one condition.' }))
   }
 
   // For both groups, each rule should have field, operator, and value.
   for (const group of rule.value.rules[0].groups) {
     for (const rule of group.rules) {
       if (!rule.field) {
-        return i18n._('Please select a field for all conditions.')
+        return i18n._(msg({ message: 'Please select a field for all conditions.' }))
       }
       if (!rule.operator) {
-        return i18n._('Please select an operator for all conditions.')
+        return i18n._(msg({ message: 'Please select an operator for all conditions.' }))
       }
       // For 'set' and 'not set' operator, value is not required.
       if (rule.operator !== OPERATOR.SET && rule.operator !== OPERATOR.NOT_SET && !rule.value) {
-        return i18n._('Please set a value for all conditions.')
+        return i18n._(msg({ message: 'Please set a value for all conditions.' }))
       }
       if (
         isDurationCondition(rule) &&
         ![OPERATOR.SET, OPERATOR.NOT_SET].includes(rule.operator) &&
         !isSignedGoDuration(rule.value)
       ) {
-        return i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).')
+        return i18n._(msg({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' }))
       }
       if (
         rule.field === 'tags' &&
@@ -422,20 +429,20 @@ const getRulesValidationError = () => {
         ![OPERATOR.SET, OPERATOR.NOT_SET].includes(rule.operator) &&
         rule.value === '[]'
       ) {
-        return i18n._('Please set a value for all conditions.')
+        return i18n._(msg({ message: 'Please set a value for all conditions.' }))
       }
     }
   }
 
   // Must have at least one action.
   if (rule.value.rules[0].actions.length == 0) {
-    return i18n._('Please add at least one action.')
+    return i18n._(msg({ message: 'Please add at least one action.' }))
   }
 
   // Make sure each action has a type and value.
   for (const action of rule.value.rules[0].actions) {
     if (!action.type) {
-      return i18n._('Please select a type for all actions.')
+      return i18n._(msg({ message: 'Please select a type for all actions.' }))
     }
 
     if (AUTOMATION_ACTIONS_WITHOUT_VALUE.includes(action.type)) continue
@@ -443,27 +450,27 @@ const getRulesValidationError = () => {
     // Notify uses its own fields instead of value.
     if (action.type === 'notify') {
       if (!action.subject?.trim() || !action.message?.trim() || !action.recipients?.length) {
-        return i18n._('Please set a value for all actions.')
+        return i18n._(msg({ message: 'Please set a value for all actions.' }))
       }
       continue
     }
 
     // Empty array, no value selected.
     if (action.value.length === 0) {
-      return i18n._('Please set a value for all actions.')
+      return i18n._(msg({ message: 'Please set a value for all actions.' }))
     }
 
     if (
       ['set_contact_custom_attribute', 'set_conversation_custom_attribute'].includes(action.type) &&
       action.value.length !== 2
     ) {
-      return i18n._('Please set a value for all actions.')
+      return i18n._(msg({ message: 'Please set a value for all actions.' }))
     }
 
     // Check if all values are present.
     for (const key in action.value) {
       if (!action.value[key]) {
-        return i18n._('Please set a value for all actions.')
+        return i18n._(msg({ message: 'Please set a value for all actions.' }))
       }
     }
   }

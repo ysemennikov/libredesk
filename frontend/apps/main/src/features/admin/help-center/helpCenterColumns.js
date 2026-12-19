@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -8,7 +9,7 @@ import HelpCenterDropdown from './HelpCenterDropdown.vue'
 export const createHelpCenterColumns = (i18n, { onOpen, onEdit, onDelete, onToggle } = {}) => [
   {
     accessorKey: 'name',
-    header: () => h('div', null, i18n._('{count, plural, one {Name} other {Names}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 })),
     cell: ({ row }) =>
       h(
         'div',
@@ -26,7 +27,7 @@ export const createHelpCenterColumns = (i18n, { onOpen, onEdit, onDelete, onTogg
   },
   {
     accessorKey: 'slug',
-    header: () => h('div', null, i18n._('{count, plural, one {Slug} other {Slugs}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Slug} other {Slugs}}' }), { count: 1 })),
     cell: ({ row }) =>
       h(
         'div',
@@ -38,13 +39,13 @@ export const createHelpCenterColumns = (i18n, { onOpen, onEdit, onDelete, onTogg
     accessorKey: 'is_active',
     meta: { compact: true },
     enableGlobalFilter: false,
-    header: () => h('div', null, i18n._('{count, plural, one {Status} other {Statuses}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 })),
     cell: ({ row }) =>
       h(
         'div',
         null,
         h(Badge, { variant: row.getValue('is_active') ? 'success' : 'secondary' }, () =>
-          row.getValue('is_active') ? i18n._('Active') : i18n._('Paused')
+          row.getValue('is_active') ? i18n._(msg({ message: 'Active' })) : i18n._(msg({ message: 'Paused' }))
         )
       )
   },
@@ -52,7 +53,7 @@ export const createHelpCenterColumns = (i18n, { onOpen, onEdit, onDelete, onTogg
     accessorKey: 'updated_at',
     meta: { compact: true },
     enableGlobalFilter: false,
-    header: () => h('div', null, i18n._('Updated at')),
+    header: () => h('div', null, i18n._(msg({ message: 'Updated at' }))),
     cell: ({ row }) =>
       h(TableDate, { value: row.getValue('updated_at') })
   },

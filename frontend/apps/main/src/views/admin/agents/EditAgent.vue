@@ -13,6 +13,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref } from 'vue'
 import api from '@/api'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
@@ -21,19 +22,19 @@ import { handleHTTPError } from '@shared-ui/utils/http.js'
 import AgentForm from '@/features/admin/agents/AgentForm.vue'
 import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
 import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 const user = ref({})
-const i18n = useI18n()
+const i18n = useLingui()
 const isLoading = ref(false)
 const formLoading = ref(false)
 const emitter = useEmitter()
 
 const breadcrumbLinks = [
-  { path: 'agent-list', label: i18n._('{count, plural, one {Agent} other {Agents}}', 2) },
+  { path: 'agent-list', label: i18n._(msg({ message: '{count, plural, one {Agent} other {Agents}}' }), { count: 2 }) },
   {
     path: '',
-    label: i18n._('Edit agent')
+    label: i18n._(msg({ message: 'Edit agent' }))
   }
 ]
 
@@ -46,7 +47,7 @@ const updateUser = async (payload) => {
     formLoading.value = true
     await api.updateUser(user.value.id, payload)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

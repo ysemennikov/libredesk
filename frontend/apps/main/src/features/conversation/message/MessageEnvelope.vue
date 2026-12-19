@@ -15,11 +15,11 @@
               class="inline-flex items-center gap-1 rounded text-left text-warning-600 underline decoration-warning/40 underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <TriangleAlert class="size-3.5 shrink-0" aria-hidden="true" />
-              {{ i18n._('sent by {address}', { address: message.meta?.from?.join(', ') }) }}
+              {{ t({ message: 'sent by {address}' }, { address: message.meta?.from?.join(', ') }) }}
             </button>
           </TooltipTrigger>
           <TooltipContent side="top" align="start" class="max-w-72 text-xs leading-relaxed">
-            {{ i18n._('The contact address comes from {header}, which anyone can set. Verify the sender before sharing sensitive information.', { header: senderHeader }) }}
+            {{ t({ message: 'The contact address comes from {header}, which anyone can set. Verify the sender before sharing sensitive information.' }, { header: senderHeader }) }}
           </TooltipContent>
         </Tooltip>
       </p>
@@ -40,9 +40,12 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { computed } from 'vue'
 import { TriangleAlert } from 'lucide-vue-next'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
+
+const { t } = useLingui()
 
 const props = defineProps({
   message: {

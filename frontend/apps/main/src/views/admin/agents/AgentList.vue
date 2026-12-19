@@ -15,12 +15,12 @@
               <div>Bob,Test,bob@example.com,"Agent,Admin",Support</div>
             </div>
             <p class="text-xs mt-2 text-muted-foreground">
-              {{ i18n._('Roles and teams must match exactly (case-sensitive)') }}
+              {{ t({ message: 'Roles and teams must match exactly (case-sensitive)' }) }}
             </p>
           </template>
         </Importer>
         <router-link :to="{ name: 'new-agent' }">
-          <Button>{{ i18n._('New agent') }}</Button>
+          <Button>{{ t({ message: 'New agent' }) }}</Button>
         </router-link>
       </template>
     </AdminToolbar>
@@ -47,13 +47,14 @@ import { handleHTTPError } from '@shared-ui/utils/http.js'
 import LoadingOverlay from '@/components/layout/LoadingOverlay.vue'
 import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import Importer from '@/components/importer/Importer.vue'
 import api from '@/api'
 
 const isLoading = ref(false)
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const data = ref([])
 const emitter = useEmitter()
 

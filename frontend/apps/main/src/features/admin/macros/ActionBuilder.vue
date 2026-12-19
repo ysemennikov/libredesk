@@ -6,7 +6,7 @@
       class="text-center py-12 px-6 border-2 border-dashed border-muted rounded-lg"
     >
       <h3 class="ui-heading mb-2">
-        {{ i18n._('No actions') }}
+        {{ t({ message: 'No actions' }) }}
       </h3>
       <Button
         type="button"
@@ -31,7 +31,7 @@
               <div class="flex flex-col sm:flex-row gap-4">
                 <div class="flex-1 max-w-xs">
                   <label class="block text-sm font-medium mb-2">{{
-                    i18n._('Action type')
+                    t({ message: 'Action type' })
                   }}</label>
                   <Select
                     v-model="action.type"
@@ -59,7 +59,7 @@
                   v-if="action.type && config.actions[action.type]?.type === 'select'"
                   class="flex-1 max-w-xs"
                 >
-                  <label class="block text-sm font-medium mb-2">{{ i18n.ngettext('Value', 'Values', 1) }}</label>
+                  <label class="block text-sm font-medium mb-2">{{ t(valueMessage, { count: 1 }) }}</label>
 
                   <SelectAgentCombobox
                     v-if="action.type === 'assign_user'"
@@ -88,7 +88,7 @@
                 v-if="action.type && config.actions[action.type]?.type === 'tag'"
                 class="max-w-md"
               >
-                <label class="block text-sm font-medium mb-2">{{ i18n.ngettext('Tag', 'Tags', 1) }}</label>
+                <label class="block text-sm font-medium mb-2">{{ t(tagMessage, { count: 1 }) }}</label>
                 <SelectTagCombobox multiple v-model="action.value" />
               </div>
             </div>
@@ -116,6 +116,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import { Button } from '@shared-ui/components/ui/button'
 import { Plus } from 'lucide-vue-next'
 import {
@@ -132,6 +134,10 @@ import SelectAgentCombobox from '@main/components/combobox/SelectAgentCombobox.v
 import SelectTeamCombobox from '@main/components/combobox/SelectTeamCombobox.vue'
 import SelectTagCombobox from '@main/components/combobox/SelectTagCombobox.vue'
 
+const { t } = useLingui()
+const valueMessage = msg({ message: '{count, plural, one {Value} other {Values}}' })
+const tagMessage = msg({ message: '{count, plural, one {Tag} other {Tags}}' })
+
 const model = defineModel('actions', {
   type: Array,
   required: true,
@@ -144,7 +150,6 @@ defineProps({
     required: true
   }
 })
-
 
 const updateField = (value, index) => {
   const newModel = [...model.value]

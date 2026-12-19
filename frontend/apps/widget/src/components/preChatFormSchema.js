@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import { z } from 'zod'
 import { countryCodeKey, phoneNumberSchema, countryCodeSchema } from '@shared-ui/utils/phone.js'
 
@@ -27,8 +28,8 @@ export const createPreChatFormSchema = (i18n, fields = []) => {
         case 'email':
           fieldSchema = z
             .string()
-            .max(254, { message: i18n._('Must be at most {max} characters', { max: 254 }) })
-            .email({ message: i18n._('Invalid email address') })
+            .max(254, { message: i18n._(msg({ message: 'Must be at most {max} characters' }), { max: 254 }) })
+            .email({ message: i18n._(msg({ message: 'Invalid email address' })) })
           break
 
         case 'number': {
@@ -37,14 +38,14 @@ export const createPreChatFormSchema = (i18n, fields = []) => {
             schemaFields[field.key] = z.preprocess(
               emptyToUndefined,
               z.number({
-                required_error: i18n._('{name} Required'),
-                invalid_type_error: i18n._('Invalid')
+                required_error: i18n._(msg({ message: 'Required' })),
+                invalid_type_error: i18n._(msg({ message: 'Invalid' }))
               })
             )
           } else {
             schemaFields[field.key] = z.preprocess(
               emptyToUndefined,
-              z.number({ invalid_type_error: i18n._('Invalid') }).optional()
+              z.number({ invalid_type_error: i18n._(msg({ message: 'Invalid' })) }).optional()
             )
           }
           return
@@ -56,7 +57,7 @@ export const createPreChatFormSchema = (i18n, fields = []) => {
 
         case 'date':
           fieldSchema = z.string().regex(/^(\d{4}-\d{2}-\d{2}|)$/, {
-            message: i18n._('Invalid')
+            message: i18n._(msg({ message: 'Invalid' }))
           })
           break
 
@@ -64,15 +65,15 @@ export const createPreChatFormSchema = (i18n, fields = []) => {
           if (field.required) {
             schemaFields[field.key] = z
               .string()
-              .max(1000, { message: i18n._('Must be at most {max} characters', { max: 1000 }) })
-              .min(1, { message: i18n._('{name} Required') })
-              .url({ message: i18n._('Invalid URL') })
+              .max(1000, { message: i18n._(msg({ message: 'Must be at most {max} characters' }), { max: 1000 }) })
+              .min(1, { message: i18n._(msg({ message: 'Required' })) })
+              .url({ message: i18n._(msg({ message: 'Invalid URL' })) })
           } else {
             schemaFields[field.key] = z
               .string()
-              .max(1000, { message: i18n._('Must be at most {max} characters', { max: 1000 }) })
+              .max(1000, { message: i18n._(msg({ message: 'Must be at most {max} characters' }), { max: 1000 }) })
               .refine((val) => val === '' || z.string().url().safeParse(val).success, {
-                message: i18n._('Invalid URL')
+                message: i18n._(msg({ message: 'Invalid URL' }))
               })
               .optional()
           }
@@ -83,14 +84,14 @@ export const createPreChatFormSchema = (i18n, fields = []) => {
         default: {
           const max = field.key === 'name' ? 128 : 1000
           fieldSchema = z.string().max(max, {
-            message: i18n._('Must be at most {max} characters', { max })
+            message: i18n._(msg({ message: 'Must be at most {max} characters' }), { max })
           })
         }
       }
       
       if (field.required && field.type !== 'checkbox') {
         fieldSchema = fieldSchema.min(1, {
-          message: i18n._('{name} Required')
+          message: i18n._(msg({ message: 'Required' }))
         })
       } else if (field.type !== 'checkbox') {
         fieldSchema = fieldSchema.or(z.literal('')).optional()

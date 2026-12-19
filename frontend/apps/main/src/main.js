@@ -1,3 +1,4 @@
+import { createLingui } from '@lingui/vue'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { initI18n } from './i18n'
@@ -48,7 +49,7 @@ async function initApp () {
   app.config.globalProperties.emitter = emitter
 
   app.use(router)
-  app.use(i18n)
+  app.use(createLingui({ i18n }))
   app.mount('#app')
 }
 

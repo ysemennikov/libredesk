@@ -6,13 +6,13 @@
           <template #actions>
             <Dialog v-model:open="dialogOpen">
               <DialogTrigger as-child @click="newPrompt">
-                <Button>{{ i18n._('New editor prompt') }}</Button>
+                <Button>{{ t({ message: 'New editor prompt' }) }}</Button>
               </DialogTrigger>
               <DialogContent class="sm:max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>
                     {{
-                      isEditing ? i18n._('Edit editor prompt') : i18n._('New editor prompt')
+                      isEditing ? t({ message: 'Edit editor prompt' }) : t({ message: 'New editor prompt' })
                     }}
                   </DialogTitle>
                 </DialogHeader>
@@ -36,12 +36,13 @@
     </template>
 
     <template #help>
-      <p>{{ i18n._('Editor prompts are the AI actions agents can run on their draft from the reply box, such as fixing grammar or changing tone.') }}</p>
+      <p>{{ t({ message: 'Editor prompts are the AI actions agents can run on their draft from the reply box, such as fixing grammar or changing tone.' }) }}</p>
     </template>
   </AdminSplitLayout>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 
 import { ref, onMounted, onUnmounted } from 'vue'
@@ -62,12 +63,13 @@ import { createEditorPromptColumns } from '@/features/admin/ai/editorPromptColum
 import { useEmitter } from '@/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
 import { useAiPromptStore } from '@main/stores/aiPrompt'
 
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const aiPromptStore = useAiPromptStore()
 const { prompts } = storeToRefs(aiPromptStore)
@@ -139,7 +141,7 @@ const submitPrompt = async (values) => {
     dialogOpen.value = false
     await refreshPrompts()
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

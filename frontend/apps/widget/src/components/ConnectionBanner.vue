@@ -1,34 +1,36 @@
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useOnline } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { useWidgetStore } from '@widget/store/widget.js'
 import BaseBanner from '@shared-ui/components/BaseBanner.vue'
 
-const i18n = useI18n()
+const i18n = useLingui()
+
 const isOnline = useOnline()
 const { connectionFailed, connecting, connected } = storeToRefs(useWidgetStore())
 
 const banner = computed(() => {
   if (!isOnline.value)
     return {
-      text: i18n._('No internet connection'),
+      text: i18n._(msg({ message: 'No internet connection' })),
       colorClass: 'bg-warning text-warning-foreground'
     }
   if (connectionFailed.value)
     return {
-      text: i18n._('Connection failed. Please refresh.'),
+      text: i18n._(msg({ message: 'Connection failed. Please refresh.' })),
       colorClass: 'bg-destructive text-destructive-foreground'
     }
   if (connected.value)
     return {
-      text: i18n._('Connected'),
+      text: i18n._(msg({ message: 'Connected' })),
       colorClass: 'bg-success text-success-foreground'
     }
   if (connecting.value)
     return {
-      text: i18n._('Connecting...'),
+      text: i18n._(msg({ message: 'Connecting...' })),
       colorClass: 'bg-warning text-warning-foreground'
     }
   return null

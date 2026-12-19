@@ -6,7 +6,7 @@ import {
   normalizePrechatConfig
 } from './livechatFormSchema'
 
-const mockI18n = { _: (key, params) => `${key} ${JSON.stringify(params || {})}` }
+const mockI18n = { _: (key, params) => `${key.message} ${JSON.stringify(params || {})}` }
 const schema = createFormSchema(mockI18n)
 
 const validBranding = {

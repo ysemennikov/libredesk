@@ -5,11 +5,11 @@
         <FormControl>
           <div class="flex items-center space-x-2">
             <Checkbox
-              :aria-label="i18n._('Active')"
+              :aria-label="t({ message: 'Active' })"
               :checked="value"
               @update:checked="handleChange"
             />
-            <Label>{{ i18n._('Active') }}</Label>
+            <Label>{{ t({ message: 'Active' }) }}</Label>
           </div>
         </FormControl>
         <FormMessage />
@@ -19,11 +19,11 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="name">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+          <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input
               type="text"
-              :placeholder="i18n._('My App')"
+              :placeholder="t({ message: 'My App' })"
               v-bind="componentField"
             />
           </FormControl>
@@ -33,7 +33,7 @@
 
       <FormField v-slot="{ componentField }" name="url_template">
         <FormItem>
-          <FormLabel>{{ i18n._('URL template') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'URL template' }) }}</FormLabel>
           <FormControl>
             <Input
               type="text"
@@ -41,7 +41,7 @@
               v-bind="componentField"
             />
           </FormControl>
-          <FormDescription>{{ i18n._(literalExampleMessage1) }}</FormDescription>
+          <FormDescription>{{ t(literalExampleMessage1) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -50,22 +50,22 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="secret">
         <FormItem>
-          <FormLabel>{{ i18n.pgettext('Context link encryption key', 'Secret') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Secret', context: 'Context link encryption key' }) }}</FormLabel>
           <FormControl>
             <Input type="password" v-bind="componentField" />
           </FormControl>
-          <FormDescription>{{ i18n._(literalExampleMessage2) }}</FormDescription>
+          <FormDescription>{{ t(literalExampleMessage2) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="token_expiry_seconds">
         <FormItem>
-          <FormLabel>{{ i18n._('Token expiry (seconds)') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Token expiry (seconds)' }) }}</FormLabel>
           <FormControl>
             <Input type="number" v-bind="componentField" />
           </FormControl>
-          <FormDescription>{{ i18n._('The external app should reject tokens older than this. Included as \'\'exp\'\' (expiry timestamp) inside the encrypted token.') }}</FormDescription>
+          <FormDescription>{{ t({ message: 'The external app should reject tokens older than this. Included as \'\'exp\'\' (expiry timestamp) inside the encrypted token.' }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -78,14 +78,15 @@
 <script setup>
 import { defineMessage as msg } from '@lingui/core/macro'
 
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+
 const literalExampleMessage1 = msg({ message: '\'{{token}}\' is a base64-encoded AES-256-GCM encrypted blob containing all contact and agent fields (requires secret). Individual variables like \'{{email}}\', \'{{phone}}\', \'{{external_user_id}}\', \'{{contact_id}}\', \'{{first_name}}\', \'{{last_name}}\', \'{{conversation_uuid}}\' are passed as plain text.' })
 const literalExampleMessage2 = msg({ message: 'A 32-character key shared between Libredesk and the external app. Used to encrypt the \'{{token}}\' so only the external app can read the contact details. Not needed if you only use plain variables like \'{{email}}\'.' })
-
 
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { Checkbox } from '@shared-ui/components/ui/checkbox'
 import { Label } from '@shared-ui/components/ui/label'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   FormControl,
   FormField,
@@ -106,5 +107,5 @@ defineProps({
   }
 })
 
-const i18n = useI18n()
+const { t } = useLingui()
 </script>

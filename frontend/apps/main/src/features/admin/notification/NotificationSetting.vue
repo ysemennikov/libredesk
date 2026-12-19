@@ -7,17 +7,18 @@
     </template>
 
     <template #help>
-      <p>{{ i18n._('Configure SMTP server settings for sending email notifications to team members.') }}</p>
-      <p>{{ i18n._('Once configured, teammates receive automated alerts for conversation assignments, SLA breaches, and other important events.') }}</p>
+      <p>{{ t({ message: 'Configure SMTP server settings for sending email notifications to team members.' }) }}</p>
+      <p>{{ t({ message: 'Once configured, teammates receive automated alerts for conversation assignments, SLA breaches, and other important events.' }) }}</p>
     </template>
   </AdminSplitLayout>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, onMounted } from 'vue'
 import api from '@main/api'
 import AdminSplitLayout from '@main/layouts/admin/AdminSplitLayout.vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import NotificationsForm from './NotificationSettingForm.vue'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { useEmitter } from '@main/composables/useEmitter'
@@ -26,7 +27,8 @@ import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import { useAppSettingsStore } from '@main/stores/appSettings'
 
 const initialValues = ref({})
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const isLoading = ref(false)
 const emitter = useEmitter()
 const appSettingsStore = useAppSettingsStore()
@@ -67,7 +69,7 @@ const submitForm = async (values) => {
     )
     await api.updateEmailNotificationSettings(updatedValues)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Settings updated successfully, Please restart the app for changes to take effect.')
+      description: i18n._(msg({ message: 'Settings updated successfully, Please restart the app for changes to take effect.' }))
     })
     await getNotificationSettings()
     appSettingsStore.fetchSettings()

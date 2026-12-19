@@ -2,7 +2,7 @@
   <form @submit="onSubmit" novalidate class="team-form space-y-6">
     <FormField name="emoji" v-slot="{ componentField }">
       <FormItem ref="emojiPickerContainer" class="relative w-20">
-        <FormLabel>{{ i18n._('Emoji') }}</FormLabel>
+        <FormLabel>{{ t({ message: 'Emoji' }) }}</FormLabel>
         <FormControl>
           <Button
             type="button"
@@ -26,7 +26,7 @@
     <FormGrid class="team-settings-grid">
       <FormField v-slot="{ componentField }" name="name">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+          <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" v-bind="componentField" />
           </FormControl>
@@ -35,34 +35,34 @@
       </FormField>
       <FormField v-slot="{ value, handleChange, handleBlur, meta }" name="timezone">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Timezone', 'Timezones', 1) }}</FormLabel>
+          <FormLabel>{{ t(timezoneMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <ComboBox
               :model-value="value"
               :items="timeZoneOptions"
               virtual
               :default-label="value"
-              :placeholder="i18n._('Select timezone')"
+              :placeholder="t({ message: 'Select timezone' })"
               @update:model-value="(v) => handleChange(v, meta.validated)"
               @blur="handleBlur"
             />
           </FormControl>
-          <FormDescription>{{ i18n._('Team\'\'s timezone will be used to calculate SLA.') }}</FormDescription>
+          <FormDescription>{{ t({ message: 'Team\'\'s timezone will be used to calculate SLA.' }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="business_hours_id">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Business hour', 'Business hours', 2) }}</FormLabel>
+          <FormLabel>{{ t(businessHourMessage, { count: 2 }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField">
               <SelectTrigger>
-                <SelectValue :placeholder="i18n._('Select business hours')" />
+                <SelectValue :placeholder="t({ message: 'Select business hours' })" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem :value="0">{{ i18n.pgettext('No business hours', 'None') }}</SelectItem>
+                  <SelectItem :value="0">{{ t({ message: 'None', context: 'No business hours' }) }}</SelectItem>
                   <SelectItem v-for="bh in businessHours" :key="bh.id" :value="bh.id">
                     {{ bh.name }}
                   </SelectItem>
@@ -70,22 +70,22 @@
               </SelectContent>
             </Select>
           </FormControl>
-          <FormDescription>{{ i18n._('Default business hours for the team, will be used to calculate SLA.') }}</FormDescription>
+          <FormDescription>{{ t({ message: 'Default business hours for the team, will be used to calculate SLA.' }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="sla_policy_id">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('SLA policy', 'SLA policies', 1) }}</FormLabel>
+          <FormLabel>{{ t(slaPolicyMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField">
               <SelectTrigger>
-                <SelectValue :placeholder="i18n._('Select policy')" />
+                <SelectValue :placeholder="t({ message: 'Select policy' })" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem :value="0">{{ i18n.pgettext('No SLA policy', 'None') }}</SelectItem>
+                  <SelectItem :value="0">{{ t({ message: 'None', context: 'No SLA policy' }) }}</SelectItem>
                   <SelectItem
                     v-for="sla in slaStore.options"
                     :key="sla.value"
@@ -97,18 +97,18 @@
               </SelectContent>
             </Select>
           </FormControl>
-          <FormDescription>{{ i18n._('SLA policy to be auto applied to conversations, when conversations are assigned to this team.') }}</FormDescription>
+          <FormDescription>{{ t({ message: 'SLA policy to be auto applied to conversations, when conversations are assigned to this team.' }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
 
       <FormField name="conversation_assignment_type" v-slot="{ componentField }">
         <FormItem>
-          <FormLabel>{{ i18n._('Auto assignment type') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Auto assignment type' }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField">
               <SelectTrigger>
-                <SelectValue :placeholder="i18n._('Select an assignment type')" />
+                <SelectValue :placeholder="t({ message: 'Select an assignment type' })" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -119,18 +119,18 @@
               </SelectContent>
             </Select>
           </FormControl>
-          <FormDescription>{{ i18n._('Round robin: Conversations are assigned to team members in a round-robin fashion. Manual: Conversations are to be picked by team members.') }}</FormDescription>
+          <FormDescription>{{ t({ message: 'Round robin: Conversations are assigned to team members in a round-robin fashion. Manual: Conversations are to be picked by team members.' }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="max_auto_assigned_conversations">
         <FormItem>
-          <FormLabel>{{ i18n._('Maximum auto-assigned conversations') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Maximum auto-assigned conversations' }) }}</FormLabel>
           <FormControl>
             <Input type="number" placeholder="0" v-bind="componentField" />
           </FormControl>
-          <FormDescription>{{ i18n._('Maximum number of conversations that can be auto-assigned to an agent. Only conversations in statuses with the "Open" category count toward this limit. Set to 0 for unlimited.') }}</FormDescription>
+          <FormDescription>{{ t({ message: 'Maximum number of conversations that can be auto-assigned to an agent. Only conversations in statuses with the "Open" category count toward this limit. Set to 0 for unlimited.' }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -139,8 +139,8 @@
     <FormField v-slot="{ componentField, handleChange }" name="skip_offline_agents">
       <FormItem>
         <SwitchField
-          :title="i18n._('Skip offline agents')"
-          :description="i18n._('Offline agents are agents with no libredesk tab open. Round robin skips them until they come back online.')"
+          :title="t({ message: 'Skip offline agents' })"
+          :description="t({ message: 'Offline agents are agents with no libredesk tab open. Round robin skips them until they come back online.' })"
           :checked="componentField.modelValue"
           @update:checked="handleChange"
         />
@@ -152,6 +152,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import SwitchField from '@shared-ui/components/SwitchField.vue'
 import { ref, watch, onMounted, computed, defineAsyncComponent } from 'vue'
@@ -184,19 +185,25 @@ import { useSlaStore } from '@main/stores/sla.js'
 import { timeZoneOptions } from '@main/constants/timezones.js'
 import ComboBox from '@shared-ui/components/ui/combobox/ComboBox.vue'
 import api from '@main/api/index.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
+
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const timezoneMessage = msg({ message: '{count, plural, one {Timezone} other {Timezones}}' })
+const businessHourMessage = msg({ message: '{count, plural, one {Business hour} other {Business hours}}' })
+const slaPolicyMessage = msg({ message: '{count, plural, one {SLA policy} other {SLA policies}}' })
 
 const EmojiPicker = defineAsyncComponent(async () => {
   const [mod] = await Promise.all([import('vue-emoji-lite'), import('vue-emoji-lite/style.css')])
   return mod.default
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const slaStore = useSlaStore()
 const assignmentTypes = computed(() => [
-  { value: 'Round robin', label: i18n._('Round robin') },
-  { value: 'Manual', label: i18n._('Manual') }
+  { value: 'Round robin', label: i18n._(msg({ message: 'Round robin' })) },
+  { value: 'Manual', label: i18n._(msg({ message: 'Manual' })) }
 ])
 const businessHours = ref([])
 
@@ -211,7 +218,7 @@ const props = defineProps({
 const submitLabel = computed(() => {
   return (
     props.submitLabel ||
-    (props.isNewForm ? i18n._('Create') : i18n._('Save'))
+    (props.isNewForm ? i18n._(msg({ message: 'Create' })) : i18n._(msg({ message: 'Save' })))
   )
 })
 
@@ -240,12 +247,12 @@ const fetchBusinessHours = async () => {
     const toastPayload =
       error.response.status === 403
         ? {
-            title: i18n._('Unauthorized'),
+            title: i18n._(msg({ message: 'Unauthorized' })),
             variant: 'destructive',
-            description: i18n._('You do not have permission to view business hours.')
+            description: i18n._(msg({ message: 'You do not have permission to view business hours.' }))
           }
         : {
-            title: i18n._('Could not fetch business hours'),
+            title: i18n._(msg({ message: 'Could not fetch business hours' })),
             variant: 'destructive',
             description: handleHTTPError(error).message
           }

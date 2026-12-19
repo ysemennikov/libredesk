@@ -16,8 +16,8 @@
         @pointerdown.capture="pointerOpened = true"
         @keydown.capture="pointerOpened = false"
         @focusout="pointerOpened = false"
-        :placeholder="i18n._('Search')"
-        :clear-label="i18n._('Clear search')"
+        :placeholder="t({ message: 'Search' })"
+        :clear-label="t({ message: 'Clear search' })"
       />
       <slot name="actions" />
     </div>
@@ -25,8 +25,11 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref } from 'vue'
 import SearchInput from '@shared-ui/components/SearchInput.vue'
+
+const { t } = useLingui()
 
 defineProps({ searchable: { type: Boolean, default: false } })
 const search = defineModel('search', { type: String, default: '' })

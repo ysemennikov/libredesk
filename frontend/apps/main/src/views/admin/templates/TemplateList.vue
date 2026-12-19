@@ -6,10 +6,10 @@
           <template #left>
             <TabsList class="w-max justify-start">
               <TabsTrigger value="email_outgoing">
-                {{ i18n._('Outgoing email templates') }}
+                {{ t({ message: 'Outgoing email templates' }) }}
               </TabsTrigger>
               <TabsTrigger value="email_notification">
-                {{ i18n._('Email notification templates') }}
+                {{ t({ message: 'Email notification templates' }) }}
               </TabsTrigger>
             </TabsList>
           </template>
@@ -19,7 +19,7 @@
               @click="navigateToNewTemplate"
               :disabled="templateType !== 'email_outgoing'"
             >
-              {{ i18n._('New template') }}
+              {{ t({ message: 'New template' }) }}
             </Button>
           </template>
         </AdminToolbar>
@@ -61,13 +61,14 @@ import { useEmitter } from '@main/composables/useEmitter'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared-ui/components/ui/tabs'
 import { useStorage } from '@vueuse/core'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import api from '@main/api'
 
 const templateType = useStorage('templateType', 'email_outgoing')
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const templates = ref([])
 const isLoading = ref(false)
 const router = useRouter()

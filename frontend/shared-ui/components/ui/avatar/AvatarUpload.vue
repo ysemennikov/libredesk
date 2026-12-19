@@ -41,7 +41,7 @@
     <Dialog :open="showCropper" @update:open="!$event && closeCropper()">
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle class="text-xl">{{ i18n._('Crop avatar') }}</DialogTitle>
+          <DialogTitle class="text-xl">{{ t({ message: 'Crop avatar' }) }}</DialogTitle>
           <DialogDescription />
         </DialogHeader>
 
@@ -58,9 +58,9 @@
 
         <DialogFooter class="sm:justify-end">
           <Button type="button" variant="secondary" @click="closeCropper">
-            {{ i18n._('Cancel') }}
+            {{ t({ message: 'Cancel' }) }}
           </Button>
-          <Button type="button" @click="applyCrop">{{ i18n._('Save') }}</Button>
+          <Button type="button" @click="applyCrop">{{ t({ message: 'Save' }) }}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -69,7 +69,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Avatar, AvatarImage, AvatarFallback } from '.'
 import { X } from 'lucide-vue-next'
 import VuePictureCropper, { cropper } from 'vue-picture-cropper'
@@ -97,7 +97,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['upload', 'remove'])
-const i18n = useI18n()
+const { t } = useLingui()
 const fileInput = ref(null)
 const showCropper = ref(false)
 const cropSource = ref('')

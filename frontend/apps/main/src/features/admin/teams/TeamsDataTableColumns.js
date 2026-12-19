@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -10,8 +11,8 @@ export const columns = [
   {
     accessorKey: 'name',
     header: function () {
-      const i18n = getI18n().global
-      return h('div', null, i18n._('{count, plural, one {Name} other {Names}}', 1))
+      const i18n = getI18n()
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       const emoji = row.original.emoji
@@ -30,8 +31,8 @@ export const columns = [
     accessorKey: 'created_at',
     meta: { compact: true },
     header: function () {
-      const i18n = getI18n().global
-      return h('div', null, i18n._('Created at'))
+      const i18n = getI18n()
+      return h('div', null, i18n._(msg({ message: 'Created at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('created_at') })
@@ -41,8 +42,8 @@ export const columns = [
     accessorKey: 'updated_at',
     meta: { compact: true },
     header: function () {
-      const i18n = getI18n().global
-      return h('div', null, i18n._('Updated at'))
+      const i18n = getI18n()
+      return h('div', null, i18n._(msg({ message: 'Updated at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('updated_at') })

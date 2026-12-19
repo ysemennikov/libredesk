@@ -1,3 +1,4 @@
+import { defineMessage } from '@lingui/core/macro'
 import * as z from 'zod'
 import { isGoHourMinuteDuration } from '@shared-ui/utils/string'
 
@@ -6,22 +7,22 @@ export const createFormSchema = (i18n) =>
         .object({
             name: z
                 .string()
-                .min(1, { message: i18n._('SLA Policy name should be between 1 and 255 characters') })
-                .max(255, { message: i18n._('SLA Policy name should be between 1 and 255 characters') }),
+                .min(1, { message: i18n._(defineMessage({ message: 'SLA Policy name should be between 1 and 255 characters' })) })
+                .max(255, { message: i18n._(defineMessage({ message: 'SLA Policy name should be between 1 and 255 characters' })) }),
             description: z
                 .string()
-                .max(255, { message: i18n._('SLA Policy description should be between 1 and 255 characters') })
+                .max(255, { message: i18n._(defineMessage({ message: 'SLA Policy description should be between 1 and 255 characters' })) })
                 .nullable()
                 .optional()
                 .transform(v => v ?? ''),
             first_response_time: z.string().nullable().optional().refine(val => !val || isGoHourMinuteDuration(val), {
-                message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).'),
+                message: i18n._(defineMessage({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' })),
             }),
             resolution_time: z.string().nullable().optional().refine(val => !val || isGoHourMinuteDuration(val), {
-                message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).'),
+                message: i18n._(defineMessage({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' })),
             }),
             next_response_time: z.string().nullable().optional().refine(val => !val || isGoHourMinuteDuration(val), {
-                message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).'),
+                message: i18n._(defineMessage({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' })),
             }),
             notifications: z
                 .array(
@@ -34,7 +35,7 @@ export const createFormSchema = (i18n) =>
                             recipients: z
                                 .array(z.string())
                                 .min(1, {
-                                    message: i18n._('Please select at least one recipient')
+                                    message: i18n._(defineMessage({ message: 'Please select at least one recipient' }))
                                 }),
                         })
                         .superRefine((obj, ctx) => {
@@ -42,13 +43,13 @@ export const createFormSchema = (i18n) =>
                                 if (!obj.time_delay || obj.time_delay === '') {
                                     ctx.addIssue({
                                         code: z.ZodIssueCode.custom,
-                                        message: i18n._('{name} Required'),
+                                        message: i18n._(defineMessage({ message: 'Required' })),
                                         path: ['time_delay'],
                                     });
                                 } else if (!isGoHourMinuteDuration(obj.time_delay)) {
                                     ctx.addIssue({
                                         code: z.ZodIssueCode.custom,
-                                        message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).'),
+                                        message: i18n._(defineMessage({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' })),
                                         path: ['time_delay'],
                                     });
                                 }
@@ -63,7 +64,7 @@ export const createFormSchema = (i18n) =>
             const isEmpty = !first_response_time && !resolution_time && !next_response_time
 
             if (isEmpty) {
-                const msg = i18n._('At least one of First Response Time, Next Response Time, or Resolution Time is required.')
+                const msg = i18n._(defineMessage({ message: 'At least one of First Response Time, Next Response Time, or Resolution Time is required.' }))
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
                     path: ['first_response_time'],

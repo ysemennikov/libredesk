@@ -38,16 +38,16 @@
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem @select="setParagraph">
-          <span class="font-normal">{{ i18n._('Paragraph') }}</span>
+          <span class="font-normal">{{ t({ message: 'Paragraph' }) }}</span>
         </DropdownMenuItem>
         <DropdownMenuItem @select="() => setHeading(2)">
-          <span class="text-xl font-bold">{{ i18n._('Heading {level}', { level: 2 }) }}</span>
+          <span class="text-xl font-bold">{{ t({ message: 'Heading {level}' }, { level: 2 }) }}</span>
         </DropdownMenuItem>
         <DropdownMenuItem @select="() => setHeading(3)">
-          <span class="text-base font-semibold">{{ i18n._('Heading {level}', { level: 3 }) }}</span>
+          <span class="text-base font-semibold">{{ t({ message: 'Heading {level}' }, { level: 3 }) }}</span>
         </DropdownMenuItem>
         <DropdownMenuItem @select="() => setHeading(4)">
-          <span class="text-sm font-semibold">{{ i18n._('Heading {level}', { level: 4 }) }}</span>
+          <span class="text-sm font-semibold">{{ t({ message: 'Heading {level}' }, { level: 4 }) }}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -57,14 +57,14 @@
           type="button"
           size="sm"
           variant="ghost"
-          :aria-label="i18n._('Bold')"
+          :aria-label="t({ message: 'Bold' })"
           @click.prevent="editor?.chain().focus().toggleBold().run()"
           :class="{ 'bg-secondary': editor?.isActive('bold') }"
         >
           <Bold size="14" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{{ i18n._('Bold') }}</TooltipContent>
+      <TooltipContent>{{ t({ message: 'Bold' }) }}</TooltipContent>
     </Tooltip>
     <Tooltip>
       <TooltipTrigger as-child>
@@ -72,14 +72,14 @@
           type="button"
           size="sm"
           variant="ghost"
-          :aria-label="i18n._('Italic')"
+          :aria-label="t({ message: 'Italic' })"
           @click.prevent="editor?.chain().focus().toggleItalic().run()"
           :class="{ 'bg-secondary': editor?.isActive('italic') }"
         >
           <Italic size="14" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{{ i18n._('Italic') }}</TooltipContent>
+      <TooltipContent>{{ t({ message: 'Italic' }) }}</TooltipContent>
     </Tooltip>
     <Tooltip>
       <TooltipTrigger as-child>
@@ -87,14 +87,14 @@
           type="button"
           size="sm"
           variant="ghost"
-          :aria-label="i18n._('Strikethrough')"
+          :aria-label="t({ message: 'Strikethrough' })"
           @click.prevent="editor?.chain().focus().toggleStrike().run()"
           :class="{ 'bg-secondary': editor?.isActive('strike') }"
         >
           <Strikethrough size="14" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{{ i18n._('Strikethrough') }}</TooltipContent>
+      <TooltipContent>{{ t({ message: 'Strikethrough' }) }}</TooltipContent>
     </Tooltip>
     <Tooltip>
       <TooltipTrigger as-child>
@@ -102,14 +102,14 @@
           type="button"
           size="sm"
           variant="ghost"
-          :aria-label="i18n._('Underline')"
+          :aria-label="t({ message: 'Underline' })"
           @click.prevent="editor?.chain().focus().toggleUnderline().run()"
           :class="{ 'bg-secondary': editor?.isActive('underline') }"
         >
           <UnderlineIcon size="14" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{{ i18n._('Underline') }}</TooltipContent>
+      <TooltipContent>{{ t({ message: 'Underline' }) }}</TooltipContent>
     </Tooltip>
     <Tooltip>
       <TooltipTrigger as-child>
@@ -117,14 +117,14 @@
           type="button"
           size="sm"
           variant="ghost"
-          :aria-label="i18n._('Bullet list')"
+          :aria-label="t({ message: 'Bullet list' })"
           @click.prevent="editor?.chain().focus().toggleBulletList().run()"
           :class="{ 'bg-secondary': editor?.isActive('bulletList') }"
         >
           <List size="14" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{{ i18n._('Bullet list') }}</TooltipContent>
+      <TooltipContent>{{ t({ message: 'Bullet list' }) }}</TooltipContent>
     </Tooltip>
     <Tooltip>
       <TooltipTrigger as-child>
@@ -132,14 +132,14 @@
           type="button"
           size="sm"
           variant="ghost"
-          :aria-label="i18n._('Numbered list')"
+          :aria-label="t({ message: 'Numbered list' })"
           @click.prevent="editor?.chain().focus().toggleOrderedList().run()"
           :class="{ 'bg-secondary': editor?.isActive('orderedList') }"
         >
           <ListOrdered size="14" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{{ i18n._('Numbered list') }}</TooltipContent>
+      <TooltipContent>{{ t({ message: 'Numbered list' }) }}</TooltipContent>
     </Tooltip>
     <Tooltip>
       <TooltipTrigger as-child>
@@ -147,14 +147,14 @@
           type="button"
           size="sm"
           variant="ghost"
-          :aria-label="i18n.ngettext('Link', 'Links', 1)"
+          :aria-label="t(linkMessage, { count: 1 })"
           @click.prevent="emit('openLink')"
           :class="{ 'bg-secondary': editor?.isActive('link') }"
         >
           <LinkIcon size="14" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{{ i18n.ngettext('Link', 'Links', 1) }}</TooltipContent>
+      <TooltipContent>{{ t(linkMessage, { count: 1 }) }}</TooltipContent>
     </Tooltip>
     <template v-if="showArticleTools">
       <DropdownMenu v-if="editor?.isActive('codeBlock')">
@@ -166,7 +166,7 @@
                 size="sm"
                 variant="ghost"
                 class="bg-secondary flex items-center"
-                :aria-label="i18n._('Code block')"
+                :aria-label="t({ message: 'Code block' })"
               >
                 <Code size="14" />
                 <span class="ml-1 text-xs">{{ getCurrentLanguageLabel() }}</span>
@@ -174,14 +174,14 @@
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent>{{ i18n._('Code block') }}</TooltipContent>
+          <TooltipContent>{{ t({ message: 'Code block' }) }}</TooltipContent>
         </Tooltip>
         <DropdownMenuContent>
           <DropdownMenuItem
             class="text-destructive"
             @select="editor?.chain().focus().toggleCodeBlock().run()"
           >
-            {{ i18n._('Remove') }}
+            {{ t({ message: 'Remove' }) }}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <div class="max-h-64 overflow-y-auto">
@@ -201,13 +201,13 @@
             type="button"
             size="sm"
             variant="ghost"
-            :aria-label="i18n._('Code block')"
+            :aria-label="t({ message: 'Code block' })"
             @click.prevent="editor?.chain().focus().toggleCodeBlock().run()"
           >
             <Code size="14" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Code block') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Code block' }) }}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger as-child>
@@ -215,14 +215,14 @@
             type="button"
             size="sm"
             variant="ghost"
-            :aria-label="i18n._('Quote')"
+            :aria-label="t({ message: 'Quote' })"
             @click.prevent="editor?.chain().focus().toggleBlockquote().run()"
             :class="{ 'bg-secondary': editor?.isActive('blockquote') }"
           >
             <Quote size="14" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Quote') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Quote' }) }}</TooltipContent>
       </Tooltip>
       <Tooltip v-for="a in alignments" :key="a.dir">
         <TooltipTrigger as-child>
@@ -230,69 +230,69 @@
             type="button"
             size="sm"
             variant="ghost"
-            :aria-label="i18n._(a.label)"
+            :aria-label="t(a.label)"
             @click.prevent="editor?.chain().focus().setTextAlign(a.dir).run()"
             :class="{ 'bg-secondary': editor?.isActive({ textAlign: a.dir }) }"
           >
             <component :is="a.icon" size="14" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._(a.label) }}</TooltipContent>
+        <TooltipContent>{{ t(a.label) }}</TooltipContent>
       </Tooltip>
       <DropdownMenu v-if="editor?.isActive('table')">
         <Tooltip>
           <TooltipTrigger as-child>
             <DropdownMenuTrigger as-child>
-              <Button type="button" size="sm" variant="ghost" class="bg-secondary flex items-center" :aria-label="i18n._('Table')">
+              <Button type="button" size="sm" variant="ghost" class="bg-secondary flex items-center" :aria-label="t({ message: 'Table' })">
                 <TableIcon size="14" />
                 <ChevronDown class="w-3 h-3 ml-1" />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent>{{ i18n._('Table') }}</TooltipContent>
+          <TooltipContent>{{ t({ message: 'Table' }) }}</TooltipContent>
         </Tooltip>
         <DropdownMenuContent>
-          <DropdownMenuItem @select="editor?.chain().focus().addRowBefore().run()">{{ i18n._('Add row above') }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().addRowAfter().run()">{{ i18n._('Add row below') }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().addColumnBefore().run()">{{ i18n._('Add column left') }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().addColumnAfter().run()">{{ i18n._('Add column right') }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().deleteRow().run()">{{ i18n._('Delete row') }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().deleteColumn().run()">{{ i18n._('Delete column') }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().toggleHeaderRow().run()">{{ i18n._('Toggle header row') }}</DropdownMenuItem>
-          <DropdownMenuItem class="text-destructive" @select="editor?.chain().focus().deleteTable().run()">{{ i18n._('Delete table') }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().addRowBefore().run()">{{ t({ message: 'Add row above' }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().addRowAfter().run()">{{ t({ message: 'Add row below' }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().addColumnBefore().run()">{{ t({ message: 'Add column left' }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().addColumnAfter().run()">{{ t({ message: 'Add column right' }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().deleteRow().run()">{{ t({ message: 'Delete row' }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().deleteColumn().run()">{{ t({ message: 'Delete column' }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().toggleHeaderRow().run()">{{ t({ message: 'Toggle header row' }) }}</DropdownMenuItem>
+          <DropdownMenuItem class="text-destructive" @select="editor?.chain().focus().deleteTable().run()">{{ t({ message: 'Delete table' }) }}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <Tooltip v-else>
         <TooltipTrigger as-child>
-          <Button type="button" size="sm" variant="ghost" :aria-label="i18n._('Table')" @click.prevent="editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()">
+          <Button type="button" size="sm" variant="ghost" :aria-label="t({ message: 'Table' })" @click.prevent="editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()">
             <TableIcon size="14" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Table') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Table' }) }}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger as-child>
-          <Button type="button" size="sm" variant="ghost" :aria-label="i18n._('Divider')" @click.prevent="editor?.chain().focus().setHorizontalRule().run()">
+          <Button type="button" size="sm" variant="ghost" :aria-label="t({ message: 'Divider' })" @click.prevent="editor?.chain().focus().setHorizontalRule().run()">
             <Minus size="14" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Divider') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Divider' }) }}</TooltipContent>
       </Tooltip>
       <Tooltip v-if="enableInlineImages">
         <TooltipTrigger as-child>
-          <Button type="button" size="sm" variant="ghost" :aria-label="i18n.ngettext('Image', 'Images', 1)" @click.prevent="emit('openImage')">
+          <Button type="button" size="sm" variant="ghost" :aria-label="t(imageMessage, { count: 1 })" @click.prevent="emit('openImage')">
             <ImageIcon size="14" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n.ngettext('Image', 'Images', 1) }}</TooltipContent>
+        <TooltipContent>{{ t(imageMessage, { count: 1 }) }}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger as-child>
-          <Button type="button" size="sm" variant="ghost" :aria-label="i18n._('YouTube video')" @click.prevent="emit('openYoutube')">
+          <Button type="button" size="sm" variant="ghost" :aria-label="t({ message: 'YouTube video' })" @click.prevent="emit('openYoutube')">
             <YoutubeIcon size="14" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('YouTube video') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'YouTube video' }) }}</TooltipContent>
       </Tooltip>
       <DropdownMenu>
         <Tooltip>
@@ -303,7 +303,7 @@
                 size="sm"
                 variant="ghost"
                 class="flex items-center"
-                :aria-label="i18n._('Callout')"
+                :aria-label="t({ message: 'Callout' })"
                 :class="{ 'bg-secondary': editor?.isActive('callout') }"
               >
                 <Info size="14" />
@@ -311,32 +311,33 @@
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent>{{ i18n._('Callout') }}</TooltipContent>
+          <TooltipContent>{{ t({ message: 'Callout' }) }}</TooltipContent>
         </Tooltip>
         <DropdownMenuContent>
           <template v-if="editor?.isActive('callout')">
-            <DropdownMenuItem class="text-destructive" @select="editor?.chain().focus().unsetCallout().run()">{{ i18n._('Remove') }}</DropdownMenuItem>
+            <DropdownMenuItem class="text-destructive" @select="editor?.chain().focus().unsetCallout().run()">{{ t({ message: 'Remove' }) }}</DropdownMenuItem>
             <DropdownMenuSeparator />
           </template>
-          <DropdownMenuItem @select="editor?.chain().focus().toggleCallout('info').run()">{{ i18n._('Info') }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().toggleCallout('success').run()">{{ i18n._('Success') }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().toggleCallout('warning').run()">{{ i18n.ngettext('Warning', 'Warnings', 1) }}</DropdownMenuItem>
-          <DropdownMenuItem @select="editor?.chain().focus().toggleCallout('danger').run()">{{ i18n._('Danger') }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().toggleCallout('info').run()">{{ t({ message: 'Info' }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().toggleCallout('success').run()">{{ t({ message: 'Success' }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().toggleCallout('warning').run()">{{ t(warningMessage, { count: 1 }) }}</DropdownMenuItem>
+          <DropdownMenuItem @select="editor?.chain().focus().toggleCallout('danger').run()">{{ t({ message: 'Danger' }) }}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <Tooltip>
         <TooltipTrigger as-child>
-          <Button type="button" size="sm" variant="ghost" :aria-label="i18n._('Collapsible section')" @click.prevent="editor?.chain().focus().setDetails().run()">
+          <Button type="button" size="sm" variant="ghost" :aria-label="t({ message: 'Collapsible section' })" @click.prevent="editor?.chain().focus().setDetails().run()">
             <ListCollapse size="14" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Collapsible section') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Collapsible section' }) }}</TooltipContent>
       </Tooltip>
     </template>
   </div>
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { defineMessage as msg } from '@lingui/core/macro'
 
 import { ref } from 'vue'
@@ -374,6 +375,11 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
 import { useAiPromptStore } from '@main/stores/aiPrompt'
 import { codeBlockLanguages } from './codeLanguages'
+
+const { t } = useLingui()
+const linkMessage = msg({ message: '{count, plural, one {Link} other {Links}}' })
+const imageMessage = msg({ message: '{count, plural, one {Image} other {Images}}' })
+const warningMessage = msg({ message: '{count, plural, one {Warning} other {Warnings}}' })
 
 const props = defineProps({
   editor: { type: Object, default: null },

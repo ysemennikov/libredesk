@@ -11,7 +11,7 @@
       >
         <Select :model-value="modelValue.field" @update:model-value="onFieldChange">
           <SelectTrigger>
-            <SelectValue :placeholder="i18n._('Select field')" />
+            <SelectValue :placeholder="t({ message: 'Select field' })" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
@@ -37,7 +37,7 @@
           @update:model-value="onOperatorChange"
         >
           <SelectTrigger>
-            <SelectValue :placeholder="i18n._('Select operator')" />
+            <SelectValue :placeholder="t({ message: 'Select operator' })" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
@@ -72,27 +72,27 @@
               v-else-if="fieldType === FIELD_TYPE.MULTI_SELECT"
               v-model="leafValue"
               :items="fieldOptions"
-              :placeholder="i18n._('Select tags')"
+              :placeholder="t({ message: 'Select tags' })"
             />
 
             <SelectAgentCombobox
               v-else-if="fieldEntity === 'agent'"
               v-model="leafValue"
               include-disabled
-              :placeholder="i18n._('Select value')"
+              :placeholder="t({ message: 'Select value' })"
             />
 
             <SelectTeamCombobox
               v-else-if="fieldEntity === 'team'"
               v-model="leafValue"
-              :placeholder="i18n._('Select value')"
+              :placeholder="t({ message: 'Select value' })"
             />
 
             <SelectComboBox
               v-else-if="fieldOptions.length > 0"
               v-model="leafValue"
               :items="fieldOptions"
-              :placeholder="i18n._('Select value')"
+              :placeholder="t({ message: 'Select value' })"
             />
 
             <DateFilterValue
@@ -101,7 +101,7 @@
               :range="modelValue.operator === OPERATOR.BETWEEN"
             />
 
-            <Input v-else v-model="leafValue" :placeholder="i18n.ngettext('Value', 'Values', 1)" type="text" />
+            <Input v-else v-model="leafValue" :placeholder="t(valueMessage, { count: 1 })" type="text" />
           </template>
         </div>
       </div>
@@ -111,6 +111,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, inject, ref, watch, onUnmounted, nextTick } from 'vue'
 import {
   Select,
@@ -121,7 +122,7 @@ import {
   SelectValue
 } from '@shared-ui/components/ui/select'
 import { Input } from '@shared-ui/components/ui/input'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { FIELD_TYPE, OPERATOR, operatorLabel } from '@/constants/filterConfig'
 import CloseButton from '@/components/button/CloseButton.vue'
 import SelectComboBox from '@/components/combobox/SelectCombobox.vue'
@@ -131,6 +132,8 @@ import SelectTagCombobox from '@/components/combobox/SelectTagCombobox.vue'
 import SelectTag from '@shared-ui/components/ui/select/SelectTag.vue'
 import DateFilterValue from '@/components/filter/DateFilterValue.vue'
 
+const valueMessage = msg({ message: '{count, plural, one {Value} other {Values}}' })
+
 const props = defineProps({
   fields: {
     type: Array,
@@ -139,7 +142,8 @@ const props = defineProps({
 })
 const emit = defineEmits(['remove'])
 const modelValue = defineModel('modelValue', { required: true })
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 const fieldConfig = computed(() => props.fields.find((f) => f.field === modelValue.value.field))
 const fieldOptions = computed(() => fieldConfig.value?.options || [])

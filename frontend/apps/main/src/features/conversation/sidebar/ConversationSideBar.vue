@@ -2,7 +2,7 @@
   <Tabs v-model="activeTab" class="flex h-full min-h-0 flex-col" @keydown.capture="copilotPointerOpened = false">
     <div class="flex h-14 shrink-0 items-center border-b border-border px-3">
       <TabsList class="h-full w-full justify-start gap-6 rounded-none bg-transparent p-0">
-        <TabsTrigger value="details" :class="SIDEBAR_TAB_CLASS">{{ i18n._('Details') }}</TabsTrigger>
+        <TabsTrigger value="details" :class="SIDEBAR_TAB_CLASS">{{ t({ message: 'Details' }) }}</TabsTrigger>
         <TabsTrigger value="copilot" :class="SIDEBAR_TAB_CLASS" @pointerdown="copilotPointerOpened = activeTab !== 'copilot'">{{ COPILOT_NAME }}</TabsTrigger>
       </TabsList>
     </div>
@@ -18,14 +18,14 @@
                 variant="ghost"
                 size="icon"
                 class="h-11 w-11 shrink-0 text-muted-foreground hover:text-foreground focus-visible:text-foreground lg:h-7 lg:w-7 [&_svg]:size-3.5"
-                :aria-label="i18n._('Reorder sections')"
+                :aria-label="t({ message: 'Reorder sections' })"
                 :aria-pressed="editingSections"
                 @click="toggleSectionEditor"
               >
                 <Pencil aria-hidden="true" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{{ i18n._('Reorder sections') }}</TooltipContent>
+            <TooltipContent>{{ t({ message: 'Reorder sections' }) }}</TooltipContent>
           </Tooltip>
         </template>
       </ConversationSideBarContact>
@@ -58,10 +58,10 @@
         </Draggable>
         <div class="flex justify-end gap-2">
           <Button type="button" variant="outline" size="sm" @click="closeSectionEditor">
-            {{ i18n._('Cancel') }}
+            {{ t({ message: 'Cancel' }) }}
           </Button>
           <Button type="button" size="sm" @click="saveSectionOrder">
-            {{ i18n._('Save') }}
+            {{ t({ message: 'Save' }) }}
           </Button>
         </div>
       </div>
@@ -97,7 +97,7 @@
               <SelectComboBox
                 v-model="conversationStore.current.priority_id"
                 :items="priorityOptions"
-                :placeholder="i18n._('Select priority')"
+                :placeholder="t({ message: 'Select priority' })"
                 @select="selectPriority"
                 type="priority"
               />
@@ -119,7 +119,7 @@
                         variant="ghost"
                         size="icon"
                         class="h-7 w-7 text-muted-foreground"
-                        :aria-label="i18n._('Suggest tags')"
+                        :aria-label="t({ message: 'Suggest tags' })"
                         :disabled="isSuggestingTags"
                         @click="suggestTags"
                       >
@@ -127,7 +127,7 @@
                         <Sparkles v-else aria-hidden="true" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>{{ i18n._('Suggest tags') }}</TooltipContent>
+                    <TooltipContent>{{ t({ message: 'Suggest tags' }) }}</TooltipContent>
                   </Tooltip>
                 </template>
               </SelectTagCombobox>
@@ -189,6 +189,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { Sparkles, Loader2, Plus, Pencil, GripVertical } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
@@ -209,7 +210,7 @@ import CopilotPanel from '@/features/conversation/sidebar/CopilotPanel.vue'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { EMITTER_EVENTS, CONVERSATION_ACTIONS } from '@/constants/emitterEvents.js'
 import { useEmitter } from '@/composables/useEmitter'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useStorage, usePreferredReducedMotion } from '@vueuse/core'
 import Draggable from 'vuedraggable'
 import ReorderButtons from '@shared-ui/components/ReorderButtons.vue'
@@ -234,29 +235,30 @@ const userStore = useUserStore()
 const accordionState = useStorage('conversation-sidebar-accordion', [])
 const activeTab = useStorage('conversation-sidebar-tab', 'details')
 const copilotPointerOpened = ref(false)
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 customAttributeStore.fetchCustomAttributes()
 
 const sections = computed(() => [
-  { id: 'actions', label: i18n._('{count, plural, one {Action} other {Actions}}', 2) },
-  { id: 'information', label: i18n._('Information') },
+  { id: 'actions', label: i18n._(msg({ message: '{count, plural, one {Action} other {Actions}}' }), { count: 2 }) },
+  { id: 'information', label: i18n._(msg({ message: 'Information' })) },
   {
     id: 'contact_attributes',
-    label: i18n._('Contact attributes'),
+    label: i18n._(msg({ message: 'Contact attributes' })),
     visible: customAttributeStore.contactAttributeOptions.length > 0
   },
   {
     id: 'page_visits',
-    label: i18n._('Last visited pages'),
+    label: i18n._(msg({ message: 'Last visited pages' })),
     visible: conversationStore.current?.inbox_channel === 'livechat'
   },
   {
     id: 'contact_notes',
-    label: i18n._('{count, plural, one {Note} other {Notes}}', 2),
+    label: i18n._(msg({ message: '{count, plural, one {Note} other {Notes}}' }), { count: 2 }),
     visible: !!conversationStore.current?.contact?.id,
     permitted: userStore.can('contact_notes:read')
   },
-  { id: 'previous_conversations', label: i18n._('{count, plural, one {Conversation} other {Conversations}}', 2) }
+  { id: 'previous_conversations', label: i18n._(msg({ message: '{count, plural, one {Conversation} other {Conversations}}' }), { count: 2 }) }
 ])
 const sectionOrder = useStorage(
   computed(() => `conversation-sidebar-section-order:${userStore.userID}`),
@@ -345,7 +347,7 @@ const suggestTags = async () => {
     if (suggestions.length === 0) {
       tagSuggestions.value = []
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('No tag suggestions for this conversation.')
+        description: i18n._(msg({ message: 'No tag suggestions for this conversation.' }))
       })
       return
     }
@@ -427,7 +429,7 @@ const updateContactCustomAttributes = async (changes) => {
     conv.contact.custom_attributes = { ...previousAttributes, ...changes }
     await api.updateContactCustomAttribute(conv.uuid, changes)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

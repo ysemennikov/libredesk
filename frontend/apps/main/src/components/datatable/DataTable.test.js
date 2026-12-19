@@ -1,3 +1,5 @@
+import english from '../../../../../../locales/en-US/LC_MESSAGES/frontend.json'
+import { createLingui } from '@lingui/vue'
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
@@ -74,13 +76,8 @@ function mountTable({
           : h('div', content())
     }
   })
-  app.use(
-    createI18n({
-      locale: 'en-US',
-      messages: {},
-      english: {}
-    })
-  )
+
+  app.use(createLingui({ i18n: createI18n({ ...english, english: english.messages }) }))
   app.mount(container)
   return { search, pageBusy, tableBusy, tableData }
 }
@@ -186,7 +183,8 @@ describe('DataTable row actions', () => {
           }
         )
     })
-    app.config.globalProperties.i18n = { ngettext: (one, other, count) => count === 1 ? one : other, pgettext: (_, message) => message, _: () => 'More actions' }
+
+    app.use(createLingui({ i18n: createI18n({ ...english, english: english.messages }) }))
     app.mount(container)
     const trigger = container.querySelector('button')
     expect(trigger.getAttribute('aria-label')).toBe('More actions')

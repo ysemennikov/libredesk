@@ -23,18 +23,18 @@
               </Importer>
               <Dialog v-model:open="dialogOpen">
                 <DialogTrigger as-child @click="newTag">
-                  <Button>{{ i18n._('New tag') }}</Button>
+                  <Button>{{ t({ message: 'New tag' }) }}</Button>
                 </DialogTrigger>
                 <DialogContent class="sm:max-w-[425px]">
                   <DialogHeader>
                     <DialogTitle class="mb-1">
-                      {{ isEditing ? i18n._('Edit tag') : i18n._('New tag') }}
+                      {{ isEditing ? t({ message: 'Edit tag' }) : t({ message: 'New tag' }) }}
                     </DialogTitle>
                     <DialogDescription>
                       {{
                         isEditing
-                          ? i18n._('Change the tag name. Click save when you\'\'re done.')
-                          : i18n._('Set tag name. Click save when you\'\'re done.')
+                          ? t({ message: 'Change the tag name. Click save when you\'\'re done.' })
+                          : t({ message: 'Set tag name. Click save when you\'\'re done.' })
                       }}
                     </DialogDescription>
                   </DialogHeader>
@@ -42,7 +42,7 @@
                     <template #footer>
                       <DialogFooter class="mt-10">
                         <Button type="submit">{{
-                          isEditing ? i18n._('Save') : i18n._('Create')
+                          isEditing ? t({ message: 'Save' }) : t({ message: 'Create' })
                         }}</Button>
                       </DialogFooter>
                     </template>
@@ -64,13 +64,14 @@
       </template>
 
       <template #help>
-        <p>{{ i18n._('Tags can be used to filter conversations and as conditions in automations.') }}</p>
+        <p>{{ t({ message: 'Tags can be used to filter conversations and as conditions in automations.' }) }}</p>
       </template>
     </AdminSplitLayout>
   </div>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 
 import { ref, onMounted, onUnmounted } from 'vue'
@@ -96,12 +97,13 @@ import { createFormSchema } from '@/features/admin/tags/formSchema.js'
 import { useEmitter } from '@/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import Importer from '@/components/importer/Importer.vue'
 import api from '@/api/index.js'
 
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const isLoading = ref(false)
 const tags = ref([])
 const emitter = useEmitter()
@@ -165,7 +167,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     dialogOpen.value = false
     getTags()
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

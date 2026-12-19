@@ -5,18 +5,18 @@
       <DropdownMenuItem :as-child="true">
         <RouterLink :to="{ name: 'edit-webhook', params: { id: props.webhook.id } }">
           <Pencil class="mr-2 h-4 w-4" />
-          {{ i18n._('Edit') }}
+          {{ t({ message: 'Edit' }) }}
         </RouterLink>
       </DropdownMenuItem>
       <DropdownMenuItem @click="handleToggle">
         <component :is="props.webhook.is_active ? PowerOff : Power" class="mr-2 h-4 w-4" />
         {{
-          props.webhook.is_active ? i18n._('Disable') : i18n._('Enable')
+          props.webhook.is_active ? t({ message: 'Disable' }) : t({ message: 'Enable' })
         }}
       </DropdownMenuItem>
       <DropdownMenuItem @click="handleTest">
         <Send class="mr-2 h-4 w-4" />
-        {{ i18n._('Send test') }}
+        {{ t({ message: 'Send test' }) }}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
@@ -24,7 +24,7 @@
         class="text-destructive focus:text-destructive"
       >
         <Trash class="mr-2 h-4 w-4" />
-        {{ i18n._('Delete') }}
+        {{ t({ message: 'Delete' }) }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
@@ -32,15 +32,15 @@
   <AlertDialog :open="alertOpen" @update:open="alertOpen = $event">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ i18n._('This action cannot be undone. This will permanently delete this webhook.') }}
+          {{ t({ message: 'This action cannot be undone. This will permanently delete this webhook.' }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="handleDelete">
-          {{ i18n._('Delete') }}
+          {{ t({ message: 'Delete' }) }}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -48,6 +48,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import DataTableActionTrigger from '@main/components/datatable/DataTableActionTrigger.vue'
 import { ref } from 'vue'
 import { Pencil, Power, PowerOff, Send, Trash } from 'lucide-vue-next'
@@ -71,10 +72,11 @@ import api from '@/api'
 import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 const emit = useEmitter()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const alertOpen = ref(false)
 
 const props = defineProps({
@@ -97,7 +99,7 @@ async function handleDelete() {
       model: 'webhook'
     })
     emit.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Deleted successfully')
+      description: i18n._(msg({ message: 'Deleted successfully' }))
     })
   } catch (error) {
     emit.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -115,7 +117,7 @@ async function handleToggle() {
     })
     emit.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'success',
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emit.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -130,7 +132,7 @@ async function handleTest() {
     await api.testWebhook(props.webhook.id)
     emit.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'success',
-      description: i18n._('Webhook sent successfully')
+      description: i18n._(msg({ message: 'Webhook sent successfully' }))
     })
   } catch (error) {
     emit.emit(EMITTER_EVENTS.SHOW_TOAST, {

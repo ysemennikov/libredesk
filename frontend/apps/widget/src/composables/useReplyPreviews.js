@@ -1,7 +1,8 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { watch, nextTick } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useWidgetStore } from '@widget/store/widget.js'
 import { useChatStore } from '@widget/store/chat.js'
 import { useUserStore } from '@widget/store/user.js'
@@ -13,7 +14,7 @@ export function useReplyPreviews() {
   const widget = useWidgetStore()
   const chat = useChatStore()
   const user = useUserStore()
-  const i18n = useI18n()
+  const i18n = useLingui()
   const { locale } = i18n
   watch(
     () => [chat.getConversations, user.userID, widget.isDark, widget.isOpen, locale.value],
@@ -44,7 +45,7 @@ export function useReplyPreviews() {
             avatar: author.avatar_url || '',
             text:
               getTextFromHTML(message.text_content || message.content || '').slice(0, 240) ||
-              i18n._('{count, plural, one {Attachment} other {Attachments}}'),
+              i18n._(msg({ message: '{count, plural, one {Attachment} other {Attachments}}' }), { count: 1 }),
             image:
               message.attachments?.find((attachment) =>
                 attachment.content_type?.startsWith('image/')
@@ -59,11 +60,11 @@ export function useReplyPreviews() {
           identity: String(user.userID || 'visitor'),
           previews,
           labels: {
-            openChat: i18n._('Open chat'),
-            closeChat: i18n._('Close chat'),
-            dismiss: i18n._('Dismiss'),
-            dismissAll: i18n._('Dismiss all previews'),
-            open: i18n._('Open conversation')
+            openChat: i18n._(msg({ message: 'Open chat' })),
+            closeChat: i18n._(msg({ message: 'Close chat' })),
+            dismiss: i18n._(msg({ message: 'Dismiss' })),
+            dismissAll: i18n._(msg({ message: 'Dismiss all previews' })),
+            open: i18n._(msg({ message: 'Open conversation' }))
           },
           theme: {
             background: style.backgroundColor,

@@ -3,7 +3,7 @@
   <form @submit="onSubmit" class="space-y-6 w-full" :class="{ 'opacity-50': formLoading }">
     <FormField v-slot="{ componentField }" name="name">
       <FormItem>
-        <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }} </FormLabel>
+        <FormLabel>{{ t(nameMessage, { count: 1 }) }} </FormLabel>
         <FormControl>
           <Input type="text" placeholder="" v-bind="componentField" />
         </FormControl>
@@ -14,7 +14,7 @@
     <FormField v-slot="{ componentField }" name="message_content">
       <FormItem>
         <div class="flex items-center gap-1">
-          <FormLabel>{{ i18n._('Response to be sent when macro is used (optional)') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Response to be sent when macro is used (optional)' }) }}</FormLabel>
           <MessageVariablesHelp />
         </div>
         <FormControl>
@@ -22,7 +22,7 @@
             <Editor
               v-model:htmlContent="componentField.modelValue"
               @update:htmlContent="(value) => componentField.onChange(value)"
-              :placeholder="i18n._('Shift + Enter to add a new line.')"
+              :placeholder="t({ message: 'Shift + Enter to add a new line.' })"
             />
           </div>
         </FormControl>
@@ -38,7 +38,7 @@
     >
       <FormItem>
         <FormLabel>
-          {{ i18n.ngettext('Action', 'Actions', 2) }} ({{ i18n.ngettext('Optional', 'Optionals', 1) }})
+          {{ t(actionMessage, { count: 2 }) }} ({{ t(optionalMessage, { count: 1 }) }})
         </FormLabel>
         <FormControl>
           <ActionBuilder
@@ -54,17 +54,17 @@
     <FormGrid>
       <FormField v-slot="{ componentField, handleChange }" name="visible_when">
         <FormItem>
-          <FormLabel>{{ i18n._('Visible when') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Visible when' }) }}</FormLabel>
           <FormControl>
             <SelectTag
               :items="[
-                { label: i18n._('Replying'), value: 'replying' },
+                { label: t({ message: 'Replying' }), value: 'replying' },
                 {
-                  label: i18n._('Starting conversation'),
+                  label: t({ message: 'Starting conversation' }),
                   value: 'starting_conversation'
                 },
                 {
-                  label: i18n._('Adding private notes'),
+                  label: t({ message: 'Adding private notes' }),
                   value: 'adding_private_note'
                 }
               ]"
@@ -86,7 +86,7 @@
         :validate-on-model-update="false"
       >
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Visibility', 'Visibilities', 1) }}</FormLabel>
+          <FormLabel>{{ t(visibilityMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField">
               <SelectTrigger>
@@ -94,9 +94,9 @@
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="all">{{ i18n._('All agents') }}</SelectItem>
-                  <SelectItem value="team">{{ i18n.ngettext('Team', 'Teams', 1) }}</SelectItem>
-                  <SelectItem value="user">{{ i18n.ngettext('Agent', 'Agents', 1) }}</SelectItem>
+                  <SelectItem value="all">{{ t({ message: 'All agents' }) }}</SelectItem>
+                  <SelectItem value="team">{{ t(teamMessage, { count: 1 }) }}</SelectItem>
+                  <SelectItem value="user">{{ t(agentMessage, { count: 1 }) }}</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -111,7 +111,7 @@
         name="team_id"
       >
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Team', 'Teams', 1) }}</FormLabel>
+          <FormLabel>{{ t(teamMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <SelectTeamCombobox v-bind="componentField" />
           </FormControl>
@@ -125,7 +125,7 @@
         name="user_id"
       >
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Agent', 'Agents', 1) }}</FormLabel>
+          <FormLabel>{{ t(agentMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <SelectAgentCombobox v-bind="componentField" />
           </FormControl>
@@ -138,6 +138,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import MessageVariablesHelp from '@main/components/editor/MessageVariablesHelp.vue'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { ref, watch, computed } from 'vue'
@@ -168,11 +169,19 @@ import {
   SelectValue,
   SelectTag
 } from '@shared-ui/components/ui/select/index.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import Editor from '@main/components/editor/ConversationEditor.vue'
 
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const actionMessage = msg({ message: '{count, plural, one {Action} other {Actions}}' })
+const optionalMessage = msg({ message: '{count, plural, one {Optional} other {Optionals}}' })
+const visibilityMessage = msg({ message: '{count, plural, one {Visibility} other {Visibilities}}' })
+const teamMessage = msg({ message: '{count, plural, one {Team} other {Teams}}' })
+const agentMessage = msg({ message: '{count, plural, one {Agent} other {Agents}}' })
+
 const { macroActions } = useConversationFilters()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const formLoading = ref(false)
 const props = defineProps({
   initialValues: {
@@ -196,7 +205,7 @@ const props = defineProps({
 const submitLabel = computed(() => {
   return (
     props.submitLabel ||
-    (props.initialValues.id ? i18n._('Save') : i18n._('Create'))
+    (props.initialValues.id ? i18n._(msg({ message: 'Save' })) : i18n._(msg({ message: 'Create' })))
   )
 })
 const form = useForm({
@@ -213,9 +222,9 @@ const form = useForm({
 
 const actionConfig = ref({
   actions: macroActions,
-  typePlaceholder: i18n._('Select action'),
-  valuePlaceholder: i18n._('Select value'),
-  addButtonText: i18n._('Add action')
+  typePlaceholder: i18n._(msg({ message: 'Select action' })),
+  valuePlaceholder: i18n._(msg({ message: 'Select value' })),
+  addButtonText: i18n._(msg({ message: 'Add action' }))
 })
 
 const onSubmit = form.handleSubmit(async (values) => {

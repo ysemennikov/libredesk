@@ -4,7 +4,7 @@ import { defineMessage as msg } from '@lingui/core/macro'
 
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   AtSign,
   BookUser,
@@ -34,7 +34,7 @@ const INBOX_TYPES = [
 
 export function useNavigationCommands() {
   const router = useRouter()
-  const i18n = useI18n()
+  const i18n = useLingui()
   const userStore = useUserStore()
   const viewStore = useViewStore()
   const sharedViewStore = useSharedViewStore()
@@ -42,7 +42,7 @@ export function useNavigationCommands() {
 
   const goTo = (route) => () => router.push(route)
 
-  const navItemLabel = (item) => i18n._(item.titleMessage, item.isTitlePlural ? 2 : 1)
+  const navItemLabel = (item) => i18n._(item.titleMessage, { count: item.isTitlePlural ? 2 : 1 })
 
   const adminCommands = () =>
     adminNavItems.flatMap((group) =>
@@ -50,7 +50,7 @@ export function useNavigationCommands() {
         id: `goto.admin.${item.href}`,
         label: navItemLabel(item),
         hint: navItemLabel(group),
-        keywords: [navItemLabel(group), i18n._('{count, plural, one {Admin} other {Admins}}')],
+        keywords: [navItemLabel(group), i18n._(msg({ message: '{count, plural, one {Admin} other {Admins}}' }), { count: 1 })],
         section: SECTIONS.GOTO,
         icon: navIconMap[item.icon],
         permission: item.permission,
@@ -62,8 +62,8 @@ export function useNavigationCommands() {
     reportsNavItems.map((item) => ({
       id: `goto.reports.${item.href}`,
       label: navItemLabel(item),
-      hint: i18n._('{count, plural, one {Report} other {Reports}}', 2),
-      keywords: [i18n._('{count, plural, one {Report} other {Reports}}', 2)],
+      hint: i18n._(msg({ message: '{count, plural, one {Report} other {Reports}}' }), { count: 2 }),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Report} other {Reports}}' }), { count: 2 })],
       section: SECTIONS.GOTO,
       icon: navIconMap[item.icon],
       permission: item.permission,
@@ -74,8 +74,8 @@ export function useNavigationCommands() {
     ...INBOX_TYPES.map(({ type, labelMessage, icon }) => ({
       id: `goto.inbox.${type}`,
       label: i18n._(labelMessage),
-      hint: i18n._('{count, plural, one {Inbox} other {Inboxes}}', 2),
-      keywords: [i18n._('{count, plural, one {Inbox} other {Inboxes}}', 2)],
+      hint: i18n._(msg({ message: '{count, plural, one {Inbox} other {Inboxes}}' }), { count: 2 }),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Inbox} other {Inboxes}}' }), { count: 2 })],
       section: SECTIONS.GOTO,
       icon,
       run: () => navigateToInbox(type)
@@ -83,8 +83,8 @@ export function useNavigationCommands() {
     ...userStore.teams.map((team) => ({
       id: `goto.team.${team.id}`,
       label: team.name,
-      hint: i18n._('{count, plural, one {Team Inbox} other {Team Inboxes}}'),
-      keywords: [i18n._('{count, plural, one {Team Inbox} other {Team Inboxes}}'), i18n._('{count, plural, one {Team} other {Teams}}')],
+      hint: i18n._(msg({ message: '{count, plural, one {Team Inbox} other {Team Inboxes}}' }), { count: 1 }),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Team Inbox} other {Team Inboxes}}' }), { count: 1 }), i18n._(msg({ message: '{count, plural, one {Team} other {Teams}}' }), { count: 1 })],
       section: SECTIONS.GOTO,
       icon: Users,
       run: () => navigateToTeamInbox(team.id)
@@ -92,8 +92,8 @@ export function useNavigationCommands() {
     ...viewStore.views.map((view) => ({
       id: `goto.view.${view.id}`,
       label: view.name,
-      hint: i18n._('{count, plural, one {View} other {Views}}'),
-      keywords: [i18n._('{count, plural, one {View} other {Views}}')],
+      hint: i18n._(msg({ message: '{count, plural, one {View} other {Views}}' }), { count: 1 }),
+      keywords: [i18n._(msg({ message: '{count, plural, one {View} other {Views}}' }), { count: 1 })],
       section: SECTIONS.GOTO,
       icon: Eye,
       permission: permissions.VIEW_MANAGE,
@@ -102,23 +102,23 @@ export function useNavigationCommands() {
     ...sharedViewStore.sharedViewList.map((view) => ({
       id: `goto.shared-view.${view.id}`,
       label: view.name,
-      hint: i18n._('{count, plural, one {Shared view} other {Shared views}}'),
-      keywords: [i18n._('{count, plural, one {Shared view} other {Shared views}}'), i18n._('{count, plural, one {View} other {Views}}')],
+      hint: i18n._(msg({ message: '{count, plural, one {Shared view} other {Shared views}}' }), { count: 1 }),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Shared view} other {Shared views}}' }), { count: 1 }), i18n._(msg({ message: '{count, plural, one {View} other {Views}}' }), { count: 1 })],
       section: SECTIONS.GOTO,
       icon: Eye,
       run: () => navigateToViewInbox(view.id)
     })),
     {
       id: 'goto.search',
-      label: i18n._('Search conversations'),
+      label: i18n._(msg({ message: 'Search conversations' })),
       section: SECTIONS.GOTO,
       icon: Search,
       run: goTo({ name: 'search' })
     },
     {
       id: 'goto.contacts',
-      label: i18n._('All contacts'),
-      keywords: [i18n._('{count, plural, one {Contact} other {Contacts}}', 2)],
+      label: i18n._(msg({ message: 'All contacts' })),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Contact} other {Contacts}}' }), { count: 2 })],
       section: SECTIONS.GOTO,
       icon: BookUser,
       permission: permissions.CONTACTS_READ_ALL,
@@ -128,9 +128,9 @@ export function useNavigationCommands() {
     ...adminCommands(),
     {
       id: 'goto.profile',
-      label: i18n._('{count, plural, one {Profile} other {Profiles}}'),
-      hint: i18n._('{count, plural, one {Account} other {Accounts}}'),
-      keywords: [i18n._('{count, plural, one {Account} other {Accounts}}')],
+      label: i18n._(msg({ message: '{count, plural, one {Profile} other {Profiles}}' }), { count: 1 }),
+      hint: i18n._(msg({ message: '{count, plural, one {Account} other {Accounts}}' }), { count: 1 }),
+      keywords: [i18n._(msg({ message: '{count, plural, one {Account} other {Accounts}}' }), { count: 1 })],
       section: SECTIONS.GOTO,
       icon: CircleUser,
       run: goTo({ name: 'profile' })

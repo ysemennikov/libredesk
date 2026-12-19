@@ -1,7 +1,7 @@
 <template>
   <div>
     <div v-if="chatStore.isLoadingConversations" class="py-8">
-      <Spinner size="md" :absolute="false" :text="i18n._('Loading')" />
+      <Spinner size="md" :absolute="false" :text="t({ message: 'Loading' })" />
     </div>
 
     <div
@@ -9,7 +9,7 @@
       class="flex flex-col items-center justify-center py-12 px-4"
     >
       <MessageCircleDashed class="w-10 h-10 text-muted-foreground mb-4" />
-      <h4 class="text-sm text-muted-foreground mb-2">{{ i18n._('No messages yet') }}</h4>
+      <h4 class="text-sm text-muted-foreground mb-2">{{ t({ message: 'No messages yet' }) }}</h4>
     </div>
 
     <div v-else>
@@ -50,9 +50,10 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted } from 'vue'
 import { MessageCircleDashed, ChevronRight } from 'lucide-vue-next'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useChatStore } from '@widget/store/chat.js'
 import { useWidgetStore } from '@widget/store/widget.js'
 import { getRelativeTime } from '@shared-ui/utils/datetime.js'
@@ -64,7 +65,8 @@ import { lastMessagePreview } from '@widget/utils/messagePreview.js'
 
 const chatStore = useChatStore()
 const widgetStore = useWidgetStore()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 function isUserMessage(author) {
   return author?.type === 'contact' || author?.type === 'visitor'
@@ -77,7 +79,7 @@ function getInitial(name) {
 function getSenderLabel(author) {
   if (!author) return ''
   if (isUserMessage(author)) {
-    return i18n._('You')
+    return i18n._(msg({ message: 'You' }))
   }
   return author.first_name || ''
 }

@@ -6,10 +6,17 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: cmd/init.go:497:17
+#: cmd/init.go:498:17
 #, go-format
 msgid "%d result"
 msgid_plural "%d results"
+msgstr[0] ""
+msgstr[1] ""
+
+#: cmd/helpcenter.go:930:19
+#, go-format
+msgid "%s result"
+msgid_plural "%s results"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -21,35 +28,29 @@ msgstr ""
 msgid "Announcement"
 msgstr ""
 
-#: static/public/web-templates/help/docs/collection.html:33
-msgid "Article"
-msgid_plural "Articles"
-msgstr[0] ""
-msgstr[1] ""
-
 #: static/public/web-templates/help/classic/notfound.html:8 static/public/web-templates/help/docs/notfound.html:13
 msgid "Back to help center"
 msgstr ""
 
-#: static/public/web-templates/help/classic/article.html:4 static/public/web-templates/help/classic/collection.html:12 static/public/web-templates/help/docs/layout.html:236
+#: static/public/web-templates/help/classic/article.html:4 static/public/web-templates/help/classic/collection.html:12 static/public/web-templates/help/docs/layout.html:257
 msgid "Breadcrumb"
 msgstr ""
 
-#: static/public/web-templates/help/docs/layout.html:48 static/public/web-templates/help/shared/partials.html:5
+#: static/public/web-templates/help/docs/layout.html:40 static/public/web-templates/help/docs/layout.html:49 static/public/web-templates/help/shared/partials.html:5
 msgid "Close"
 msgstr ""
 
-#: static/public/web-templates/help/docs/home.html:28 static/public/web-templates/help/docs/layout.html:57
+#: static/public/web-templates/help/docs/home.html:28 static/public/web-templates/help/docs/layout.html:64
 msgid "Collection"
 msgid_plural "Collections"
 msgstr[0] ""
 msgstr[1] ""
 
-#: static/public/web-templates/help/shared/behavior.html:133
+#: static/public/web-templates/help/shared/behavior.html:146
 msgid "Copied to clipboard"
 msgstr ""
 
-#: static/public/web-templates/help/shared/behavior.html:132
+#: static/public/web-templates/help/shared/behavior.html:145
 msgid "Copy"
 msgstr ""
 
@@ -61,7 +62,7 @@ msgstr ""
 msgid "Fair"
 msgstr ""
 
-#: static/public/web-templates/help/classic/layout.html:50 static/public/web-templates/help/docs/layout.html:102
+#: static/public/web-templates/help/classic/layout.html:50 static/public/web-templates/help/docs/layout.html:109
 msgid "Footer"
 msgstr ""
 
@@ -73,7 +74,11 @@ msgstr ""
 msgid "Great"
 msgstr ""
 
-#: static/public/web-templates/help/shared/partials.html:127 static/public/web-templates/help/shared/partials.html:18
+#: static/public/web-templates/help/docs/layout.html:60
+msgid "Home"
+msgstr ""
+
+#: static/public/web-templates/help/shared/partials.html:126 static/public/web-templates/help/shared/partials.html:18
 msgid "Language"
 msgstr ""
 
@@ -89,7 +94,7 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: static/public/web-templates/help/docs/layout.html:46
+#: static/public/web-templates/help/docs/layout.html:47
 msgid "Navigate"
 msgstr ""
 
@@ -97,7 +102,7 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: static/public/web-templates/help/classic/layout.html:32 static/public/web-templates/help/classic/search.html:16 static/public/web-templates/help/docs/layout.html:40 static/public/web-templates/help/docs/search.html:22
+#: static/public/web-templates/help/classic/layout.html:32 static/public/web-templates/help/classic/search.html:20 static/public/web-templates/help/docs/layout.html:41 static/public/web-templates/help/docs/search.html:26
 msgid "No articles matched your search. Try fewer or different words."
 msgstr ""
 
@@ -109,7 +114,7 @@ msgstr ""
 msgid "On this page"
 msgstr ""
 
-#: static/public/web-templates/help/shared/partials.html:134
+#: static/public/web-templates/help/shared/partials.html:133
 msgid "Open in help center"
 msgstr ""
 
@@ -122,7 +127,7 @@ msgstr ""
 msgid "Poor"
 msgstr ""
 
-#: static/public/web-templates/help/classic/layout.html:59 static/public/web-templates/help/docs/layout.html:111
+#: static/public/web-templates/help/classic/layout.html:59 static/public/web-templates/help/docs/layout.html:118
 msgid "Powered by"
 msgstr ""
 
@@ -138,15 +143,15 @@ msgstr ""
 msgid "Results for"
 msgstr ""
 
-#: static/public/web-templates/help/classic/layout.html:35 static/public/web-templates/help/classic/search.html:19 static/public/web-templates/help/docs/layout.html:20 static/public/web-templates/help/docs/layout.html:39 static/public/web-templates/help/docs/layout.html:43 static/public/web-templates/help/docs/search.html:25 static/public/web-templates/help/docs/search.html:7
+#: static/public/web-templates/help/classic/layout.html:35 static/public/web-templates/help/classic/search.html:23 static/public/web-templates/help/docs/layout.html:18 static/public/web-templates/help/docs/layout.html:20 static/public/web-templates/help/docs/layout.html:39 static/public/web-templates/help/docs/layout.html:44 static/public/web-templates/help/docs/search.html:29 static/public/web-templates/help/docs/search.html:7
 msgid "Search"
 msgstr ""
 
-#: static/public/web-templates/help/classic/layout.html:34 static/public/web-templates/help/docs/home.html:10 static/public/web-templates/help/docs/layout.html:42 static/public/web-templates/help/docs/notfound.html:10 static/public/web-templates/help/docs/search.html:6
+#: static/public/web-templates/help/classic/layout.html:34 static/public/web-templates/help/docs/home.html:10 static/public/web-templates/help/docs/layout.html:43 static/public/web-templates/help/docs/notfound.html:10 static/public/web-templates/help/docs/search.html:6
 msgid "Search articles..."
 msgstr ""
 
-#: static/public/web-templates/help/docs/layout.html:47
+#: static/public/web-templates/help/docs/layout.html:48
 msgid "Select"
 msgstr ""
 
@@ -158,7 +163,7 @@ msgstr ""
 msgid "Something went wrong"
 msgstr ""
 
-#: static/public/web-templates/help/classic/search.html:20 static/public/web-templates/help/docs/search.html:26
+#: static/public/web-templates/help/classic/search.html:24 static/public/web-templates/help/docs/search.html:30
 msgid "Start typing to search..."
 msgstr ""
 
@@ -178,7 +183,7 @@ msgstr ""
 msgid "Thanks for your feedback."
 msgstr ""
 
-#: static/public/web-templates/help/classic/collection.html:49 static/public/web-templates/help/docs/collection.html:44
+#: static/public/web-templates/help/classic/collection.html:53 static/public/web-templates/help/docs/collection.html:45
 msgid "This collection has no articles yet. Try searching, or browse the other collections."
 msgstr ""
 
@@ -194,15 +199,14 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: static/public/web-templates/help/shared/partials.html:79 static/public/web-templates/help/shared/partials.html:82
+#: static/public/web-templates/help/classic/collection.html:27 static/public/web-templates/help/docs/collection.html:11 static/public/web-templates/help/docs/collection.html:34 static/public/web-templates/help/shared/partials.html:78 static/public/web-templates/help/shared/partials.html:81
 msgid "article"
 msgid_plural "articles"
 msgstr[0] ""
 msgstr[1] ""
 
-#: static/public/web-templates/help/shared/partials.html:79
+#: static/public/web-templates/help/shared/partials.html:78
 msgid "author"
 msgid_plural "authors"
 msgstr[0] ""
 msgstr[1] ""
-

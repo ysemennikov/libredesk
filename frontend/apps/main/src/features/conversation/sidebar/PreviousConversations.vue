@@ -6,7 +6,7 @@
     "
     class="text-center text-sm text-muted-foreground py-4"
   >
-    {{ i18n._('No previous conversations') }}
+    {{ t({ message: 'No previous conversations' }) }}
   </div>
   <div v-else class="space-y-1">
     <router-link
@@ -58,11 +58,11 @@
           <TooltipContent>
             <div class="space-y-1 text-xs">
               <p>
-                {{ i18n._('Created at') }}:
+                {{ t({ message: 'Created at:' }) }}
                 {{ formatFullTimestamp(new Date(conversation.created_at)) }}
               </p>
               <p v-if="conversation.last_message_at">
-                {{ i18n._('Last message at') }}:
+                {{ t({ message: 'Last message at:' }) }}
                 {{ formatFullTimestamp(new Date(conversation.last_message_at)) }}
               </p>
             </div>
@@ -74,9 +74,12 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { useConversationStore } from '@/stores/conversation'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
 import { formatFullTimestamp, getRelativeTime } from '@shared-ui/utils/datetime.js'
+
+const { t } = useLingui()
 
 const conversationStore = useConversationStore()
 </script>

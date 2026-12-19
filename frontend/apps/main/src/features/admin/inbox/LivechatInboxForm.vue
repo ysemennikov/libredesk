@@ -4,13 +4,13 @@
       <AdminToolbar>
         <template #left>
           <TabsList class="w-max justify-start">
-            <TabsTrigger value="general">{{ i18n._('General') }}</TabsTrigger>
-            <TabsTrigger value="appearance">{{ i18n._('Appearance') }}</TabsTrigger>
-            <TabsTrigger value="content">{{ i18n.ngettext('Content', 'Contents', 1) }}</TabsTrigger>
+            <TabsTrigger value="general">{{ t({ message: 'General' }) }}</TabsTrigger>
+            <TabsTrigger value="appearance">{{ t({ message: 'Appearance' }) }}</TabsTrigger>
+            <TabsTrigger value="content">{{ t(contentMessage, { count: 1 }) }}</TabsTrigger>
             <TabsTrigger value="conversations">{{
-              i18n.ngettext('Conversation', 'Conversations', 2)
+              t(conversationMessage, { count: 2 })
             }}</TabsTrigger>
-            <TabsTrigger value="setup">{{ i18n._('Setup') }}</TabsTrigger>
+            <TabsTrigger value="setup">{{ t({ message: 'Setup' }) }}</TabsTrigger>
           </TabsList>
         </template>
       </AdminToolbar>
@@ -20,14 +20,14 @@
           <Accordion type="single" collapsible v-model="activeSection" class="w-full">
             <AccordionItem value="basics" data-section="basics">
               <AccordionTrigger class="text-base">{{
-                i18n._('General')
+                t({ message: 'General' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <FormField v-slot="{ componentField, handleChange }" name="enabled">
                   <FormItem>
                     <SwitchField
                       :checked="componentField.modelValue"
-                      :title="i18n._('Enabled')"
+                      :title="t({ message: 'Enabled' })"
                       @update:checked="handleChange"
                     />
                   </FormItem>
@@ -45,8 +45,8 @@
                 <FormField v-slot="{ componentField, handleChange }" name="prompt_tags_on_reply">
                   <FormItem>
                     <SwitchField
-                      :title="i18n._('Prompt to tag before replying')"
-                      :description="i18n._('Warn agents before they send a reply on a conversation that has no tags. Agents can still send without tagging by confirming the prompt.')"
+                      :title="t({ message: 'Prompt to tag before replying' })"
+                      :description="t({ message: 'Warn agents before they send a reply on a conversation that has no tags. Agents can still send without tagging by confirming the prompt.' })"
                       :checked="componentField.modelValue"
                       @update:checked="handleChange"
                     />
@@ -56,7 +56,7 @@
                 <FormGrid>
                   <FormField v-slot="{ componentField }" name="name">
                     <FormItem>
-                      <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+                      <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
                       <FormControl>
                         <Input type="text" placeholder="" v-bind="componentField" />
                       </FormControl>
@@ -66,7 +66,7 @@
 
                   <FormField v-slot="{ componentField }" name="config.brand_name">
                     <FormItem>
-                      <FormLabel>{{ i18n._('Brand name') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Brand name' }) }}</FormLabel>
                       <FormControl>
                         <Input type="text" placeholder="" v-bind="componentField" />
                       </FormControl>
@@ -76,7 +76,7 @@
 
                   <FormField v-slot="{ componentField }" name="config.website_url">
                     <FormItem>
-                      <FormLabel>{{ i18n._('Website URL') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Website URL' }) }}</FormLabel>
                       <FormControl>
                         <Input
                           type="url"
@@ -85,7 +85,7 @@
                         />
                       </FormControl>
                       <FormDescription>{{
-                        i18n._('URL where the chat widget is installed. Used in continuity emails to link back to chat.')
+                        t({ message: 'URL where the chat widget is installed. Used in continuity emails to link back to chat.' })
                       }}</FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -95,15 +95,15 @@
                 <FormGrid compact>
                   <FormField v-slot="{ componentField }" name="config.language">
                     <FormItem>
-                      <FormLabel>{{ i18n.ngettext('Language', 'Languages', 1) }}</FormLabel>
+                      <FormLabel>{{ t(languageMessage, { count: 1 }) }}</FormLabel>
                       <FormControl>
                         <Select v-bind="componentField">
                           <SelectTrigger>
-                            <SelectValue :placeholder="i18n.pgettext('Application language setting', 'Select language')" />
+                            <SelectValue :placeholder="t({ message: 'Select language', context: 'Application language setting' })" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="auto">{{
-                              i18n._('Auto-detect (browser language)')
+                              t({ message: 'Auto-detect (browser language)' })
                             }}</SelectItem>
                             <SelectItem
                               v-for="lang in availableLanguages"
@@ -124,11 +124,11 @@
                     name="config.fallback_language"
                   >
                     <FormItem>
-                      <FormLabel>{{ i18n._('Fallback language') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Fallback language' }) }}</FormLabel>
                       <FormControl>
                         <Select v-bind="componentField">
                           <SelectTrigger>
-                            <SelectValue :placeholder="i18n.pgettext('Application language setting', 'Select language')" />
+                            <SelectValue :placeholder="t({ message: 'Select language', context: 'Application language setting' })" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem
@@ -142,7 +142,7 @@
                         </Select>
                       </FormControl>
                       <FormDescription>{{
-                        i18n._('Language to use when visitor\'\'s browser language is not available.')
+                        t({ message: 'Language to use when visitor\'\'s browser language is not available.' })
                       }}</FormDescription>
                     </FormItem>
                   </FormField>
@@ -151,20 +151,20 @@
             </AccordionItem>
             <AccordionItem value="continuity" data-section="continuity">
               <AccordionTrigger class="text-base">{{
-                i18n._('Conversation continuity email inbox')
+                t({ message: 'Conversation continuity email inbox' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <FormGrid compact>
                   <FormField v-slot="{ componentField }" name="linked_email_inbox_id">
                     <FormItem class="col-span-full">
-                      <FormLabel>{{ i18n._('Conversation continuity email inbox') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Conversation continuity email inbox' }) }}</FormLabel>
                       <FormControl>
                         <Select v-bind="componentField">
                           <SelectTrigger>
-                            <SelectValue :placeholder="i18n._('Select inbox')" />
+                            <SelectValue :placeholder="t({ message: 'Select inbox' })" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem :value="0">{{ i18n.pgettext('No linked inbox', 'None') }}</SelectItem>
+                            <SelectItem :value="0">{{ t({ message: 'None', context: 'No linked inbox' }) }}</SelectItem>
                             <SelectItem
                               v-for="inbox in emailInboxes"
                               :key="inbox.id"
@@ -176,7 +176,7 @@
                         </Select>
                       </FormControl>
                       <FormDescription>
-                        {{ i18n._('When a contact goes offline, replies are sent via this email inbox. They can continue the conversation by replying to the email or returning to the chat widget.') }}
+                        {{ t({ message: 'When a contact goes offline, replies are sent via this email inbox. They can continue the conversation by replying to the email or returning to the chat widget.' }) }}
                       </FormDescription>
                     </FormItem>
                   </FormField>
@@ -188,13 +188,13 @@
                     >
                       <FormItem>
                         <FormLabel>{{
-                          i18n._('Offline threshold')
+                          t({ message: 'Offline threshold' })
                         }}</FormLabel>
                         <FormControl>
                           <Input type="text" placeholder="10m" v-bind="componentField" />
                         </FormControl>
                         <FormDescription>{{
-                          i18n._('How long to wait after a contact goes offline before sending email. Min 1m.')
+                          t({ message: 'How long to wait after a contact goes offline before sending email. Min 1m.' })
                         }}</FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -206,7 +206,7 @@
                     >
                       <FormItem>
                         <FormLabel>{{
-                          i18n._('Max messages per email')
+                          t({ message: 'Max messages per email' })
                         }}</FormLabel>
                         <FormControl>
                           <Input
@@ -218,7 +218,7 @@
                           />
                         </FormControl>
                         <FormDescription>{{
-                          i18n._('Maximum number of messages to include in a single continuity email. Max 100.')
+                          t({ message: 'Maximum number of messages to include in a single continuity email. Max 100.' })
                         }}</FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -230,13 +230,13 @@
                     >
                       <FormItem>
                         <FormLabel>{{
-                          i18n._('Min email interval')
+                          t({ message: 'Min email interval' })
                         }}</FormLabel>
                         <FormControl>
                           <Input type="text" placeholder="15m" v-bind="componentField" />
                         </FormControl>
                         <FormDescription>{{
-                          i18n._('Minimum time between continuity emails to the same contact. Min 1m.')
+                          t({ message: 'Minimum time between continuity emails to the same contact. Min 1m.' })
                         }}</FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -251,28 +251,28 @@
         <div v-show="activeTab === 'appearance'">
           <Accordion type="single" collapsible v-model="activeSection" class="w-full">
             <AccordionItem value="appearance" data-section="appearance">
-              <AccordionTrigger class="text-base">{{ i18n._('Theme') }}</AccordionTrigger>
+              <AccordionTrigger class="text-base">{{ t({ message: 'Theme' }) }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <FormField v-slot="{ componentField }" name="config.theme">
                   <FormItem>
-                    <FormLabel>{{ i18n._('Theme') }}</FormLabel>
+                    <FormLabel>{{ t({ message: 'Theme' }) }}</FormLabel>
                     <FormControl>
                       <RadioGroup v-bind="componentField" class="flex gap-4">
                         <div class="flex items-center space-x-2">
                           <RadioGroupItem id="theme-system" value="system" />
-                          <Label for="theme-system">{{ i18n._('Match system') }}</Label>
+                          <Label for="theme-system">{{ t({ message: 'Match system' }) }}</Label>
                         </div>
                         <div class="flex items-center space-x-2">
                           <RadioGroupItem id="theme-light" value="light" />
-                          <Label for="theme-light">{{ i18n._('Light') }}</Label>
+                          <Label for="theme-light">{{ t({ message: 'Light' }) }}</Label>
                         </div>
                         <div class="flex items-center space-x-2">
                           <RadioGroupItem id="theme-dark" value="dark" />
-                          <Label for="theme-dark">{{ i18n._('Dark') }}</Label>
+                          <Label for="theme-dark">{{ t({ message: 'Dark' }) }}</Label>
                         </div>
                       </RadioGroup>
                     </FormControl>
-                    <FormDescription>{{ i18n._('Match system follows the visitor\'\'s own color scheme.') }}</FormDescription>
+                    <FormDescription>{{ t({ message: 'Match system follows the visitor\'\'s own color scheme.' }) }}</FormDescription>
                     <FormMessage />
                   </FormItem>
                 </FormField>
@@ -280,8 +280,8 @@
                 <FormField v-slot="{ componentField, handleChange }" name="config.show_powered_by">
                   <FormItem>
                     <SwitchField
-                      :title="i18n._('Show powered by')"
-                      :description="i18n._('Show \u0022Powered by Libredesk\u0022 when a conversation is open in the widget')"
+                      :title="t({ message: 'Show powered by' })"
+                      :description="t({ message: 'Show \u0022Powered by Libredesk\u0022 when a conversation is open in the widget' })"
                       :checked="componentField.modelValue"
                       @update:checked="handleChange"
                     />
@@ -291,7 +291,7 @@
             </AccordionItem>
             <AccordionItem value="branding" data-section="branding">
               <AccordionTrigger class="text-base">{{
-                i18n._('Branding')
+                t({ message: 'Branding' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
@@ -301,11 +301,11 @@
                         <TabsList class="w-max justify-start">
                           <TabsTrigger value="light" class="gap-2 h-8">
                             <Sun class="size-4" />
-                            {{ i18n._('Light') }}
+                            {{ t({ message: 'Light' }) }}
                           </TabsTrigger>
                           <TabsTrigger value="dark" class="gap-2 h-8">
                             <Moon class="size-4" />
-                            {{ i18n._('Dark') }}
+                            {{ t({ message: 'Dark' }) }}
                           </TabsTrigger>
                         </TabsList>
                       </template>
@@ -318,7 +318,7 @@
                     keep-value
                   >
                     <FormItem>
-                      <FormLabel>{{ i18n._('Logo URL') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Logo URL' }) }}</FormLabel>
                       <FormControl>
                         <Input
                           type="url"
@@ -337,7 +337,7 @@
                       keep-value
                     >
                       <FormItem>
-                        <FormLabel>{{ i18n.ngettext('Primary color', 'Primary colors', 1) }}</FormLabel>
+                        <FormLabel>{{ t(primaryColorMessage, { count: 1 }) }}</FormLabel>
                         <FormControl>
                           <Input type="color" class="h-9 w-24 p-1" v-bind="componentField" />
                         </FormControl>
@@ -348,7 +348,7 @@
                         >
                           <TriangleAlert class="size-4 shrink-0 mt-0.5" />
                           <span>{{
-                            i18n._('The primary color is nearly the same as the widget background. Buttons and message bubbles may be hard to see. Pick a color with more contrast.')
+                            t({ message: 'The primary color is nearly the same as the widget background. Buttons and message bubbles may be hard to see. Pick a color with more contrast.' })
                           }}</span>
                         </p>
                       </FormItem>
@@ -356,7 +356,7 @@
                   </div>
 
                   <h5 class="ui-subheading pt-2">
-                    {{ i18n._('Home screen') }}
+                    {{ t({ message: 'Home screen' }) }}
                   </h5>
 
                   <FormField
@@ -365,21 +365,21 @@
                     keep-value
                   >
                     <FormItem>
-                      <FormLabel>{{ i18n._('Header text color') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Header text color' }) }}</FormLabel>
                       <FormControl>
                         <RadioGroup v-bind="componentField" class="flex gap-4">
                           <div class="flex items-center space-x-2">
                             <RadioGroupItem id="text-black" value="black" />
-                            <Label for="text-black">{{ i18n._('Black') }}</Label>
+                            <Label for="text-black">{{ t({ message: 'Black' }) }}</Label>
                           </div>
                           <div class="flex items-center space-x-2">
                             <RadioGroupItem id="text-white" value="white" />
-                            <Label for="text-white">{{ i18n._('White') }}</Label>
+                            <Label for="text-white">{{ t({ message: 'White' }) }}</Label>
                           </div>
                         </RadioGroup>
                       </FormControl>
                       <FormDescription>{{
-                        i18n._('Color of the greeting and introduction text on the home screen')
+                        t({ message: 'Color of the greeting and introduction text on the home screen' })
                       }}</FormDescription>
                       <p
                         v-if="lowHeaderContrast"
@@ -387,7 +387,7 @@
                       >
                         <TriangleAlert class="size-4 shrink-0 mt-0.5" />
                         <span>{{
-                          i18n._('Header text and background colors are too similar. The greeting text may be hard to read. Switch the text color or adjust the background.')
+                          t({ message: 'Header text and background colors are too similar. The greeting text may be hard to read. Switch the text color or adjust the background.' })
                         }}</span>
                       </p>
                     </FormItem>
@@ -399,7 +399,7 @@
                     keep-value
                   >
                     <FormItem>
-                      <FormLabel>{{ i18n._('Background') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Background' }) }}</FormLabel>
                       <FormControl>
                         <RadioGroup
                           v-bind="componentField"
@@ -408,15 +408,15 @@
                         >
                           <div class="flex items-center space-x-2">
                             <RadioGroupItem id="bg-solid" value="solid" />
-                            <Label for="bg-solid">{{ i18n._('Solid') }}</Label>
+                            <Label for="bg-solid">{{ t({ message: 'Solid' }) }}</Label>
                           </div>
                           <div class="flex items-center space-x-2">
                             <RadioGroupItem id="bg-gradient" value="gradient" />
-                            <Label for="bg-gradient">{{ i18n._('Gradient') }}</Label>
+                            <Label for="bg-gradient">{{ t({ message: 'Gradient' }) }}</Label>
                           </div>
                           <div class="flex items-center space-x-2">
                             <RadioGroupItem id="bg-image" value="image" />
-                            <Label for="bg-image">{{ i18n.ngettext('Image', 'Images', 1) }}</Label>
+                            <Label for="bg-image">{{ t(imageMessage, { count: 1 }) }}</Label>
                           </div>
                         </RadioGroup>
                       </FormControl>
@@ -430,7 +430,7 @@
                       keep-value
                     >
                       <FormItem>
-                        <FormLabel>{{ i18n._('Background color') }}</FormLabel>
+                        <FormLabel>{{ t({ message: 'Background color' }) }}</FormLabel>
                         <FormControl>
                           <Input type="color" class="h-9 w-24 p-1" v-bind="componentField" />
                         </FormControl>
@@ -446,7 +446,7 @@
                       keep-value
                     >
                       <FormItem>
-                        <FormLabel>{{ i18n._('Gradient start') }}</FormLabel>
+                        <FormLabel>{{ t({ message: 'Gradient start' }) }}</FormLabel>
                         <FormControl>
                           <Input type="color" class="h-9 w-24 p-1" v-bind="componentField" />
                         </FormControl>
@@ -459,7 +459,7 @@
                       keep-value
                     >
                       <FormItem>
-                        <FormLabel>{{ i18n._('Gradient end') }}</FormLabel>
+                        <FormLabel>{{ t({ message: 'Gradient end' }) }}</FormLabel>
                         <FormControl>
                           <Input type="color" class="h-9 w-24 p-1" v-bind="componentField" />
                         </FormControl>
@@ -475,7 +475,7 @@
                     keep-value
                   >
                     <FormItem>
-                      <FormLabel>{{ i18n._('Background image URL') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Background image URL' }) }}</FormLabel>
                       <FormControl>
                         <Input
                           type="url"
@@ -494,9 +494,9 @@
                   >
                     <FormItem>
                       <SwitchField
-                        :title="i18n._('Fade background')"
+                        :title="t({ message: 'Fade background' })"
                         :description="
-                          i18n._('Blend the header background into the content area below')
+                          t({ message: 'Blend the header background into the content area below' })
                         "
                         :checked="componentField.modelValue"
                         @update:checked="handleChange"
@@ -508,7 +508,7 @@
             </AccordionItem>
             <AccordionItem value="launcher" data-section="launcher">
               <AccordionTrigger class="text-base">{{
-                i18n._('Launcher')
+                t({ message: 'Launcher' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
@@ -518,11 +518,11 @@
                         <TabsList class="w-max justify-start">
                           <TabsTrigger value="light" class="gap-2 h-8">
                             <Sun class="size-4" />
-                            {{ i18n._('Light') }}
+                            {{ t({ message: 'Light' }) }}
                           </TabsTrigger>
                           <TabsTrigger value="dark" class="gap-2 h-8">
                             <Moon class="size-4" />
-                            {{ i18n._('Dark') }}
+                            {{ t({ message: 'Dark' }) }}
                           </TabsTrigger>
                         </TabsList>
                       </template>
@@ -536,7 +536,7 @@
                       keep-value
                     >
                       <FormItem>
-                        <FormLabel>{{ i18n._('Launcher logo') }}</FormLabel>
+                        <FormLabel>{{ t({ message: 'Launcher logo' }) }}</FormLabel>
                         <FormControl>
                           <Input
                             type="url"
@@ -554,7 +554,7 @@
                       keep-value
                     >
                       <FormItem>
-                        <FormLabel>{{ i18n._('Launcher color') }}</FormLabel>
+                        <FormLabel>{{ t({ message: 'Launcher color' }) }}</FormLabel>
                         <FormControl>
                           <Input type="color" class="h-9 w-24 p-1" v-bind="componentField" />
                         </FormControl>
@@ -565,18 +565,18 @@
 
                   <FormField v-slot="{ componentField }" name="config.launcher.position">
                     <FormItem>
-                      <FormLabel>{{ i18n._('Position') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Position' }) }}</FormLabel>
                       <FormControl>
                         <Select v-bind="componentField">
                           <SelectTrigger>
-                            <SelectValue :placeholder="i18n._('Select position')" />
+                            <SelectValue :placeholder="t({ message: 'Select position' })" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="left">{{
-                              i18n._('Left')
+                              t({ message: 'Left' })
                             }}</SelectItem>
                             <SelectItem value="right">{{
-                              i18n._('Right')
+                              t({ message: 'Right' })
                             }}</SelectItem>
                           </SelectContent>
                         </Select>
@@ -588,7 +588,7 @@
                   <FormGrid compact>
                     <FormField v-slot="{ componentField }" name="config.launcher.icon_scale">
                       <FormItem>
-                        <FormLabel>{{ i18n._('Icon size') }}</FormLabel>
+                        <FormLabel>{{ t({ message: 'Icon size' }) }}</FormLabel>
                         <FormControl>
                           <Input
                             type="number"
@@ -599,7 +599,7 @@
                           />
                         </FormControl>
                         <FormDescription>{{
-                          i18n._('How much of the launcher the logo fills, as a percentage. Lower it to inset a logo that has no padding of its own.')
+                          t({ message: 'How much of the launcher the logo fills, as a percentage. Lower it to inset a logo that has no padding of its own.' })
                         }}</FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -608,7 +608,7 @@
                     <FormField v-slot="{ componentField }" name="config.launcher.spacing.side">
                       <FormItem>
                         <FormLabel>{{
-                          i18n._('Side spacing')
+                          t({ message: 'Side spacing' })
                         }}</FormLabel>
                         <FormControl>
                           <Input
@@ -620,7 +620,7 @@
                           />
                         </FormControl>
                         <FormDescription>{{
-                          i18n._('Distance from the side of the screen in pixels')
+                          t({ message: 'Distance from the side of the screen in pixels' })
                         }}</FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -629,7 +629,7 @@
                     <FormField v-slot="{ componentField }" name="config.launcher.spacing.bottom">
                       <FormItem>
                         <FormLabel>{{
-                          i18n._('Bottom spacing')
+                          t({ message: 'Bottom spacing' })
                         }}</FormLabel>
                         <FormControl>
                           <Input
@@ -641,7 +641,7 @@
                           />
                         </FormControl>
                         <FormDescription>{{
-                          i18n._('Distance from the bottom of the screen in pixels')
+                          t({ message: 'Distance from the bottom of the screen in pixels' })
                         }}</FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -657,21 +657,21 @@
           <Accordion type="single" collapsible v-model="activeSection" class="w-full">
             <AccordionItem value="messages" data-section="messages">
               <AccordionTrigger class="text-base">{{
-                i18n._('Messages')
+                t({ message: 'Messages' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <FormField v-slot="{ componentField }" name="config.greeting_message">
                   <FormItem>
-                    <FormLabel>{{ i18n._('Greeting message') }}</FormLabel>
+                    <FormLabel>{{ t({ message: 'Greeting message' }) }}</FormLabel>
                     <FormControl>
                       <Textarea
                         v-bind="componentField"
-                        :placeholder="i18n._('Welcome! How can we help you today?')"
+                        :placeholder="t({ message: 'Welcome! How can we help you today?' })"
                         rows="2"
                       />
                     </FormControl>
                     <FormDescription>{{
-                      i18n._(literalExampleMessage1)
+                      t(literalExampleMessage1)
                     }}</FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -679,16 +679,16 @@
 
                 <FormField v-slot="{ componentField }" name="config.introduction_message">
                   <FormItem>
-                    <FormLabel>{{ i18n._('Introduction message') }}</FormLabel>
+                    <FormLabel>{{ t({ message: 'Introduction message' }) }}</FormLabel>
                     <FormControl>
                       <Textarea
                         v-bind="componentField"
-                        :placeholder="i18n._('We\'\'re here to help!')"
+                        :placeholder="t({ message: 'We\'\'re here to help!' })"
                         rows="2"
                       />
                     </FormControl>
                     <FormDescription>{{
-                      i18n._(literalExampleMessage2)
+                      t(literalExampleMessage2)
                     }}</FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -696,11 +696,11 @@
 
                 <FormField v-slot="{ componentField }" name="config.chat_introduction">
                   <FormItem>
-                    <FormLabel>{{ i18n._('Chat introduction') }}</FormLabel>
+                    <FormLabel>{{ t({ message: 'Chat introduction' }) }}</FormLabel>
                     <FormControl>
                       <Textarea
                         v-bind="componentField"
-                        :placeholder="i18n._('Ask us anything, or share your feedback.')"
+                        :placeholder="t({ message: 'Ask us anything, or share your feedback.' })"
                         rows="2"
                       />
                     </FormControl>
@@ -711,7 +711,7 @@
             </AccordionItem>
             <AccordionItem value="noticeBanner" data-section="noticeBanner">
               <AccordionTrigger class="text-base">{{
-                i18n._('Notice banner')
+                t({ message: 'Notice banner' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
@@ -721,7 +721,7 @@
                   >
                     <FormItem>
                       <SwitchField
-                        :title="i18n._('Enable notice banner')"
+                        :title="t({ message: 'Enable notice banner' })"
                         :checked="componentField.modelValue"
                         @update:checked="handleChange"
                       />
@@ -734,11 +734,11 @@
                     v-if="form.values.config?.notice_banner?.enabled"
                   >
                     <FormItem>
-                      <FormLabel>{{ i18n._('Notice banner text') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Notice banner text' }) }}</FormLabel>
                       <FormControl>
                         <Textarea
                           v-bind="componentField"
-                          :placeholder="i18n._('Our response times are slower than usual. We\'\'re working hard to get to your message.')"
+                          :placeholder="t({ message: 'Our response times are slower than usual. We\'\'re working hard to get to your message.' })"
                           rows="2"
                         />
                       </FormControl>
@@ -750,7 +750,7 @@
             </AccordionItem>
             <AccordionItem value="homeApps" data-section="homeApps">
               <AccordionTrigger class="text-base">{{
-                i18n.ngettext('Home screen app', 'Home screen apps', 2)
+                t(homeScreenAppMessage, { count: 2 })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
@@ -784,7 +784,7 @@
                                   v-if="item.type === 'help'"
                                   class="ui-description"
                                 >
-                                  {{ i18n._('Shows a search button and the featured articles set under Help center.') }}
+                                  {{ t({ message: 'Shows a search button and the featured articles set under Help center.' }) }}
                                 </p>
                                 <div
                                   v-else-if="item.type === 'announcement'"
@@ -792,12 +792,12 @@
                                 >
                                   <Input
                                     v-model="item.title"
-                                    :placeholder="i18n.ngettext('Title', 'Titles', 1)"
+                                    :placeholder="t(titleMessage, { count: 1 })"
                                     @change="updateHomeApps"
                                   />
                                   <Textarea
                                     v-model="item.description"
-                                    :placeholder="i18n.ngettext('Description', 'Descriptions', 1)"
+                                    :placeholder="t(descriptionMessage, { count: 1 })"
                                     rows="6"
                                     @change="updateHomeApps"
                                   />
@@ -805,13 +805,13 @@
                                     <Input
                                       v-model="item.image_url"
                                       type="url"
-                                      :placeholder="i18n._('Cover image URL')"
+                                      :placeholder="t({ message: 'Cover image URL' })"
                                       @change="updateHomeApps"
                                     />
                                     <Input
                                       v-model="item.url"
                                       type="url"
-                                      :placeholder="i18n._('Link URL')"
+                                      :placeholder="t({ message: 'Link URL' })"
                                       @change="updateHomeApps"
                                     />
                                   </FormGrid>
@@ -823,7 +823,7 @@
                                 >
                                   <Input
                                     v-model="item.text"
-                                    :placeholder="i18n._('Link Text')"
+                                    :placeholder="t({ message: 'Link Text' })"
                                     @change="updateHomeApps"
                                   />
                                   <Input
@@ -838,7 +838,7 @@
                                 variant="ghost"
                                 size="icon"
                                 class="shrink-0"
-                                :aria-label="i18n._('Remove')"
+                                :aria-label="t({ message: 'Remove' })"
                                 @click="removeHomeApp(index)"
                               >
                                 <X class="w-4 h-4" aria-hidden="true" />
@@ -855,7 +855,7 @@
                             @click="addHomeApp('announcement')"
                           >
                             <Plus class="w-4 h-4" />
-                            {{ i18n._('Add announcement') }}
+                            {{ t({ message: 'Add announcement' }) }}
                           </Button>
                           <Button
                             type="button"
@@ -864,7 +864,7 @@
                             @click="addHomeApp('external_link')"
                           >
                             <Plus class="w-4 h-4" />
-                            {{ i18n._('Add external link') }}
+                            {{ t({ message: 'Add external link' }) }}
                           </Button>
                           <Button
                             type="button"
@@ -874,21 +874,21 @@
                             @click="addHomeApp('help')"
                           >
                             <Plus class="w-4 h-4" />
-                            {{ i18n._('Add help articles') }}
+                            {{ t({ message: 'Add help articles' }) }}
                           </Button>
                         </div>
                         <p
                           v-if="!form.values.config.help?.help_center_id"
                           class="text-xs text-muted-foreground"
                         >
-                          {{ i18n._('Choose a help center under Help center before adding this card.') }}
+                          {{ t({ message: 'Choose a help center under Help center before adding this card.' }) }}
                         </p>
                         <p
                           v-if="showHomeAppsError && incompleteHomeApps"
                           class="text-sm text-destructive flex items-start gap-1.5"
                         >
                           <TriangleAlert class="size-4 shrink-0 mt-0.5" />
-                          <span>{{ i18n._('Fill in or remove the incomplete home screen app.') }}</span>
+                          <span>{{ t({ message: 'Fill in or remove the incomplete home screen app.' }) }}</span>
                         </p>
                       </div>
                       <FormMessage />
@@ -899,7 +899,7 @@
             </AccordionItem>
             <AccordionItem value="help" data-section="help">
               <AccordionTrigger class="text-base">{{
-                i18n.ngettext('Help center', 'Help centers', 1)
+                t(helpCenterMessage, { count: 1 })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <WidgetHelpConfig
@@ -914,13 +914,13 @@
                   role="alert"
                   class="text-sm text-destructive"
                 >
-                  {{ i18n._('Invalid value') }}
+                  {{ t({ message: 'Invalid value' }) }}
                 </p>
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="campaigns" data-section="campaigns">
               <AccordionTrigger class="text-base">
-                {{ i18n.ngettext('Proactive message', 'Proactive messages', 2) }}
+                {{ t(proactiveMessageMessage, { count: 2 }) }}
               </AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <WidgetCampaigns
@@ -943,7 +943,7 @@
           <Accordion type="single" collapsible v-model="activeSection" class="w-full">
             <AccordionItem value="features" data-section="features">
               <AccordionTrigger class="text-base">{{
-                i18n._('Features')
+                t({ message: 'Features' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
@@ -954,8 +954,8 @@
                     >
                       <FormItem>
                         <SwitchField
-                          :title="i18n._('File upload')"
-                          :description="i18n._('Allow users to upload files in chat')"
+                          :title="t({ message: 'File upload' })"
+                          :description="t({ message: 'Allow users to upload files in chat' })"
                           :checked="componentField.modelValue"
                           @update:checked="handleChange"
                         />
@@ -968,8 +968,8 @@
                     >
                       <FormItem>
                         <SwitchField
-                          :title="i18n._('Emoji support')"
-                          :description="i18n._('Allow users to use emojis in chat')"
+                          :title="t({ message: 'Emoji support' })"
+                          :description="t({ message: 'Allow users to use emojis in chat' })"
                           :checked="componentField.modelValue"
                           @update:checked="handleChange"
                         />
@@ -982,7 +982,7 @@
                     >
                       <FormItem>
                         <SwitchField
-                          :title="i18n._('Download transcript')"
+                          :title="t({ message: 'Download transcript' })"
                           :checked="componentField.modelValue"
                           @update:checked="handleChange"
                         />
@@ -994,7 +994,7 @@
             </AccordionItem>
             <AccordionItem value="officeHours" data-section="officeHours">
               <AccordionTrigger class="text-base">{{
-                i18n._('Office hours')
+                t({ message: 'Office hours' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
@@ -1004,8 +1004,8 @@
                   >
                     <FormItem>
                       <SwitchField
-                        :title="i18n._('Show office hours in chat')"
-                        :description="i18n._('Show when the team will be next available')"
+                        :title="t({ message: 'Show office hours in chat' })"
+                        :description="t({ message: 'Show when the team will be next available' })"
                         :checked="componentField.modelValue"
                         @update:checked="handleChange"
                       />
@@ -1018,9 +1018,9 @@
                   >
                     <FormItem>
                       <SwitchField
-                        :title="i18n._('Show office hours after team assignment')"
+                        :title="t({ message: 'Show office hours after team assignment' })"
                         :description="
-                          i18n._('Show office hours after conversation is assigned to a team')
+                          t({ message: 'Show office hours after conversation is assigned to a team' })
                         "
                         :checked="componentField.modelValue"
                         :disabled="!form.values.config.show_office_hours_in_chat"
@@ -1036,13 +1036,13 @@
                   >
                     <FormItem>
                       <FormLabel>{{
-                        i18n._('Chat reply expectation message')
+                        t({ message: 'Chat reply expectation message' })
                       }}</FormLabel>
                       <FormControl>
                         <Input type="text" v-bind="componentField" />
                       </FormControl>
                       <FormDescription>
-                        {{ i18n._('Message shown to during business hours about expected reply times.') }}
+                        {{ t({ message: 'Message shown to during business hours about expected reply times.' }) }}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -1052,24 +1052,24 @@
             </AccordionItem>
             <AccordionItem value="prechat" data-section="prechat">
               <AccordionTrigger class="text-base">{{
-                i18n._('Pre-chat form')
+                t({ message: 'Pre-chat form' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <PreChatFormConfig v-model="prechatConfig" />
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="users" data-section="users">
-              <AccordionTrigger class="text-base">{{ i18n._('Users') }}</AccordionTrigger>
+              <AccordionTrigger class="text-base">{{ t({ message: 'Users' }) }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <Tabs :model-value="selectedUserTab" @update:model-value="selectedUserTab = $event">
                   <AdminToolbar>
                     <template #left>
                       <TabsList class="w-max justify-start">
                         <TabsTrigger value="visitors">
-                          {{ i18n._('Visitors') }}
+                          {{ t({ message: 'Visitors' }) }}
                         </TabsTrigger>
                         <TabsTrigger value="users">
-                          {{ i18n._('Users') }}
+                          {{ t({ message: 'Users' }) }}
                         </TabsTrigger>
                       </TabsList>
                     </template>
@@ -1087,12 +1087,12 @@
                       >
                         <FormItem>
                           <FormLabel>{{
-                            i18n._('Start conversation button text')
+                            t({ message: 'Start conversation button text' })
                           }}</FormLabel>
                           <FormControl>
                             <Input
                               v-bind="componentField"
-                              :placeholder="i18n._('Start conversation')"
+                              :placeholder="t({ message: 'Start conversation' })"
                             />
                           </FormControl>
                           <FormMessage />
@@ -1101,16 +1101,16 @@
 
                       <FormField v-slot="{ componentField }" name="config.visitors.quick_replies">
                         <FormItem>
-                          <FormLabel>{{ i18n.ngettext('Quick reply', 'Quick replies', 2) }}</FormLabel>
+                          <FormLabel>{{ t(quickReplyMessage, { count: 2 }) }}</FormLabel>
                           <FormControl>
                             <Textarea
                               v-bind="componentField"
-                              :placeholder="i18n._('I have a question about billing\nHow do I reset my password?')"
+                              :placeholder="t({ message: 'I have a question about billing\nHow do I reset my password?' })"
                               rows="6"
                             />
                           </FormControl>
                           <FormDescription>{{
-                            i18n._('One reply per line, up to 6. Shown when someone starts a new conversation.')
+                            t({ message: 'One reply per line, up to 6. Shown when someone starts a new conversation.' })
                           }}</FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -1122,9 +1122,9 @@
                       >
                         <FormItem>
                           <SwitchField
-                            :title="i18n._('Launch directly into conversation')"
+                            :title="t({ message: 'Launch directly into conversation' })"
                             :description="
-                              i18n._('Skip the home screen and open directly into the user\'\'s latest conversation, or a new conversation if none exists')
+                              t({ message: 'Skip the home screen and open directly into the user\'\'s latest conversation, or a new conversation if none exists' })
                             "
                             :checked="componentField.modelValue"
                             @update:checked="handleChange"
@@ -1138,9 +1138,9 @@
                       >
                         <FormItem>
                           <SwitchField
-                            :title="i18n._('Allow start conversation')"
+                            :title="t({ message: 'Allow start conversation' })"
                             :description="
-                              i18n._('Allow visitors to start new conversations')
+                              t({ message: 'Allow visitors to start new conversations' })
                             "
                             :checked="componentField.modelValue"
                             @update:checked="handleChange"
@@ -1154,9 +1154,9 @@
                       >
                         <FormItem>
                           <SwitchField
-                            :title="i18n._('Prevent multiple conversations')"
+                            :title="t({ message: 'Prevent multiple conversations' })"
                             :description="
-                              i18n._('Prevent visitors from starting multiple conversations simultaneously'
+                              t({ message: 'Prevent visitors from starting multiple conversations simultaneously' }
                               )
                             "
                             :checked="componentField.modelValue"
@@ -1171,9 +1171,9 @@
                       >
                         <FormItem>
                           <SwitchField
-                            :title="i18n._('Prevent replying to closed conversations')"
+                            :title="t({ message: 'Prevent replying to closed conversations' })"
                             :description="
-                              i18n._('When enabled, users cannot reply to closed conversations'
+                              t({ message: 'When enabled, users cannot reply to closed conversations' }
                               )
                             "
                             :checked="componentField.modelValue"
@@ -1194,12 +1194,12 @@
                       >
                         <FormItem>
                           <FormLabel>{{
-                            i18n._('Start conversation button text')
+                            t({ message: 'Start conversation button text' })
                           }}</FormLabel>
                           <FormControl>
                             <Input
                               v-bind="componentField"
-                              :placeholder="i18n._('Start conversation')"
+                              :placeholder="t({ message: 'Start conversation' })"
                             />
                           </FormControl>
                           <FormMessage />
@@ -1208,16 +1208,16 @@
 
                       <FormField v-slot="{ componentField }" name="config.users.quick_replies">
                         <FormItem>
-                          <FormLabel>{{ i18n.ngettext('Quick reply', 'Quick replies', 2) }}</FormLabel>
+                          <FormLabel>{{ t(quickReplyMessage, { count: 2 }) }}</FormLabel>
                           <FormControl>
                             <Textarea
                               v-bind="componentField"
-                              :placeholder="i18n._('I have a question about billing\nHow do I reset my password?')"
+                              :placeholder="t({ message: 'I have a question about billing\nHow do I reset my password?' })"
                               rows="6"
                             />
                           </FormControl>
                           <FormDescription>{{
-                            i18n._('One reply per line, up to 6. Shown when someone starts a new conversation.')
+                            t({ message: 'One reply per line, up to 6. Shown when someone starts a new conversation.' })
                           }}</FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -1229,9 +1229,9 @@
                       >
                         <FormItem>
                           <SwitchField
-                            :title="i18n._('Launch directly into conversation')"
+                            :title="t({ message: 'Launch directly into conversation' })"
                             :description="
-                              i18n._('Skip the home screen and open directly into the user\'\'s latest conversation, or a new conversation if none exists')
+                              t({ message: 'Skip the home screen and open directly into the user\'\'s latest conversation, or a new conversation if none exists' })
                             "
                             :checked="componentField.modelValue"
                             @update:checked="handleChange"
@@ -1245,9 +1245,9 @@
                       >
                         <FormItem>
                           <SwitchField
-                            :title="i18n._('Allow start conversation')"
+                            :title="t({ message: 'Allow start conversation' })"
                             :description="
-                              i18n._('Allow users to start new conversations')
+                              t({ message: 'Allow users to start new conversations' })
                             "
                             :checked="componentField.modelValue"
                             @update:checked="handleChange"
@@ -1261,9 +1261,9 @@
                       >
                         <FormItem>
                           <SwitchField
-                            :title="i18n._('Prevent multiple conversations')"
+                            :title="t({ message: 'Prevent multiple conversations' })"
                             :description="
-                              i18n._('Prevent users from starting multiple conversations simultaneously'
+                              t({ message: 'Prevent users from starting multiple conversations simultaneously' }
                               )
                             "
                             :checked="componentField.modelValue"
@@ -1278,9 +1278,9 @@
                       >
                         <FormItem>
                           <SwitchField
-                            :title="i18n._('Prevent replying to closed conversations')"
+                            :title="t({ message: 'Prevent replying to closed conversations' })"
                             :description="
-                              i18n._('When enabled, users cannot reply to closed conversations'
+                              t({ message: 'When enabled, users cannot reply to closed conversations' }
                               )
                             "
                             :checked="componentField.modelValue"
@@ -1300,13 +1300,13 @@
           <Accordion type="single" collapsible v-model="activeSection" class="w-full">
             <AccordionItem value="installation" data-section="installation">
               <AccordionTrigger class="text-base">{{
-                i18n._('Installation')
+                t({ message: 'Installation' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
                   <ol class="text-sm space-y-2 list-decimal list-inside text-muted-foreground">
-                    <li>{{ i18n._('Copy the code snippet below') }}</li>
-                    <li>{{ i18n._('Paste it just before the closing `body` tag on every page where you want the live chat widget to appear') }}</li>
+                    <li>{{ t({ message: 'Copy the code snippet below' }) }}</li>
+                    <li>{{ t({ message: 'Paste it just before the closing `body` tag on every page where you want the live chat widget to appear' }) }}</li>
                   </ol>
                 </div>
 
@@ -1318,16 +1318,16 @@
             </AccordionItem>
             <AccordionItem value="identity" data-section="identity">
               <AccordionTrigger class="text-base">{{
-                i18n._('Identity verification')
+                t({ message: 'Identity verification' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
                   <div class="space-y-1">
                     <p class="ui-description">
-                      {{ i18n._('Verify logged-in users so conversations are linked to their real accounts and users cannot impersonate each other.') }}
+                      {{ t({ message: 'Verify logged-in users so conversations are linked to their real accounts and users cannot impersonate each other.' }) }}
                     </p>
                     <p class="ui-description">
-                      {{ i18n._('Your server generates a signed JWT containing the user\'\'s details. Use the secret key from the Security tab to sign it with the HS256 algorithm.') }}
+                      {{ t({ message: 'Your server generates a signed JWT containing the user\'\'s details. Use the secret key from the Security tab to sign it with the HS256 algorithm.' }) }}
                     </p>
                   </div>
 
@@ -1341,7 +1341,7 @@
                   </div>
 
                   <p class="ui-description">
-                    {{ i18n._('Add the signed JWT to LibredeskSettings:') }}
+                    {{ t({ message: 'Add the signed JWT to LibredeskSettings:' }) }}
                   </p>
 
                   <div class="relative">
@@ -1358,19 +1358,19 @@
 
                   <p class="text-sm text-destructive flex items-center gap-1.5">
                     <TriangleAlert class="size-4 shrink-0" />
-                    {{ i18n._('Never expose the secret key in client-side code. Always generate the JWT on your server.') }}
+                    {{ t({ message: 'Never expose the secret key in client-side code. Always generate the JWT on your server.' }) }}
                   </p>
                 </div>
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="jsApi" data-section="jsApi">
               <AccordionTrigger class="text-base">{{
-                i18n._('JavaScript API')
+                t({ message: 'JavaScript API' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <div class="space-y-4">
                   <p class="ui-description">
-                    {{ i18n._('Control the widget programmatically from your application.') }}
+                    {{ t({ message: 'Control the widget programmatically from your application.' }) }}
                   </p>
 
                   <div class="relative">
@@ -1382,18 +1382,18 @@
             </AccordionItem>
             <AccordionItem value="security" data-section="security">
               <AccordionTrigger class="text-base">{{
-                i18n._('Security')
+                t({ message: 'Security' })
               }}</AccordionTrigger>
               <AccordionContent force-mount class="space-y-8 pt-2">
                 <FormGrid>
                   <FormField v-slot="{ componentField }" name="secret">
                     <FormItem>
-                      <FormLabel>{{ i18n._('Secret key') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Secret key' }) }}</FormLabel>
                       <FormControl>
                         <Input type="password" v-bind="componentField" />
                       </FormControl>
                       <FormDescription>{{
-                        i18n._('Set a secret key to secure the chat widget.')
+                        t({ message: 'Set a secret key to secure the chat widget.' })
                       }}</FormDescription>
                       <FormMessage />
                       <p
@@ -1401,19 +1401,19 @@
                         :class="HINT_CLASS"
                       >
                         <TriangleAlert class="size-4 shrink-0 mt-0.5" />
-                        <span>{{ i18n._('This secret is short, which weakens JWT signing. Use at least 32 random characters.') }}</span>
+                        <span>{{ t({ message: 'This secret is short, which weakens JWT signing. Use at least 32 random characters.' }) }}</span>
                       </p>
                     </FormItem>
                   </FormField>
 
                   <FormField v-slot="{ componentField }" name="config.session_duration">
                     <FormItem>
-                      <FormLabel>{{ i18n._('Authenticated user session duration') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Authenticated user session duration' }) }}</FormLabel>
                       <FormControl>
                         <Input type="text" placeholder="10h" v-bind="componentField" />
                       </FormControl>
                       <FormDescription>{{
-                        i18n._('How long authenticated user sessions stay active. Sessions auto-extend on activity. Minimum 1 hour. Example: 24h, 168h, 720h, 2160h.')
+                        t({ message: 'How long authenticated user sessions stay active. Sessions auto-extend on activity. Minimum 1 hour. Example: 24h, 168h, 720h, 2160h.' })
                       }}</FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -1423,7 +1423,7 @@
                 <FormGrid>
                   <FormField v-slot="{ componentField }" name="config.trusted_domains">
                     <FormItem>
-                      <FormLabel>{{ i18n._('Domain list') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Domain list' }) }}</FormLabel>
                       <FormControl>
                         <Textarea
                           v-bind="componentField"
@@ -1432,7 +1432,7 @@
                         />
                       </FormControl>
                       <FormDescription>{{
-                        i18n._('One domain per line. *.example.com matches subdomains only, add the bare domain example.com separately. Leave empty to allow any domain.')
+                        t({ message: 'One domain per line. *.example.com matches subdomains only, add the bare domain example.com separately. Leave empty to allow any domain.' })
                       }}</FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -1440,7 +1440,7 @@
 
                   <FormField v-slot="{ componentField }" name="config.blocked_ips">
                     <FormItem>
-                      <FormLabel>{{ i18n._('IP block list') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'IP block list' }) }}</FormLabel>
                       <FormControl>
                         <Textarea
                           v-bind="componentField"
@@ -1449,7 +1449,7 @@
                         />
                       </FormControl>
                       <FormDescription>{{
-                        i18n._('Enter IP addresses or CIDR ranges to block, one per line. Blocked IPs will be denied access to the widget.')
+                        t({ message: 'Enter IP addresses or CIDR ranges to block, one per line. Blocked IPs will be denied access to the widget.' })
                       }}</FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -1459,14 +1459,14 @@
                 <FormGrid>
                   <FormField v-slot="{ componentField }" name="config.captcha_provider">
                     <FormItem>
-                      <FormLabel>{{ i18n._('Captcha') }}</FormLabel>
+                      <FormLabel>{{ t({ message: 'Captcha' }) }}</FormLabel>
                       <FormControl>
                         <Select v-bind="componentField">
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="none">{{ i18n._('None') }}</SelectItem>
+                            <SelectItem value="none">{{ t({ message: 'None' }) }}</SelectItem>
                             <SelectItem
                               v-for="provider in CAPTCHA_PROVIDERS"
                               :key="provider.value"
@@ -1484,7 +1484,7 @@
                   <template v-if="form.values.config?.captcha_provider !== 'none'">
                     <FormField v-slot="{ componentField }" name="config.captcha_site_key">
                       <FormItem>
-                        <FormLabel>{{ i18n._('Captcha site key') }}</FormLabel>
+                        <FormLabel>{{ t({ message: 'Captcha site key' }) }}</FormLabel>
                         <FormControl>
                           <Input type="text" v-bind="componentField" />
                         </FormControl>
@@ -1494,7 +1494,7 @@
 
                     <FormField v-slot="{ componentField }" name="config.captcha_secret_key">
                       <FormItem>
-                        <FormLabel>{{ i18n._('Captcha secret key') }}</FormLabel>
+                        <FormLabel>{{ t({ message: 'Captcha secret key' }) }}</FormLabel>
                         <FormControl>
                           <Input type="password" v-bind="componentField" />
                         </FormControl>
@@ -1518,6 +1518,19 @@
 
 <script setup>
 import { defineMessage as msg } from '@lingui/core/macro'
+
+const contentMessage = msg({ message: '{count, plural, one {Content} other {Contents}}' })
+const conversationMessage = msg({ message: '{count, plural, one {Conversation} other {Conversations}}' })
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const languageMessage = msg({ message: '{count, plural, one {Language} other {Languages}}' })
+const primaryColorMessage = msg({ message: '{count, plural, one {Primary color} other {Primary colors}}' })
+const imageMessage = msg({ message: '{count, plural, one {Image} other {Images}}' })
+const homeScreenAppMessage = msg({ message: '{count, plural, one {Home screen app} other {Home screen apps}}' })
+const titleMessage = msg({ message: '{count, plural, one {Title} other {Titles}}' })
+const descriptionMessage = msg({ message: '{count, plural, one {Description} other {Descriptions}}' })
+const helpCenterMessage = msg({ message: '{count, plural, one {Help center} other {Help centers}}' })
+const proactiveMessageMessage = msg({ message: '{count, plural, one {Proactive message} other {Proactive messages}}' })
+const quickReplyMessage = msg({ message: '{count, plural, one {Quick reply} other {Quick replies}}' })
 
 const literalExampleMessage1 = msg({ message: 'Available variables: \'{{.FirstName}}\', \'{{.LastName}}\'. Use | for fallback, e.g. Hi \'{{.FirstName | there}}\'' })
 const literalExampleMessage2 = msg({ message: 'Available variables: \'{{.FirstName}}\', \'{{.LastName}}\'. Use | for fallback, e.g. Hi \'{{.FirstName | there}}\'' })
@@ -1572,7 +1585,7 @@ import { RadioGroup, RadioGroupItem } from '@shared-ui/components/ui/radio-group
 import { Label } from '@shared-ui/components/ui/label'
 import { Plus, X, TriangleAlert, GripVertical, Sun, Moon } from 'lucide-vue-next'
 import Draggable from 'vuedraggable'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useRoute, useRouter } from 'vue-router'
 import PreChatFormConfig, { getDefaultPrechatFields } from './PreChatFormConfig.vue'
 import { useAppSettingsStore } from '@/stores/appSettings'
@@ -1692,7 +1705,8 @@ const props = defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const route = useRoute()
 const router = useRouter()
 const legacySection = LEGACY_TAB_SECTION[route.query.tab]
@@ -1913,7 +1927,7 @@ const form = useForm({
 const submitLabel = computed(() => {
   return (
     props.submitLabel ||
-    (props.isNewForm ? i18n._('Create') : i18n._('Save'))
+    (props.isNewForm ? i18n._(msg({ message: 'Create' })) : i18n._(msg({ message: 'Save' })))
   )
 })
 
@@ -2058,7 +2072,7 @@ const HOME_APP_LABELS = {
   external_link: msg({ message: 'External links' }),
   help: msg({ message: '{count, plural, one {Help center} other {Help centers}}' })
 }
-const homeAppLabel = (type) => i18n._(HOME_APP_LABELS[type], 1)
+const homeAppLabel = (type) => i18n._(HOME_APP_LABELS[type], { count: 1 })
 
 const hasHelpHomeApp = computed(() => homeApps.value.some((item) => item.type === 'help'))
 
@@ -2124,7 +2138,7 @@ const onSubmit = form.handleSubmit(
       openSection('homeApps')
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
         variant: 'destructive',
-        description: i18n._('Fill in or remove the incomplete home screen app.')
+        description: i18n._(msg({ message: 'Fill in or remove the incomplete home screen app.' }))
       })
       return
     }

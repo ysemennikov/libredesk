@@ -46,7 +46,7 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between text-sm">
-            <span class="text-muted-foreground">{{ i18n._('Theme') }}</span>
+            <span class="text-muted-foreground">{{ t({ message: 'Theme' }) }}</span>
             <Tabs v-model="themePreference">
               <TabsList class="h-7 p-0.5">
                 <Tooltip v-for="option in THEME_OPTIONS" :key="option.value">
@@ -54,12 +54,12 @@
                     <TabsTrigger
                       :value="option.value"
                       class="px-2 py-1"
-                      :aria-label="i18n._(option.labelMessage)"
+                      :aria-label="t(option.labelMessage)"
                     >
                       <component :is="option.icon" class="size-3.5" />
                     </TabsTrigger>
                   </TooltipTrigger>
-                  <TooltipContent>{{ i18n._(option.labelMessage) }}</TooltipContent>
+                  <TooltipContent>{{ t(option.labelMessage) }}</TooltipContent>
                 </Tooltip>
               </TabsList>
             </Tabs>
@@ -68,7 +68,7 @@
           <div class="border-t border-border pt-3 space-y-3">
             <!-- Away toggle -->
             <div class="flex items-center justify-between text-sm">
-              <span class="text-muted-foreground">{{ i18n.pgettext('Conversation navigation', 'Away') }}</span>
+              <span class="text-muted-foreground">{{ t({ message: 'Away', context: 'Conversation navigation' }) }}</span>
               <Switch
                 :checked="
                   ['away_manual', 'away_and_reassigning'].includes(
@@ -82,7 +82,7 @@
             </div>
             <!-- Reassign toggle -->
             <div class="flex items-center justify-between text-sm">
-              <span class="text-muted-foreground">{{ i18n._('Reassign replies') }}</span>
+              <span class="text-muted-foreground">{{ t({ message: 'Reassign replies' }) }}</span>
               <Switch
                 :checked="userStore.user.availability_status === 'away_and_reassigning'"
                 @update:checked="
@@ -98,20 +98,20 @@
       <DropdownMenuGroup>
         <DropdownMenuItem @click.prevent="router.push({ name: 'account' })">
           <CircleUserRound size="18" class="mr-2" />
-          {{ i18n.ngettext('Account', 'Accounts', 1) }}
+          {{ t(accountMessage, { count: 1 }) }}
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
         <DropdownMenuItem @click="shortcutsDialog.show">
           <Keyboard size="18" class="mr-2" />
-          {{ i18n._('Keyboard shortcuts') }}
+          {{ t({ message: 'Keyboard shortcuts' }) }}
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuItem @click="logout">
         <LogOut size="18" class="mr-2" />
-        {{ i18n._('Logout') }}
+        {{ t({ message: 'Logout' }) }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
@@ -119,7 +119,7 @@
 
 <script setup>
 import { defineMessage as msg } from '@lingui/core/macro'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -152,6 +152,8 @@ import { useLogout } from '@main/composables/useLogout'
 
 import { useColorMode } from '@vueuse/core'
 
+const accountMessage = msg({ message: '{count, plural, one {Account} other {Accounts}}' })
+
 // 'auto' follows the OS color scheme.
 const THEME_OPTIONS = [
   { value: 'auto', labelMessage: msg({ message: 'System' }), icon: Monitor },
@@ -163,7 +165,7 @@ const isMobile = useIsMobile()
 const { store: themePreference } = useColorMode()
 const userStore = useUserStore()
 const router = useRouter()
-const i18n = useI18n()
+const { t } = useLingui()
 const shortcutsDialog = useKeyboardShortcutsDialog()
 const logout = useLogout()
 </script>

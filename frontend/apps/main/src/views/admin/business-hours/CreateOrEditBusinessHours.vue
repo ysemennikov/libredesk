@@ -13,6 +13,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref, computed } from 'vue'
 import api from '../../../api'
 import BusinessHoursForm from '@/features/admin/business-hours/BusinessHoursForm.vue'
@@ -22,9 +23,10 @@ import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
 import { EMITTER_EVENTS } from '../../../constants/emitterEvents.js'
 import { useEmitter } from '../../../composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
-const i18n = useI18n()
+const i18n = useLingui()
+
 const businessHours = ref({})
 const emitter = useEmitter()
 const isLoading = ref(false)
@@ -43,12 +45,12 @@ const submitForm = async (values) => {
     if (props.id) {
       await api.updateBusinessHours(props.id, values)
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('Changes saved')
+        description: i18n._(msg({ message: 'Changes saved' }))
       })
     } else {
       await api.createBusinessHours(values)
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('Changes saved')
+        description: i18n._(msg({ message: 'Changes saved' }))
       })
       router.push({ name: 'business-hours-list' })
     }
@@ -63,7 +65,7 @@ const submitForm = async (values) => {
 }
 
 const breadCrumLabel = () => {
-  return props.id ? i18n._('Edit') : i18n.pgettext('New business hours', 'New')
+  return props.id ? i18n._(msg({ message: 'Edit' })) : i18n._(msg({ message: 'New', context: 'New business hours' }))
 }
 
 const isNewForm = computed(() => {
@@ -71,7 +73,7 @@ const isNewForm = computed(() => {
 })
 
 const breadcrumbLinks = [
-  { path: 'business-hours-list', label: i18n._('{count, plural, one {Business hour} other {Business hours}}', 2) },
+  { path: 'business-hours-list', label: i18n._(msg({ message: '{count, plural, one {Business hour} other {Business hours}}' }), { count: 2 }) },
   { path: '', label: breadCrumLabel() }
 ]
 

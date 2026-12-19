@@ -9,7 +9,7 @@
               <PopoverTrigger as-child>
                 <Button type="button" variant="outline" class="gap-2">
                   <ListFilter size="14" />
-                  <span>{{ i18n.ngettext('Filter', 'Filters', 1) }}</span>
+                  <span>{{ t(filterMessage, { count: 1 }) }}</span>
                   <span
                     v-if="filters.length > 0"
                     class="flex items-center justify-center bg-primary text-primary-foreground rounded-full size-4 text-xs"
@@ -38,7 +38,7 @@
                   type="button"
                   variant="outline"
                   size="icon"
-                  :aria-label="i18n._('Sort by')"
+                  :aria-label="t({ message: 'Sort by' })"
                 >
                   <ArrowDownWideNarrow size="18" class="text-muted-foreground cursor-pointer" />
                 </Button>
@@ -51,7 +51,7 @@
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem :value="'activity_logs.created_at'">
-                      {{ i18n._('Created at') }}
+                      {{ t({ message: 'Created at' }) }}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -62,8 +62,8 @@
                     <SelectValue :placeholder="orderByDirection" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem :value="'asc'">{{ i18n._('Ascending') }}</SelectItem>
-                    <SelectItem :value="'desc'">{{ i18n._('Descending') }}</SelectItem>
+                    <SelectItem :value="'asc'">{{ t({ message: 'Ascending' }) }}</SelectItem>
+                    <SelectItem :value="'desc'">{{ t({ message: 'Descending' }) }}</SelectItem>
                   </SelectContent>
                 </Select>
               </PopoverContent>
@@ -75,9 +75,9 @@
       <div class="w-full overflow-x-auto">
         <SimpleTable
           :headers="[
-            i18n.ngettext('Name', 'Names', 1),
-            i18n.ngettext('Timestamp', 'Timestamps', 1),
-            i18n.ngettext('IP Address', 'IP Addresses', 1)
+            t(nameMessage, { count: 1 }),
+            t(timestampMessage, { count: 1 }),
+            t(ipAddressMessage, { count: 1 })
           ]"
           :keys="['activity_description', 'created_at', 'ip']"
           :data="activityLogs"
@@ -102,6 +102,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, computed, onMounted, watch } from 'vue'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 import { useStorage } from '@vueuse/core'
@@ -118,13 +119,18 @@ import { Button } from '@shared-ui/components/ui/button'
 import { ListFilter, ArrowDownWideNarrow } from 'lucide-vue-next'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
 import { useActivityLogFilters } from '@main/composables/useActivityLogFilters'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import TableDate from '@main/components/table/TableDate.vue'
 import PaginationBar from '@main/components/pagination/PaginationBar.vue'
 import api from '@main/api'
 
+const filterMessage = msg({ message: '{count, plural, one {Filter} other {Filters}}' })
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const timestampMessage = msg({ message: '{count, plural, one {Timestamp} other {Timestamps}}' })
+const ipAddressMessage = msg({ message: '{count, plural, one {IP Address} other {IP Addresses}}' })
+
 const activityLogs = ref([])
-const i18n = useI18n()
+const { t } = useLingui()
 const loading = ref(true)
 const page = ref(1)
 const perPage = ref(15)

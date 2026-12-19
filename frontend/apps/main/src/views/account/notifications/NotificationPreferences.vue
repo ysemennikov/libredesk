@@ -2,14 +2,14 @@
   <div class="h-full relative">
     <div class="flex flex-col space-y-5 max-w-2xl">
       <div class="space-y-1">
-        <span class="sub-title">{{ i18n.ngettext('Notification', 'Notifications', 2) }}</span>
+        <span class="sub-title">{{ t(notificationMessage, { count: 2 }) }}</span>
       </div>
 
       <Spinner v-if="isLoading" />
 
       <template v-else>
         <p v-if="!emailEnabled" class="text-muted-foreground text-xs">
-          {{ i18n._('Email notifications are turned off for this workspace. Contact your administrator to enable them.') }}
+          {{ t({ message: 'Email notifications are turned off for this workspace. Contact your administrator to enable them.' }) }}
         </p>
 
         <div
@@ -17,7 +17,7 @@
         >
           <div class="space-y-1">
             <p class="text-sm text-foreground">
-              {{ i18n.ngettext('Browser notification', 'Browser notifications', 2) }}
+              {{ t(browserNotificationMessage, { count: 2 }) }}
             </p>
             <p v-if="browserPushDescription" class="text-xs text-muted-foreground">
               {{ browserPushDescription }}
@@ -26,7 +26,7 @@
           <DotLoader
             v-if="isUpdatingBrowserPush"
             role="status"
-            :aria-label="i18n._('Loading')"
+            :aria-label="t({ message: 'Loading' })"
           />
           <Switch
             v-else
@@ -36,7 +36,7 @@
               pushNotifications.permission.value === 'denied' ||
               !vapidPublicKey
             "
-            :aria-label="i18n.ngettext('Browser notification', 'Browser notifications', 2)"
+            :aria-label="t(browserNotificationMessage, { count: 2 })"
             @update:checked="updateBrowserPush"
           />
         </div>
@@ -47,7 +47,7 @@
           >
             <div class="hidden sm:block" />
             <div v-for="channel in channels" :key="channel.key" class="text-center">
-              {{ i18n._(channel.labelMessage) }}
+              {{ t(channel.labelMessage, { count: 1 }) }}
             </div>
           </div>
 
@@ -67,8 +67,8 @@
                   pendingUpdates.has(preferenceKey(row.type, channel.key))
                 "
                 :aria-label="
-                  i18n._('{channel} notifications for {type}', {
-                    channel: i18n._(channel.labelMessage),
+                  t({ message: '{channel} notifications for {type}' }, {
+                    channel: t(channel.labelMessage, { count: 1 }),
                     type: typeLabel(row.type)
                   })
                 "
@@ -86,7 +86,7 @@
 import { defineMessage as msg } from '@lingui/core/macro'
 
 import { computed, ref, onMounted } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Switch } from '@shared-ui/components/ui/switch'
 import { DotLoader } from '@shared-ui/components/ui/loader'
 import { Spinner } from '@shared-ui/components/ui/spinner'
@@ -96,7 +96,11 @@ import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import api from '@/api'
 import { usePushNotifications } from '@/composables/usePushNotifications'
 
-const i18n = useI18n()
+const notificationMessage = msg({ message: '{count, plural, one {Notification} other {Notifications}}' })
+const browserNotificationMessage = msg({ message: '{count, plural, one {Browser notification} other {Browser notifications}}' })
+const i18n = useLingui()
+const { t } = i18n
+
 const emitter = useEmitter()
 const rows = ref([])
 const isLoading = ref(true)
@@ -152,9 +156,9 @@ const fetchPreferences = async () => {
 }
 
 const browserPushDescription = computed(() => {
-  if (!pushNotifications.supported.value) return i18n._('This browser does not support push notifications. Use a supported browser to receive notifications when libredesk is closed.')
-  if (pushNotifications.permission.value === 'denied') return i18n._('Browser notifications are blocked. Allow them in your browser settings to receive notifications on this device.')
-  if (!vapidPublicKey.value) return i18n._('Browser notifications are unavailable because push is not configured. Ask an administrator to configure push notifications.')
+  if (!pushNotifications.supported.value) return i18n._(msg({ message: 'This browser does not support push notifications. Use a supported browser to receive notifications when libredesk is closed.' }))
+  if (pushNotifications.permission.value === 'denied') return i18n._(msg({ message: 'Browser notifications are blocked. Allow them in your browser settings to receive notifications on this device.' }))
+  if (!vapidPublicKey.value) return i18n._(msg({ message: 'Browser notifications are unavailable because push is not configured. Ask an administrator to configure push notifications.' }))
   return ''
 })
 
@@ -168,7 +172,7 @@ const updateBrowserPush = async (value) => {
       if (!granted) {
         emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
           variant: 'destructive',
-          description: i18n._('Browser notifications are blocked. Allow them in your browser settings to receive notifications on this device.')
+          description: i18n._(msg({ message: 'Browser notifications are blocked. Allow them in your browser settings to receive notifications on this device.' }))
         })
       }
     } else {
@@ -196,7 +200,7 @@ const update = async (row, channel, value) => {
       { notification_type: row.type, channel, enabled: value }
     ])
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     row[channel] = previous

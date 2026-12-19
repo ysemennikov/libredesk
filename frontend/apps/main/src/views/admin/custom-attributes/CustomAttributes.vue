@@ -7,9 +7,9 @@
             <AdminToolbar v-model:search="searchTerm" searchable class="mb-5">
               <template #left>
                 <TabsList class="w-max justify-start">
-                  <TabsTrigger value="contact">{{ i18n.ngettext('Contact', 'Contacts', 1) }}</TabsTrigger>
+                  <TabsTrigger value="contact">{{ t(contactMessage, { count: 1 }) }}</TabsTrigger>
                   <TabsTrigger value="conversation">{{
-                    i18n.ngettext('Conversation', 'Conversations', 1)
+                    t(conversationMessage, { count: 1 })
                   }}</TabsTrigger>
                 </TabsList>
               </template>
@@ -17,13 +17,13 @@
                 <Dialog v-model:open="dialogOpen">
                   <DialogTrigger as-child @click="newCustomAttribute">
                     <Button type="button">
-                      {{ i18n._('New custom attribute') }}
+                      {{ t({ message: 'New custom attribute' }) }}
                     </Button>
                   </DialogTrigger>
                   <DialogContent class="sm:max-w-[600px]">
                     <DialogHeader>
                       <DialogTitle>
-                        {{ isEditing ? i18n._('Edit custom attribute') : i18n._('New custom attribute') }}
+                        {{ isEditing ? t({ message: 'Edit custom attribute' }) : t({ message: 'New custom attribute' }) }}
                       </DialogTitle>
                       <DialogDescription />
                     </DialogHeader>
@@ -33,8 +33,8 @@
                           <Button type="submit" :isLoading="isLoading">
                             {{
                               isEditing
-                                ? i18n._('Save')
-                                : i18n._('Create')
+                                ? t({ message: 'Save' })
+                                : t({ message: 'Create' })
                             }}
                           </Button>
                         </DialogFooter>
@@ -67,13 +67,14 @@
       </template>
 
       <template #help>
-        <p>{{ i18n._('Custom attributes help you set additional details about your contacts or conversations such as the subscription plan or the date of their first purchase.') }}</p>
+        <p>{{ t({ message: 'Custom attributes help you set additional details about your contacts or conversations such as the subscription plan or the date of their first purchase.' }) }}</p>
       </template>
     </AdminSplitLayout>
   </div>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, onMounted, watch, onUnmounted } from 'vue'
 import DataTable from '@main/components/datatable/DataTable.vue'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
@@ -98,13 +99,17 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared-ui/components/ui/tabs'
 import { useStorage } from '@vueuse/core'
 import AdminSplitLayout from '@/layouts/admin/AdminSplitLayout.vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import api from '@main/api'
 
+const contactMessage = msg({ message: '{count, plural, one {Contact} other {Contacts}}' })
+const conversationMessage = msg({ message: '{count, plural, one {Conversation} other {Conversations}}' })
+
 const appliesTo = useStorage('appliesTo', 'contact')
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const customAttributes = ref([])
 const isLoading = ref(false)
 const emitter = useEmitter()
@@ -181,12 +186,12 @@ const onSubmit = form.handleSubmit(async (values) => {
     if (values.id) {
       await api.updateCustomAttribute(values.id, values)
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('Changes saved')
+        description: i18n._(msg({ message: 'Changes saved' }))
       })
     } else {
       await api.createCustomAttribute(values)
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('Changes saved')
+        description: i18n._(msg({ message: 'Changes saved' }))
       })
     }
 

@@ -9,12 +9,12 @@
   >
     <div v-if="show" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-[calc(100%-2rem)] max-w-md">
       <div class="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 shadow-lg">
-        <span class="flex-1 text-sm text-foreground">{{ i18n._('This conversation isn\'\'t assigned to anyone.') }}</span>
-        <Button size="sm" @click="$emit('assign')">{{ i18n._('Assign to me') }}</Button>
+        <span class="flex-1 text-sm text-foreground">{{ t({ message: 'This conversation isn\'\'t assigned to anyone.' }) }}</span>
+        <Button size="sm" @click="$emit('assign')">{{ t({ message: 'Assign to me' }) }}</Button>
         <button
           type="button"
           class="text-muted-foreground hover:text-foreground"
-          :aria-label="i18n._('Close')"
+          :aria-label="t({ message: 'Close' })"
           @click="$emit('dismiss')"
         >
           <X class="size-4" />
@@ -25,8 +25,11 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { Button } from '@shared-ui/components/ui/button'
 import { X } from 'lucide-vue-next'
+
+const { t } = useLingui()
 
 defineProps({
   show: {

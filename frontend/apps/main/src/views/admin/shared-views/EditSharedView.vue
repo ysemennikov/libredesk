@@ -13,6 +13,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref } from 'vue'
 import api from '@/api'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
@@ -20,20 +21,20 @@ import { useEmitter } from '@/composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import SharedViewForm from '@/features/admin/shared-views/SharedViewForm.vue'
 import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import { useSharedViewStore } from '@/stores/sharedView'
 
 const sharedView = ref({})
-const i18n = useI18n()
+const i18n = useLingui()
 const isLoading = ref(false)
 const formLoading = ref(false)
 const emitter = useEmitter()
 const sharedViewStore = useSharedViewStore()
 
 const breadcrumbLinks = [
-  { path: 'shared-view-list', label: i18n._('{count, plural, one {Shared view} other {Shared views}}', 2) },
-  { path: '', label: i18n._('Edit shared view') }
+  { path: 'shared-view-list', label: i18n._(msg({ message: '{count, plural, one {Shared view} other {Shared views}}' }), { count: 2 }) },
+  { path: '', label: i18n._(msg({ message: 'Edit shared view' })) }
 ]
 
 const submitForm = (values) => {
@@ -49,7 +50,7 @@ const updateSharedView = async (payload) => {
     await sharedViewStore.refresh()
 
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { h } from 'vue'
@@ -10,7 +11,7 @@ export const createColumns = (i18n) => [
   {
     accessorKey: 'name',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Name} other {Names}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h('div', null,
@@ -27,7 +28,7 @@ export const createColumns = (i18n) => [
   {
     accessorKey: 'provider',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Provider} other {Providers}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Provider} other {Providers}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       return h('div', null, row.getValue('provider'))
@@ -37,14 +38,14 @@ export const createColumns = (i18n) => [
     accessorKey: 'enabled',
     meta: { compact: true },
     enableGlobalFilter: false,
-    header: () => h('div', null, i18n._('{count, plural, one {Status} other {Statuses}}')),
+    header: () => h('div', null, i18n._(msg({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 })),
     cell: ({ row }) => {
       const enabled = row.getValue('enabled')
       return h(
         'div',
         null,
         h(Badge, { variant: enabled ? 'success' : 'secondary' }, () =>
-          enabled ? i18n._('Enabled') : i18n._('Disabled')
+          enabled ? i18n._(msg({ message: 'Enabled' })) : i18n._(msg({ message: 'Disabled' }))
         )
       )
     }
@@ -54,7 +55,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Created at'))
+      return h('div', null, i18n._(msg({ message: 'Created at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('created_at') })
@@ -65,7 +66,7 @@ export const createColumns = (i18n) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Updated at'))
+      return h('div', null, i18n._(msg({ message: 'Updated at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('updated_at') })

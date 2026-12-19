@@ -20,16 +20,18 @@
     </button>
   </div>
   <div v-else-if="query" class="mention-list bg-background border rounded-lg shadow-lg p-3">
-    <span class="text-sm text-muted-foreground">{{ i18n._('No results found') }}</span>
+    <span class="text-sm text-muted-foreground">{{ t({ message: 'No results found' }) }}</span>
   </div>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, watch, nextTick } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Avatar, AvatarFallback, AvatarImage } from '@shared-ui/components/ui/avatar'
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 const props = defineProps({
   items: {
@@ -58,8 +60,8 @@ const getInitials = (name) => {
 }
 
 const getTypeLabel = (type) => {
-  if (type === 'agent') return i18n._('{count, plural, one {Agent} other {Agents}}')
-  if (type === 'team') return i18n._('{count, plural, one {Team} other {Teams}}')
+  if (type === 'agent') return i18n._(msg({ message: '{count, plural, one {Agent} other {Agents}}' }), { count: 1 })
+  if (type === 'team') return i18n._(msg({ message: '{count, plural, one {Team} other {Teams}}' }), { count: 1 })
   return type
 }
 

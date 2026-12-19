@@ -18,7 +18,7 @@ export const createColumns = (i18n, { onEdit } = {}) => [
   {
     accessorKey: 'name',
     header: function () {
-      return h('div', null, i18n._('{count, plural, one {Name} other {Names}}'))
+      return h('div', null, i18n._(msg({ message: '{count, plural, one {Name} other {Names}}' }), { count: 1 }))
     },
     cell: function ({ row }) {
       const name = row.getValue('name')
@@ -38,14 +38,14 @@ export const createColumns = (i18n, { onEdit } = {}) => [
     accessorKey: 'category',
     meta: { compact: true },
     header: function () {
-      return h('div', null, i18n._('Category'))
+      return h('div', null, i18n._(msg({ message: 'Category' })))
     },
     cell: function ({ row }) {
       const category = row.getValue('category')
       const labels = {
-        open: i18n._('Open'),
-        waiting: i18n._('Waiting'),
-        resolved: i18n._('Resolved')
+        open: i18n._(msg({ message: 'Open' })),
+        waiting: i18n._(msg({ message: 'Waiting' })),
+        resolved: i18n._(msg({ message: 'Resolved' }))
       }
       return h('div', null, labels[category] || category)
     }
@@ -55,7 +55,7 @@ export const createColumns = (i18n, { onEdit } = {}) => [
     meta: { compact: true },
     enableGlobalFilter: false,
     header: function () {
-      return h('div', null, i18n._('Created at'))
+      return h('div', null, i18n._(msg({ message: 'Created at' })))
     },
     cell: function ({ row }) {
       return h(TableDate, { value: row.getValue('created_at') })

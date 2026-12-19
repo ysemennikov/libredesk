@@ -4,7 +4,7 @@
       <Input
         :model-value="header.key"
         type="text"
-        :placeholder="i18n._('Authorization')"
+        :placeholder="t({ message: 'Authorization' })"
         class="flex-1"
         @update:model-value="updateHeader(index, 'key', $event)"
       />
@@ -12,7 +12,7 @@
         :model-value="header.value"
         type="password"
         autocomplete="new-password"
-        :placeholder="i18n._('Bearer xxx')"
+        :placeholder="t({ message: 'Bearer xxx' })"
         class="flex-1"
         @update:model-value="updateHeader(index, 'value', $event)"
       />
@@ -20,7 +20,7 @@
         type="button"
         variant="ghost"
         size="icon"
-        :aria-label="i18n._('Remove')"
+        :aria-label="t({ message: 'Remove' })"
         class="text-muted-foreground hover:text-foreground"
         @click="removeHeader(index)"
       >
@@ -30,7 +30,7 @@
 
     <Button type="button" variant="ghost" size="sm" class="text-foreground" @click="addHeader">
       <Plus class="w-4 h-4" />
-      {{ i18n._('Add header') }}
+      {{ t({ message: 'Add header' }) }}
     </Button>
   </div>
 </template>
@@ -38,12 +38,12 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { Plus, X } from 'lucide-vue-next'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Button } from '@shared-ui/components/ui/button/index.js'
 import { Input } from '@shared-ui/components/ui/input/index.js'
 
 const model = defineModel({ type: Array, required: true })
-const i18n = useI18n()
+const { t } = useLingui()
 
 // Local rows carry a stable id so v-for keys survive removals; the emitted model stays {key,value}.
 let seq = 0

@@ -1,62 +1,63 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import * as z from 'zod'
 export const createFormSchema = (i18n) => z.object({
     id: z.number().optional(),
     applies_to: z.enum(['contact', 'conversation'], {
-        required_error: i18n._('{name} Required'),
+        required_error: i18n._(msg({ message: 'Required' })),
     }),
     name: z
         .string({
-            required_error: i18n._('{name} Required'),
+            required_error: i18n._(msg({ message: 'Required' })),
         })
         .min(3, {
-            message: i18n._('Must be between {min} and {max} characters', {
+            message: i18n._(msg({ message: 'Must be between {min} and {max} characters' }), {
                 min: 3,
                 max: 140,
             })
         })
         .max(140, {
-            message: i18n._('Must be between {min} and {max} characters', {
+            message: i18n._(msg({ message: 'Must be between {min} and {max} characters' }), {
                 min: 3,
                 max: 140,
             })
         }),
     key: z
         .string({
-            required_error: i18n._('{name} Required'),
+            required_error: i18n._(msg({ message: 'Required' })),
         })
         .min(3, {
-            message: i18n._('Must be between {min} and {max} characters', {
+            message: i18n._(msg({ message: 'Must be between {min} and {max} characters' }), {
                 min: 3,
                 max: 140,
             })
         })
         .max(140, {
-            message: i18n._('Must be between {min} and {max} characters', {
+            message: i18n._(msg({ message: 'Must be between {min} and {max} characters' }), {
                 min: 3,
                 max: 140,
             })
         })
         .regex(/^[a-z0-9_]+$/, {
-            message: i18n._('Invalid key'),
+            message: i18n._(msg({ message: 'Invalid key' })),
         }),
     description: z
         .string({
-            required_error: i18n._('{name} Required'),
+            required_error: i18n._(msg({ message: 'Required' })),
         })
         .min(3, {
-            message: i18n._('Must be between {min} and {max} characters', {
+            message: i18n._(msg({ message: 'Must be between {min} and {max} characters' }), {
                 min: 3,
                 max: 300,
             })
         })
         .max(300, {
-            message: i18n._('Must be between {min} and {max} characters', {
+            message: i18n._(msg({ message: 'Must be between {min} and {max} characters' }), {
                 min: 3,
                 max: 300,
             })
         }),
     data_type: z.enum(['text', 'number', 'checkbox', 'date', 'link', 'list'], {
-        required_error: i18n._('{name} Required'),
+        required_error: i18n._(msg({ message: 'Required' })),
     }),
     regex: z.string().optional(),
     regex_hint: z.string().optional(),
@@ -72,7 +73,7 @@ export const createFormSchema = (i18n) => z.object({
                     minimum: 1,
                     type: "array",
                     inclusive: true,
-                    message: i18n._('{name} Required'),
+                    message: i18n._(msg({ message: 'Required' })),
                     path: ['values'],
                 });
             }

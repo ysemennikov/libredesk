@@ -14,7 +14,7 @@
             <SelectTrigger>
               <SelectValue
                 :placeholder="
-                  i18n._('Select field')
+                  t({ message: 'Select field' })
                 "
               />
             </SelectTrigger>
@@ -38,7 +38,7 @@
             <SelectTrigger>
               <SelectValue
                 :placeholder="
-                  i18n._('Select operator')
+                  t({ message: 'Select operator' })
                 "
               />
             </SelectTrigger>
@@ -67,27 +67,27 @@
                 v-else-if="getFieldType(modelFilter) === FIELD_TYPE.MULTI_SELECT"
                 v-model="modelFilter.value"
                 :items="getFieldOptions(modelFilter)"
-                :placeholder="i18n._('Select tags')"
+                :placeholder="t({ message: 'Select tags' })"
               />
 
               <SelectAgentCombobox
                 v-else-if="getFieldEntity(modelFilter) === 'agent'"
                 v-model="modelFilter.value"
                 include-disabled
-                :placeholder="i18n._('Select value')"
+                :placeholder="t({ message: 'Select value' })"
               />
 
               <SelectTeamCombobox
                 v-else-if="getFieldEntity(modelFilter) === 'team'"
                 v-model="modelFilter.value"
-                :placeholder="i18n._('Select value')"
+                :placeholder="t({ message: 'Select value' })"
               />
 
               <SelectComboBox
                 v-else-if="getFieldOptions(modelFilter).length > 0"
                 v-model="modelFilter.value"
                 :items="getFieldOptions(modelFilter)"
-                :placeholder="i18n._('Select value')"
+                :placeholder="t({ message: 'Select value' })"
               />
 
               <DateFilterValue
@@ -99,7 +99,7 @@
               <Input
                 v-else
                 v-model="modelFilter.value"
-                :placeholder="i18n.ngettext('Value', 'Values', 1)"
+                :placeholder="t(valueMessage, { count: 1 })"
                 type="text"
               />
             </template>
@@ -114,20 +114,21 @@
       <Button variant="ghost" size="sm" @click.stop="addFilter">
         <Plus class="w-3 h-3" />
         {{
-          i18n._('Add filter')
+          t({ message: 'Add filter' })
         }}
       </Button>
       <div class="flex gap-2" v-if="showButtons">
         <Button variant="ghost" @click.stop="clearFilters">
-          {{ i18n._('Reset') }}
+          {{ t({ message: 'Reset' }) }}
         </Button>
-        <Button @click.stop="applyFilters">{{ i18n._('Apply') }}</Button>
+        <Button @click.stop="applyFilters">{{ t({ message: 'Apply' }) }}</Button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 import {
   Select,
@@ -140,7 +141,7 @@ import {
 import { Plus } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
 import { Input } from '@shared-ui/components/ui/input'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { FIELD_TYPE, OPERATOR } from '@/constants/filterConfig'
 import CloseButton from '@/components/button/CloseButton.vue'
 import SelectComboBox from '@/components/combobox/SelectCombobox.vue'
@@ -149,6 +150,8 @@ import SelectTeamCombobox from '@/components/combobox/SelectTeamCombobox.vue'
 import SelectTagCombobox from '@/components/combobox/SelectTagCombobox.vue'
 import SelectTag from '@shared-ui/components/ui/select/SelectTag.vue'
 import DateFilterValue from '@/components/filter/DateFilterValue.vue'
+
+const valueMessage = msg({ message: '{count, plural, one {Value} other {Values}}' })
 
 const props = defineProps({
   fields: {
@@ -160,7 +163,7 @@ const props = defineProps({
     default: true
   }
 })
-const i18n = useI18n()
+const { t } = useLingui()
 const emit = defineEmits(['apply', 'clear'])
 const modelValue = defineModel('modelValue', { required: false, default: () => [] })
 

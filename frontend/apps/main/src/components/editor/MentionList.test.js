@@ -1,7 +1,9 @@
+import { createLingui } from '@lingui/vue'
+import { createI18n } from '@shared-ui/i18n'
+import english from '../../../../../../locales/en-US/LC_MESSAGES/frontend.json'
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, ref } from 'vue'
-import { createI18n } from '@shared-ui/i18n'
 import MentionList from './MentionList.vue'
 
 let app
@@ -12,7 +14,7 @@ function mountList(props) {
   container = document.createElement('div')
   document.body.appendChild(container)
   app = createApp({ render: () => h(MentionList, { ...props, ref: list }) })
-  app.use(createI18n({ locale: 'en-US', messages: {}, english: {} }))
+  app.use(createLingui({ i18n: createI18n({ ...english, english: english.messages }) }))
   app.mount(container)
   return list.value
 }

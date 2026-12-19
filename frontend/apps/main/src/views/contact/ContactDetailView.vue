@@ -17,7 +17,7 @@
               @remove="onRemove"
               :src="contact.avatar_url || ''"
               :initials="getInitials"
-              :label="i18n._('Upload')"
+              :label="t({ message: 'Upload' })"
             />
 
             <div class="flex gap-2 justify-start items-center">
@@ -27,19 +27,19 @@
               <Badge v-if="contact.type" variant="secondary">
                 {{
                   contact.type === 'visitor'
-                    ? i18n.pgettext('Contact type', 'Visitor')
-                    : i18n.pgettext('Contact type', 'Contact')
+                    ? t({ message: 'Visitor', context: 'Contact type' })
+                    : t({ message: 'Contact', context: 'Contact type' })
                 }}
               </Badge>
               <Badge v-if="!contact.enabled" variant="destructive" class="gap-1">
                 <ShieldOffIcon size="12" />
-                {{ i18n._('Blocked') }}
+                {{ t({ message: 'Blocked' }) }}
               </Badge>
               <DropdownMenu v-if="canOpenActionsMenu">
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" class="h-7 w-7">
                     <MoreVerticalIcon class="h-4 w-4" />
-                    <span class="sr-only">{{ i18n._('Open menu') }}</span>
+                    <span class="sr-only">{{ t({ message: 'Open menu' }) }}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" class="w-[200px]">
@@ -50,7 +50,7 @@
                   >
                     <ShieldOffIcon v-if="contact.enabled" class="mr-2" size="15" />
                     <ShieldCheckIcon v-else class="mr-2" size="15" />
-                    {{ contact.enabled ? i18n._('Block') : i18n._('Unblock') }}
+                    {{ contact.enabled ? t({ message: 'Block' }) : t({ message: 'Unblock' }) }}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     v-if="userStore.can('contacts:export')"
@@ -58,7 +58,7 @@
                     @click="exportContact"
                   >
                     <DownloadIcon class="mr-2" size="15" />
-                    {{ i18n._('Export data') }}
+                    {{ t({ message: 'Export data' }) }}
                   </DropdownMenuItem>
                   <template v-if="userStore.can('contacts:delete')">
                     <DropdownMenuSeparator />
@@ -67,7 +67,7 @@
                       @click="showDeleteConfirmation = true"
                     >
                       <Trash2Icon class="mr-2" size="15" />
-                      {{ i18n._('Delete contact') }}
+                      {{ t({ message: 'Delete contact' }) }}
                     </DropdownMenuItem>
                   </template>
                 </DropdownMenuContent>
@@ -101,7 +101,7 @@
 
             <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarIcon size="14" class="flex-shrink-0" />
-              {{ i18n._('Created on') }}
+              {{ t({ message: 'Created on' }) }}
               {{ contact.created_at ? format(new Date(contact.created_at), 'PPP') : 'N/A' }}
             </div>
           </div>
@@ -119,19 +119,19 @@
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {{ contact?.enabled ? i18n._('Block contact') : i18n._('Unblock contact') }}
+              {{ contact?.enabled ? t({ message: 'Block contact' }) : t({ message: 'Unblock contact' }) }}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {{ contact?.enabled ? i18n._('Are you sure you want to block this contact? They won\'\'t be able to chat, and incoming emails from their address will be rejected. This also blocks incoming emails from any other contacts that use the same email.') : i18n._('Are you sure you want to unblock this contact? They can chat again, and incoming emails from their address will be accepted.') }}
+              {{ contact?.enabled ? t({ message: 'Are you sure you want to block this contact? They won\'\'t be able to chat, and incoming emails from their address will be rejected. This also blocks incoming emails from any other contacts that use the same email.' }) : t({ message: 'Are you sure you want to unblock this contact? They can chat again, and incoming emails from their address will be accepted.' }) }}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+            <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
             <AlertDialogAction
               :variant="contact?.enabled ? 'destructive' : 'default'"
               @click="confirmToggleBlock"
             >
-              {{ contact?.enabled ? i18n._('Block') : i18n._('Unblock') }}
+              {{ contact?.enabled ? t({ message: 'Block' }) : t({ message: 'Unblock' }) }}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -143,13 +143,13 @@
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{{ i18n._('Delete contact') }}</AlertDialogTitle>
-            <AlertDialogDescription>{{ i18n._('Are you sure you want to delete this contact? All their conversations, messages, notes, and attachments will be permanently deleted. This cannot be undone.') }}</AlertDialogDescription>
+            <AlertDialogTitle>{{ t({ message: 'Delete contact' }) }}</AlertDialogTitle>
+            <AlertDialogDescription>{{ t({ message: 'Are you sure you want to delete this contact? All their conversations, messages, notes, and attachments will be permanently deleted. This cannot be undone.' }) }}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+            <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" @click="confirmDelete">
-              {{ i18n._('Delete') }}
+              {{ t({ message: 'Delete' }) }}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -159,10 +159,11 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { format } from 'date-fns'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { AvatarUpload } from '@shared-ui/components/ui/avatar'
@@ -209,7 +210,9 @@ import { downloadBlobResponse, parseBlobError } from '@shared-ui/utils/file'
 import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
 import { Spinner } from '@shared-ui/components/ui/spinner'
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
+
 const emitter = useEmitter()
 const route = useRoute()
 const router = useRouter()
@@ -232,8 +235,8 @@ const canOpenActionsMenu = computed(
 )
 
 const breadcrumbLinks = [
-  { path: 'contacts', label: i18n._('{count, plural, one {Contact} other {Contacts}}', 2) },
-  { path: '', label: i18n._('Edit contact') }
+  { path: 'contacts', label: i18n._(msg({ message: '{count, plural, one {Contact} other {Contacts}}' }), { count: 2 }) },
+  { path: '', label: i18n._(msg({ message: 'Edit contact' })) }
 ]
 
 const paletteActions = {
@@ -285,7 +288,7 @@ async function toggleBlock() {
     })
     await fetchContact()
     emitToast(
-      contact.value.enabled ? i18n._('Contact unblocked successfully') : i18n._('Contact blocked successfully')
+      contact.value.enabled ? i18n._(msg({ message: 'Contact unblocked successfully' })) : i18n._(msg({ message: 'Contact blocked successfully' }))
     )
   } catch (err) {
     showError(err)
@@ -297,7 +300,7 @@ async function confirmDelete() {
   try {
     formLoading.value = true
     await api.deleteContact(contact.value.id)
-    emitToast(i18n._('Deleted successfully'))
+    emitToast(i18n._(msg({ message: 'Deleted successfully' })))
     router.push({ name: 'contacts' })
   } catch (err) {
     showError(err)
@@ -320,7 +323,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     formLoading.value = true
     await api.updateContact(contact.value.id, { ...values })
     await fetchContact()
-    emitToast(i18n._('Changes saved'))
+    emitToast(i18n._(msg({ message: 'Changes saved' })))
   } catch (err) {
     showError(err)
   } finally {
@@ -344,7 +347,7 @@ async function onUpload(file) {
     const { data } = await api.updateContact(contact.value.id, formData)
     contact.value.avatar_url = data.avatar_url
     form.setFieldValue('avatar_url', data.avatar_url)
-    emitToast(i18n._('Avatar updated successfully'))
+    emitToast(i18n._(msg({ message: 'Avatar updated successfully' })))
     fetchContact()
   } catch (err) {
     showError(err)

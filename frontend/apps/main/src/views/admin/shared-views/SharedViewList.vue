@@ -4,7 +4,7 @@
       <template #actions>
         <router-link :to="{ name: 'new-shared-view' }">
           <Button>
-            {{ i18n._('New shared view') }}
+            {{ t({ message: 'New shared view' }) }}
           </Button>
         </router-link>
       </template>
@@ -32,11 +32,12 @@ import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { Button } from '@shared-ui/components/ui/button'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
 
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const formLoading = ref(false)
 const sharedViews = ref([])
 const emit = useEmitter()

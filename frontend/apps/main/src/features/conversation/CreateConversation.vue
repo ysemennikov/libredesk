@@ -7,7 +7,7 @@
   <section
     v-if="dialogOpen"
     role="dialog"
-    :aria-label="i18n._('New conversation')"
+    :aria-label="t({ message: 'New conversation' })"
     :class="panelClass"
   >
     <header class="flex items-center gap-1 border-b border-border bg-muted pl-4 pr-1 h-11 shrink-0">
@@ -16,17 +16,17 @@
         class="flex-1 min-w-0 truncate text-left text-sm font-medium"
         @click="minimized = !minimized"
       >
-        {{ i18n._('New conversation') }}
+        {{ t({ message: 'New conversation' }) }}
       </button>
       <Badge v-if="minimized && hasDraft" variant="secondary" class="shrink-0">
-        {{ i18n._('Draft') }}
+        {{ t({ message: 'Draft' }) }}
       </Badge>
       <Button
         type="button"
         size="icon"
         variant="ghost"
         :class="HEADER_BUTTON_CLASS"
-        :aria-label="minimized ? i18n._('Expand') : i18n._('Collapse')"
+        :aria-label="minimized ? t({ message: 'Expand' }) : t({ message: 'Collapse' })"
         @click="minimized = !minimized"
       >
         <ChevronUp v-if="minimized" />
@@ -37,7 +37,7 @@
         size="icon"
         variant="ghost"
         :class="[HEADER_BUTTON_CLASS, 'max-sm:hidden']"
-        :aria-label="expanded ? i18n._('Collapse') : i18n._('Expand')"
+        :aria-label="expanded ? t({ message: 'Collapse' }) : t({ message: 'Expand' })"
         @click="toggleExpanded"
       >
         <component :is="expanded ? Minimize2 : Maximize2" />
@@ -47,7 +47,7 @@
         size="icon"
         variant="ghost"
         :class="HEADER_BUTTON_CLASS"
-        :aria-label="i18n._('Close')"
+        :aria-label="t({ message: 'Close' })"
         @click="discard"
       >
         <X />
@@ -57,8 +57,8 @@
     <div v-show="!minimized" class="flex flex-col flex-1 min-h-0">
       <Tabs v-if="showChannelTabs" v-model="channel" class="flex flex-col flex-1 min-h-0">
         <TabsList class="w-max mx-3 mt-3 mb-2">
-          <TabsTrigger value="email">{{ i18n.ngettext('Email', 'Emails', 1, {}, 'Communication channel') }}</TabsTrigger>
-          <TabsTrigger value="whatsapp">{{ i18n._('WhatsApp') }}</TabsTrigger>
+          <TabsTrigger value="email">{{ t(communicationChannelEmailMessage, { count: 1 }) }}</TabsTrigger>
+          <TabsTrigger value="whatsapp">{{ t({ message: 'WhatsApp' }) }}</TabsTrigger>
         </TabsList>
         <EmailConversationForm
           ref="emailFormRef"
@@ -85,8 +85,9 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { ChevronUp, Maximize2, Minimize2, Minus, X } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
 import { Badge } from '@shared-ui/components/ui/badge'
@@ -97,6 +98,8 @@ import { useInboxStore } from '@main/stores/inbox'
 import EmailConversationForm from './EmailConversationForm.vue'
 import WhatsAppConversationForm from './WhatsAppConversationForm.vue'
 import { useNewConversationDraft, clearNewConversationDrafts } from './useNewConversationDraft.js'
+
+const communicationChannelEmailMessage = msg({ message: '{count, plural, one {Email} other {Emails}}', context: 'Communication channel' })
 
 const HEADER_BUTTON_CLASS = 'h-8 w-8 max-sm:h-11 max-sm:w-11 text-muted-foreground'
 
@@ -109,7 +112,7 @@ const props = defineProps({
   startMinimized: { type: Boolean, default: false }
 })
 
-const i18n = useI18n()
+const { t } = useLingui()
 const inboxStore = useInboxStore()
 const palette = useCommandPalette()
 const drafts = { email: useNewConversationDraft('email'), whatsapp: useNewConversationDraft('whatsapp') }

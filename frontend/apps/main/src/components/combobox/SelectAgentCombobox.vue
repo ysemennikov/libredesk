@@ -23,8 +23,9 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, onMounted, watch } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useUsersStore } from '@/stores/users'
 import { useUserStore } from '@/stores/user'
 import { useAppSettingsStore } from '@/stores/appSettings'
@@ -72,12 +73,12 @@ const props = defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
 const usersStore = useUsersStore()
 const userStore = useUserStore()
 const appSettingsStore = useAppSettingsStore()
 
-const placeholderText = computed(() => props.placeholder || i18n._('Select agent'))
+const placeholderText = computed(() => props.placeholder || i18n._(msg({ message: 'Select agent' })))
 
 const isBlocking = computed(
   () =>
@@ -114,7 +115,7 @@ const items = computed(() => {
     if (me) options = [me, ...options.filter((option) => !isMe(option))]
   }
   const prepended = props.includeNone
-    ? [{ value: 'none', label: i18n.pgettext('No assigned agent', 'None') }, ...props.prependItems]
+    ? [{ value: 'none', label: i18n._(msg({ message: 'None', context: 'No assigned agent' })) }, ...props.prependItems]
     : props.prependItems
   return [...prepended, ...options]
 })

@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import Image from '@tiptap/extension-image'
 import { getI18n } from '@main/i18n'
 
@@ -49,7 +50,7 @@ export const ResizableImage = Image.extend({
   },
   addNodeView () {
     return ({ node, getPos, editor: nodeEditor }) => {
-      const i18n = getI18n().global
+      const i18n = getI18n()
 
       const wrapper = document.createElement('div')
       wrapper.classList.add('image-resizer')
@@ -95,8 +96,8 @@ export const ResizableImage = Image.extend({
 
       const clampToNatural = (w) => (naturalWidth ? Math.min(w, naturalWidth) : w)
       const sizes = [
-        { label: i18n._('Small'), getWidth: () => clampToNatural(400) },
-        { label: i18n._('Best fit'), getWidth: () => clampToNatural(nodeEditor.view.dom.clientWidth) }
+        { label: i18n._(msg({ message: 'Small' })), getWidth: () => clampToNatural(400) },
+        { label: i18n._(msg({ message: 'Best fit' })), getWidth: () => clampToNatural(nodeEditor.view.dom.clientWidth) }
       ]
       // Toolbar buttons use pointerdown so touch + pen + mouse all work.
       // preventDefault avoids stealing focus from the editor.
@@ -119,7 +120,7 @@ export const ResizableImage = Image.extend({
       toolbar.appendChild(sep)
 
       const removeBtn = document.createElement('button')
-      removeBtn.textContent = i18n._('Remove')
+      removeBtn.textContent = i18n._(msg({ message: 'Remove' }))
       removeBtn.type = 'button'
       removeBtn.classList.add('image-toolbar-remove')
       removeBtn.addEventListener('pointerdown', (e) => {

@@ -19,7 +19,7 @@
                   <NotificationBell />
                 </TooltipTrigger>
                 <TooltipContent side="right">
-                  <p>{{ i18n.ngettext('Notification', 'Notifications', 2) }}</p>
+                  <p>{{ t(notificationMessage, { count: 2 }) }}</p>
                 </TooltipContent>
               </Tooltip>
             </SidebarMenuItem>
@@ -82,6 +82,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref, watch } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { RouterView } from 'vue-router'
@@ -115,7 +116,7 @@ import Sidebar from '@main/components/sidebar/Sidebar.vue'
 import Command from '@/features/command/CommandBox.vue'
 import CreateConversation from '@/features/conversation/CreateConversation.vue'
 import { hasNewConversationDraft } from '@/features/conversation/useNewConversationDraft.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useRoute } from 'vue-router'
 import {
   Sidebar as ShadcnSidebar,
@@ -134,6 +135,8 @@ import PrimaryNavItems from '@main/components/sidebar/PrimaryNavItems.vue'
 import { useIsMobile } from '@shared-ui/composables'
 import api from '@main/api'
 import { usePushNotifications } from '@/composables/usePushNotifications'
+
+const notificationMessage = msg({ message: '{count, plural, one {Notification} other {Notifications}}' })
 
 const route = useRoute()
 const emitter = useEmitter()
@@ -178,7 +181,8 @@ const openCreateConversationDialog = ref(hasSavedDraft)
 const createConversationContact = ref(null)
 const createConversationMinimized = ref(hasSavedDraft)
 const createConversationRef = ref(null)
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const notificationStore = useNotificationStore()
 const aiPromptStore = useAiPromptStore()
 const pushNotifications = usePushNotifications()
@@ -259,7 +263,7 @@ const deleteView = async (view) => {
     await api.deleteView(view.id)
     emitter.emit(EMITTER_EVENTS.REFRESH_LIST, { model: 'view' })
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Deleted successfully')
+      description: i18n._(msg({ message: 'Deleted successfully' }))
     })
   } catch (err) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

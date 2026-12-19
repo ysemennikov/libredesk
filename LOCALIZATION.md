@@ -57,84 +57,39 @@ reorder arguments. In Go HTML templates, always select the template domain:
 
 #### Frontend
 
-Write English messages directly in templates:
+Use the official Lingui Vue integration in both apps. The Vite plugin
+`linguiVue()` and `createVueExtractor()` share the configuration in
+`frontend/lingui.config.mjs`. Write literal messages so the compiler and
+extractors generate the same IDs. Keep ICU plurals in the script to avoid
+Vue interpreting adjacent closing braces as the end of an interpolation.
 
 ```vue
-<button>{{ i18n._('Save') }}</button>
-<p>{{ i18n._('Hello {name}', { name }) }}</p>
+<script setup>
+import { useLingui } from '@lingui/vue'
+import { Trans } from '@lingui/vue/macro'
+import { defineMessage as msg } from '@lingui/core/macro'
+
+defineProps({ name: String, count: Number })
+const { t } = useLingui()
+const files = msg({ message: '{count, plural, one {# file} other {# files}}' })
+</script>
+
+<template>
+  <button>{{ t({ message: 'Save' }) }}</button>
+  <p>{{ t({ message: 'Hello {name}' }, { name }) }}</p>
+  <p>{{ t(files, { count }) }}</p>
+  <Trans>Read <a href="https://docs.libredesk.io/">the documentation</a>.</Trans>
+</template>
 ```
 
-In JavaScript, use the same syntax with `useI18n()` from `@shared-ui/i18n`:
+Use `Trans` for rich text. Keep Vue elements in the template and avoid
+rendering translated HTML with `v-html`. In scripts, pass a descriptor
+to the reactive translation function returned by `useLingui()`.
 
 ```js
-const i18n = useI18n()
-i18n._('Hello {name}', { name })
+const i18n = useLingui()
+i18n._(msg({ message: 'Hello {name}' }), { name })
 ```
-
-Write plurals directly in templates with `ngettext`, and use `pgettext` when
-the same English text has different meanings:
-
-```vue
-<template>
-  <p>{{ i18n.ngettext('{count} file', '{count} files', fileCount) }}</p>
-  <button>{{ i18n.pgettext('Button label', 'Open') }}</button>
-</template>
-```
-
-Declare messages containing literal `{{…}}` in the script. Vue treats these
-delimiters as template expressions. Define the message with `defineMessage` in
-the script, then translate the resulting descriptor in the template:
-
-```vue
-<script setup>
-import { defineMessage } from '@lingui/core/macro'
-import { useI18n } from '@shared-ui/i18n'
-
-const i18n = useI18n()
-const hint = defineMessage({
-  message: "Use '{{name}}' to insert the contact's name."
-})
-</script>
-
-<template>
-  <p>{{ i18n._(hint) }}</p>
-</template>
-```
-
-> [!TIP]
-> The ICU single quotes around `'{{name}}'` escape the braces, so the rendered
-> message contains the literal text `{{name}}`.
-
-Use `TranslatedText` with named slots to insert links or other Vue nodes into a
-translated message. Do not render HTML from a translation with `v-html`:
-
-```vue
-<script setup>
-import { defineMessage } from '@lingui/core/macro'
-import { useI18n } from '@shared-ui/i18n'
-
-const i18n = useI18n()
-const helpMessage = defineMessage({
-  message: 'Need help? Read {documentation}.'
-})
-</script>
-
-<template>
-  <p>
-    <TranslatedText :message="helpMessage">
-      <template #documentation>
-        <a href="https://docs.libredesk.io/">{{ i18n._('the documentation') }}</a>
-      </template>
-    </TranslatedText>
-  </p>
-</template>
-```
-
-> [!TIP]
-> The `{documentation}` placeholder is replaced by the Vue content in the
-> `documentation` slot. Translators can move the placeholder within the
-> sentence. The link itself remains defined in the component. `TranslatedText`
-> is registered globally by the application's translation plugin.
 
 Translate navigation labels when rendering them. For routes, menus and other
 static configuration, use Lingui's `defineMessage` macro to declare the English
@@ -176,11 +131,11 @@ Follow these guidelines when writing messages:
   i18n.GetC("Link", "Hyperlink")
   ```
 
-  Frontend (`pgettext` takes the context before the message):
+  Frontend:
 
   ```js
-  i18n.pgettext('Link an article action', 'Link')
-  i18n.pgettext('Hyperlink', 'Link')
+  t({ message: 'Link', context: 'Link an article action' })
+  t({ message: 'Link', context: 'Hyperlink' })
   ```
 
 - **Include punctuation inside the translatable message.** Do not append periods,
@@ -200,9 +155,9 @@ Follow these guidelines when writing messages:
 
   ```vue
   <!-- Correct -->
-  <label>{{ i18n._('Name:') }}</label>
+  <label>{{ t({ message: 'Name:' }) }}</label>
   <!-- Incorrect -->
-  <label>{{ i18n._('Name') }}:</label>
+  <label>{{ t({ message: 'Name' }) }}:</label>
   ```
 
 - **Translate complete sentences and use placeholders for variables.**
@@ -221,7 +176,7 @@ Follow these guidelines when writing messages:
   Frontend:
 
   ```js
-  i18n._('{actor} assigned the conversation to {assignee}', { actor, assignee })
+  i18n._(msg({ message: '{actor} assigned the conversation to {assignee}' }), { actor, assignee })
   ```
 
 - **Pass plural counts and other values separately.** In Go, the third argument
@@ -239,20 +194,16 @@ Follow these guidelines when writing messages:
       uploaderName)
   ```
 
-  In the frontend, the third argument to `ngettext` both selects the plural
-  form and supplies `{count}`. The optional fourth argument supplies other
-  variables, and the fifth supplies a context:
-
-  Frontend:
+  In the frontend, pass named values alongside the descriptor. The count
+  selects a plural category using the catalog language. Missing and fuzzy
+  translations use the compiled English catalog and English plural rules.
 
   ```js
-  i18n.ngettext(
-    '{count} file uploaded by {name}',
-    '{count} files uploaded by {name}',
-    fileCount,
-    { name: uploaderName },
-    'Upload summary'
-  )
+  const uploads = msg({
+    message: '{count, plural, one {# file uploaded by {name}} other {# files uploaded by {name}}}',
+    context: 'Upload summary'
+  })
+  i18n._(uploads, { count: fileCount, name: uploaderName })
   ```
 
 ### Maintaining translation catalogs

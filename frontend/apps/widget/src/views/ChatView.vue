@@ -40,12 +40,13 @@
 
     <!-- Closed conversation notice -->
     <div v-if="isConversationClosed" class="border-t p-4 text-center text-sm text-muted-foreground">
-      {{ i18n._('This conversation has been closed') }}
+      {{ t({ message: 'This conversation has been closed' }) }}
     </div>
   </div>
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useWidgetStore } from '@widget/store/widget.js'
 import { useUserStore } from '@widget/store/user.js'
@@ -61,6 +62,9 @@ import ProactiveMessage from '@widget/components/ProactiveMessage.vue'
 
 import { useProactiveStore } from '@widget/store/proactive.js'
 import { cancelCaptcha } from '@widget/utils/captcha.js'
+
+const { t } = useLingui()
+
 const proactive = useProactiveStore()
 const widgetStore = useWidgetStore()
 const userStore = useUserStore()

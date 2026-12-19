@@ -16,12 +16,7 @@ vi.mock('@/api', () => ({
     updateNotificationPreferences: savePreferences
   }
 }))
-vi.mock('@shared-ui/i18n', () => ({
-  useI18n: () => ({
-    _: (message) => message,
-    ngettext: (one, other, count) => count === 1 ? one : other
-  })
-}))
+vi.mock('@lingui/vue', () => ({ useLingui: () => ({ _: m => m.message, t: m => m.message }) }))
 vi.mock('@/composables/useEmitter', () => ({ useEmitter: () => ({ emit }) }))
 vi.mock('@shared-ui/utils/http.js', () => ({ handleHTTPError: (error) => error }))
 vi.mock('@/composables/usePushNotifications', () => ({
@@ -78,7 +73,7 @@ const mount = async (vapidPublicKey = 'test-key') => {
   root = document.createElement('div')
   document.body.append(root)
   app = createApp(NotificationPreferences)
-  app.config.globalProperties.i18n = { ngettext: (one, other, count) => count === 1 ? one : other, pgettext: (_, message) => message, _: (message) => typeof message === 'string' ? message : message.message }
+
   app.mount(root)
   await settle()
 }
@@ -94,7 +89,7 @@ describe('notification preferences', () => {
     root = document.createElement('div')
     document.body.append(root)
     app = createApp(NotificationPreferences)
-    app.config.globalProperties.i18n = { ngettext: (one, other, count) => count === 1 ? one : other, pgettext: (_, message) => message, _: (message) => typeof message === 'string' ? message : message.message }
+
     app.mount(root)
     await nextTick()
 

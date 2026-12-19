@@ -3,7 +3,7 @@
     <FormField v-slot="{ componentField, handleChange }" name="enabled">
       <FormItem>
         <SwitchField
-          :title="i18n._('Enabled')"
+          :title="t({ message: 'Enabled' })"
           :checked="componentField.modelValue"
           @update:checked="handleChange"
         />
@@ -12,9 +12,9 @@
 
     <FormField v-slot="{ componentField }" name="title">
       <FormItem>
-        <FormLabel>{{ i18n.ngettext('Title', 'Titles', 1) }}</FormLabel>
+        <FormLabel>{{ t(titleMessage, { count: 1 }) }}</FormLabel>
         <FormControl>
-          <Input type="text" :placeholder="i18n._('Refund policy')" v-bind="componentField" />
+          <Input type="text" :placeholder="t({ message: 'Refund policy' })" v-bind="componentField" />
         </FormControl>
         <FormMessage />
       </FormItem>
@@ -22,28 +22,29 @@
 
     <FormField v-slot="{ componentField }" name="content">
       <FormItem>
-        <FormLabel>{{ i18n.ngettext('Content', 'Contents', 1) }}</FormLabel>
+        <FormLabel>{{ t(contentMessage, { count: 1 }) }}</FormLabel>
         <FormControl>
           <Textarea
             class="min-h-[420px] max-h-[60vh]"
-            :placeholder="i18n._('We offer refunds within 30 days of purchase. To request one, ...')"
+            :placeholder="t({ message: 'We offer refunds within 30 days of purchase. To request one, ...' })"
             v-bind="componentField"
           />
         </FormControl>
-        <FormDescription>{{ i18n._('The assistant searches this text to answer customer questions, so write it as a self-contained answer rather than a fragment.') }}</FormDescription>
+        <FormDescription>{{ t({ message: 'The assistant searches this text to answer customer questions, so write it as a self-contained answer rather than a fragment.' }) }}</FormDescription>
         <FormMessage />
       </FormItem>
     </FormField>
 
     <DialogFooter class="mt-10">
       <Button type="submit" :isLoading="formLoading">
-        {{ isEditing ? i18n._('Save') : i18n._('Create') }}
+        {{ isEditing ? t({ message: 'Save' }) : t({ message: 'Create' }) }}
       </Button>
     </DialogFooter>
   </form>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, watch } from 'vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
@@ -61,7 +62,10 @@ import {
   FormLabel,
   FormMessage
 } from '@shared-ui/components/ui/form/index.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
+
+const titleMessage = msg({ message: '{count, plural, one {Title} other {Titles}}' })
+const contentMessage = msg({ message: '{count, plural, one {Content} other {Contents}}' })
 
 const props = defineProps({
   initialValues: { type: Object, default: () => ({}) },
@@ -69,17 +73,18 @@ const props = defineProps({
   submitForm: { type: Function, required: true }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const formLoading = ref(false)
 
 const form = useForm({
   validationSchema: toTypedSchema(
     z.object({
-      title: z.string({ required_error: i18n._('{name} Required') }).min(1, {
-        message: i18n._('{name} Required')
+      title: z.string({ required_error: i18n._(msg({ message: 'Required' })) }).min(1, {
+        message: i18n._(msg({ message: 'Required' }))
       }),
-      content: z.string({ required_error: i18n._('{name} Required') }).min(1, {
-        message: i18n._('{name} Required')
+      content: z.string({ required_error: i18n._(msg({ message: 'Required' })) }).min(1, {
+        message: i18n._(msg({ message: 'Required' }))
       }),
       enabled: z.boolean().optional()
     })

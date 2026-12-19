@@ -15,10 +15,11 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed } from 'vue'
 import PriorityIcon from '@shared-ui/components/icons/PriorityIcon.vue'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 const PRIORITY_MARKERS = {
   low: { level: 1, class: 'text-muted-foreground' },
@@ -42,11 +43,11 @@ const props = defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
 
 const priorityName = computed(() => (props.priority || '').trim())
 
 const marker = computed(() => PRIORITY_MARKERS[priorityName.value.toLowerCase()] || UNKNOWN_MARKER)
 
-const priorityLabel = computed(() => `${i18n._('{count, plural, one {Priority} other {Priorities}}', 1)}: ${priorityName.value}`)
+const priorityLabel = computed(() => `${i18n._(msg({ message: '{count, plural, one {Priority} other {Priorities}}' }), { count: 1 })}: ${priorityName.value}`)
 </script>

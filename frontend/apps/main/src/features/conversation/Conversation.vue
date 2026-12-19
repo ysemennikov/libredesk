@@ -7,7 +7,7 @@
           v-if="isMobile"
           variant="ghost"
           class="w-11 h-11 lg:w-8 lg:h-8 p-0 shrink-0 -ml-2 lg:-ml-1"
-          :aria-label="i18n._('Back')"
+          :aria-label="t({ message: 'Back' })"
           @click="goBackToList"
         >
           <ChevronLeft class="w-4 h-4" />
@@ -21,7 +21,7 @@
           type="button"
           variant="ghost"
           :class="MOBILE_ICON_BUTTON_CLASS"
-          :aria-label="i18n._('Details')"
+          :aria-label="t({ message: 'Details' })"
           :aria-expanded="detailsOpen"
           @click="emitter.emit(EMITTER_EVENTS.CONVERSATION_SIDEBAR_TOGGLE)"
         >
@@ -36,7 +36,7 @@
             </span>
           </TooltipTrigger>
           <TooltipContent>
-            {{ i18n._('Snoozed until {time}', { time: snoozedUntilLabel }) }}
+            {{ t({ message: 'Snoozed until {time}' }, { time: snoozedUntilLabel }) }}
           </TooltipContent>
         </Tooltip>
         <DropdownMenu>
@@ -67,7 +67,7 @@
             <Button
               variant="ghost"
               :class="MOBILE_ICON_BUTTON_CLASS"
-              :aria-label="i18n._('More actions')"
+              :aria-label="t({ message: 'More actions' })"
             >
               <MoreHorizontal class="w-4 h-4" />
             </Button>
@@ -75,14 +75,14 @@
           <DropdownMenuContent align="end">
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                {{ i18n._('Download transcript') }}
+                {{ t({ message: 'Download transcript' }) }}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 <DropdownMenuItem @click="downloadTranscript('txt')">
-                  {{ i18n._('Plain text (.txt)') }}
+                  {{ t({ message: 'Plain text (.txt)' }) }}
                 </DropdownMenuItem>
                 <DropdownMenuItem @click="downloadTranscript('pdf')">
-                  {{ i18n._('PDF') }}
+                  {{ t({ message: 'PDF' }) }}
                 </DropdownMenuItem>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
@@ -91,7 +91,7 @@
               :disabled="isSummarizing"
               @click="summarize"
             >
-              {{ i18n._('Summarize with AI') }}
+              {{ t({ message: 'Summarize with AI' }) }}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -108,6 +108,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 const MOBILE_ICON_BUTTON_CLASS = 'w-11 h-11 lg:w-8 lg:h-8 p-0'
 
 import { computed, ref, onMounted, onUnmounted } from 'vue'
@@ -137,7 +138,7 @@ import { useCommandPalette } from '@main/features/command/useCommandPalette'
 import { SNOOZE_COMMAND } from '@main/features/command/providers/useConversationCommands'
 import { CONVERSATION_DEFAULT_STATUSES } from '@main/constants/conversation'
 import { useEmitter } from '@main/composables/useEmitter'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { downloadBlobResponse, parseBlobError } from '@shared-ui/utils/file'
 import { printTranscript } from '@main/features/conversation/print-transcript'
@@ -148,7 +149,8 @@ const conversationStore = useConversationStore()
 const userStore = useUserStore()
 const emitter = useEmitter()
 const palette = useCommandPalette()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
@@ -206,11 +208,11 @@ const summarize = async () => {
     isSummarizing.value = true
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'info',
-      description: i18n._('Summarizing conversation with AI. This may take a few seconds.')
+      description: i18n._(msg({ message: 'Summarizing conversation with AI. This may take a few seconds.' }))
     })
     await api.aiSummarizeConversation({ conversation_uuid: conversation.uuid })
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Summary added to the conversation as a private note.')
+      description: i18n._(msg({ message: 'Summary added to the conversation as a private note.' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

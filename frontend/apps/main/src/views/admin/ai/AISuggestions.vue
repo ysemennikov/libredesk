@@ -6,8 +6,8 @@
           <DotLoader v-if="isLoadingLearning" />
           <SwitchField
             v-else
-            :title="i18n._('Learn from resolved conversations')"
-            :description="i18n._('When on, new suggestions appear here for you to review.')"
+            :title="t({ message: 'Learn from resolved conversations' })"
+            :description="t({ message: 'When on, new suggestions appear here for you to review.' })"
             :checked="learningEnabled"
             @update:checked="toggleLearning"
           />
@@ -16,15 +16,15 @@
         <Dialog v-model:open="reviewOpen">
           <DialogContent class="sm:max-w-[560px]">
             <DialogHeader>
-              <DialogTitle>{{ i18n._('Review suggestion') }}</DialogTitle>
+              <DialogTitle>{{ t({ message: 'Review suggestion' }) }}</DialogTitle>
             </DialogHeader>
             <div class="space-y-4">
               <div class="space-y-2">
-                <Label>{{ i18n._('Question') }}</Label>
+                <Label>{{ t({ message: 'Question' }) }}</Label>
                 <Input v-model="reviewQuestion" />
               </div>
               <div class="space-y-2">
-                <Label>{{ i18n._('Answer') }}</Label>
+                <Label>{{ t({ message: 'Answer' }) }}</Label>
                 <Textarea v-model="reviewAnswer" :rows="6" />
               </div>
               <p v-if="reviewUUID" class="text-sm">
@@ -33,16 +33,16 @@
                   target="_blank"
                   class="text-foreground font-medium hover:underline"
                 >
-                  {{ i18n.pgettext('AI suggestion action', 'View conversation') }}
+                  {{ t({ message: 'View conversation', context: 'AI suggestion action' }) }}
                 </a>
               </p>
             </div>
             <DialogFooter class="gap-2">
               <Button variant="outline" :disabled="submitting" @click="reject">
-                {{ i18n._('Reject') }}
+                {{ t({ message: 'Reject' }) }}
               </Button>
               <Button :disabled="submitting" @click="approve">
-                {{ i18n._('Approve') }}
+                {{ t({ message: 'Approve' }) }}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -60,20 +60,21 @@
     </template>
 
     <template #help>
-      <p>{{ i18n._('Suggestions are drafted from resolved conversations where a human agent gave a reusable answer. Review each one; approving it adds a snippet the assistant can use.') }}</p>
+      <p>{{ t({ message: 'Suggestions are drafted from resolved conversations where a human agent gave a reusable answer. Review each one; approving it adds a snippet the assistant can use.' }) }}</p>
       <a
         href="https://docs.libredesk.io/configuration/ai#learn-from-resolved-conversations"
         target="_blank"
         rel="noopener noreferrer"
         class="link-style"
       >
-        {{ i18n._('Learn more') }}
+        {{ t({ message: 'Learn more' }) }}
       </a>
     </template>
   </AdminSplitLayout>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 
 import { ref, onMounted } from 'vue'
@@ -97,11 +98,12 @@ import { DotLoader } from '@shared-ui/components/ui/loader'
 import { useEmitter } from '@/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
 
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const isLoading = ref(false)
 const submitting = ref(false)
@@ -156,7 +158,7 @@ const toggleLearning = async (val) => {
     await api.updateAIFaqLearning({ enabled: val })
     learningEnabled.value = val
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -185,7 +187,7 @@ const approve = async () => {
     reviewOpen.value = false
     getSuggestions()
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Suggestion approved and added to snippets')
+      description: i18n._(msg({ message: 'Suggestion approved and added to snippets' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -205,7 +207,7 @@ const reject = async () => {
     reviewOpen.value = false
     getSuggestions()
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Suggestion rejected')
+      description: i18n._(msg({ message: 'Suggestion rejected' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

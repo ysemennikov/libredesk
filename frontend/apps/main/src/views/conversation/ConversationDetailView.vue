@@ -26,7 +26,7 @@
         v-if="!useDetailsDrawer"
         v-show="sidebarOpen"
         class="w-1 bg-transparent after:w-1 can-hover:hover:after:bg-border"
-        :aria-label="i18n._('Details')"
+        :aria-label="t({ message: 'Details' })"
         @dragging="resizingSidebar = $event"
         @keydown.capture="onSidebarResizeKey"
         @keyup="resizingSidebar = false"
@@ -61,7 +61,7 @@
         class="w-[90vw] max-w-sm overflow-hidden p-0 [&>button]:hidden"
         :aria-describedby="undefined"
       >
-        <SheetTitle class="sr-only">{{ i18n.ngettext('Contact', 'Contacts', 1) }}</SheetTitle>
+        <SheetTitle class="sr-only">{{ t(contactMessage, { count: 1 }) }}</SheetTitle>
         <ConversationSideBar />
       </SheetContent>
     </Sheet>
@@ -69,6 +69,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useElementSize, useMediaQuery, useStorage } from '@vueuse/core'
 import { useConversationStore } from '@main/stores/conversation'
@@ -78,6 +80,9 @@ import Conversation from '@main/features/conversation/Conversation.vue'
 import ConversationSideBar from '@main/features/conversation/sidebar/ConversationSideBar.vue'
 import { Sheet, SheetContent, SheetTitle } from '@shared-ui/components/ui/sheet'
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@shared-ui/components/ui/resizable'
+
+const { t } = useLingui()
+const contactMessage = msg({ message: '{count, plural, one {Contact} other {Contacts}}' })
 
 const props = defineProps({
   uuid: String

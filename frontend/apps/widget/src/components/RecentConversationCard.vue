@@ -13,7 +13,7 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 mb-2">
                 <div class="text-sm font-medium">
-                  {{ i18n._('Continue your conversation') }}
+                  {{ t({ message: 'Continue your conversation' }) }}
                 </div>
               </div>
               <div class="flex gap-2 items-start">
@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
 import { Card, CardContent } from '@shared-ui/components/ui/card'
@@ -48,7 +49,7 @@ import { getRelativeTime } from '@shared-ui/utils/datetime.js'
 import { useChatStore } from '@widget/store/chat.js'
 import { useWidgetStore } from '@widget/store/widget.js'
 import { lastMessagePreview } from '@widget/utils/messagePreview.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 const props = defineProps({
   conversation: {
@@ -59,15 +60,16 @@ const props = defineProps({
 
 const chatStore = useChatStore()
 const widgetStore = useWidgetStore()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 const authorDisplayName = computed(() => {
   const author = props.conversation.last_message.author
-  if (!author) return i18n._('Someone')
+  if (!author) return i18n._(msg({ message: 'Someone' }))
   if (author.type === 'visitor' || author.type === 'contact') {
-    return i18n._('You')
+    return i18n._(msg({ message: 'You' }))
   }
-  return author.first_name || i18n._('Someone')
+  return author.first_name || i18n._(msg({ message: 'Someone' }))
 })
 
 const continueConversation = async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@shared-ui/i18n', () => ({ useI18n: () => ({ _: (key) => key }) }))
+vi.mock('@lingui/vue', () => ({ useLingui: () => ({ _: m => m.message, t: m => m.message }) }))
 vi.mock('@/stores/conversation', () => ({
   useConversationStore: () => ({ statusOptions: [], priorityOptions: [] })
 }))

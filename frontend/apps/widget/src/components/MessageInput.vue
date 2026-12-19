@@ -20,8 +20,8 @@
             v-model="newMessage"
             @keydown="handleKeydown"
             @input="handleTyping"
-            :aria-label="i18n._('Type your message...')"
-            :placeholder="i18n._('Type your message...')"
+            :aria-label="t({ message: 'Type your message...' })"
+            :placeholder="t({ message: 'Type your message...' })"
             :disabled="isSending"
             maxlength="10000"
             class="w-full max-h-32 resize-none border-0 bg-transparent focus:ring-0 focus:outline-none focus-visible:ring-0 p-0 shadow-none"
@@ -47,7 +47,7 @@
           <Button
             type="button"
             @click="sendMessage"
-            :aria-label="i18n._('Send')"
+            :aria-label="t({ message: 'Send' })"
             size="sm"
             class="h-9 w-9 p-0 rounded-full disabled:opacity-50 disabled:cursor-not-allowed border-0"
             :disabled="!newMessage.trim() || isUploading || isSending"
@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, computed, nextTick, watch, onMounted } from 'vue'
 import { ArrowUp } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
@@ -76,6 +77,9 @@ import MessageInputActions from './MessageInputActions.vue'
 import api, { saveSession } from '@widget/api/index.js'
 
 import { useProactiveStore } from '@widget/store/proactive.js'
+
+const { t } = useLingui()
+
 const proactive = useProactiveStore()
 const emit = defineEmits(['error'])
 const widgetStore = useWidgetStore()

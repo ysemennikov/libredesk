@@ -41,15 +41,15 @@
       >
         <TabsTrigger value="home" class="nav-tab">
           <House class="w-5 h-5" aria-hidden="true" />
-          <span class="text-xs font-medium">{{ i18n._('Home') }}</span>
+          <span class="text-xs font-medium">{{ t({ message: 'Home' }) }}</span>
         </TabsTrigger>
         <TabsTrigger value="messages" class="nav-tab">
           <MessagesSquare class="w-5 h-5" aria-hidden="true" />
-          <span class="text-xs font-medium">{{ i18n.ngettext('Message', 'Messages', 2) }}</span>
+          <span class="text-xs font-medium">{{ t(messageMessage, { count: 2 }) }}</span>
         </TabsTrigger>
         <TabsTrigger v-if="help.available && help.data.audience.tab" value="help" class="nav-tab">
           <CircleQuestionMark class="w-5 h-5" aria-hidden="true" />
-          <span class="text-xs font-medium">{{ i18n._('Help') }}</span>
+          <span class="text-xs font-medium">{{ t({ message: 'Help' }) }}</span>
         </TabsTrigger>
       </TabsList>
       <div
@@ -64,6 +64,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import PoweredBy from '@shared-ui/components/PoweredBy.vue'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@shared-ui/components/ui/tabs'
 import HomeView from '@widget/views/HomeView.vue'
@@ -76,6 +78,9 @@ import ConnectionBanner from '@widget/components/ConnectionBanner.vue'
 import CloseWidgetButton from '@widget/components/CloseWidgetButton.vue'
 import { useHeaderTheme } from '@widget/composables/useHeaderTheme.js'
 import { useWidgetStore } from '@widget/store/widget.js'
+
+const { t } = useLingui()
+const messageMessage = msg({ message: '{count, plural, one {Message} other {Messages}}' })
 
 const widgetStore = useWidgetStore()
 const help = useHelpStore()

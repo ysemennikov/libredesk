@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col h-full relative">
     <!-- Header -->
-    <WidgetHeader :title="i18n.ngettext('Message', 'Messages', 2)" />
+    <WidgetHeader :title="t(messageMessage, { count: 2 })" />
 
     <!-- Messages List -->
     <div class="flex-1 overflow-y-auto pb-20">
@@ -24,7 +24,13 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import ConversationsList from '@widget/components/ConversationsList.vue'
 import WidgetHeader from '@widget/layouts/WidgetHeader.vue'
 import StartConversationButton from '@widget/components/StartConversationButton.vue'
+
+const { t } = useLingui()
+const messageMessage = msg({ message: '{count, plural, one {Message} other {Messages}}' })
+
 </script>

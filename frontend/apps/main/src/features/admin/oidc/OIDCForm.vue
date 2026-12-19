@@ -5,11 +5,11 @@
         <FormControl>
           <div class="flex items-center space-x-2">
             <Checkbox
-              :aria-label="i18n._('Enabled')"
+              :aria-label="t({ message: 'Enabled' })"
               :checked="value"
               @update:checked="handleChange"
             />
-            <Label>{{ i18n._('Enabled') }}</Label>
+            <Label>{{ t({ message: 'Enabled' }) }}</Label>
           </div>
         </FormControl>
         <FormMessage />
@@ -19,11 +19,11 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="provider">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Provider', 'Providers', 1) }}</FormLabel>
+          <FormLabel>{{ t(providerMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField">
               <SelectTrigger>
-                <SelectValue :placeholder="i18n._('Select provider')" />
+                <SelectValue :placeholder="t({ message: 'Select provider' })" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -40,7 +40,7 @@
 
       <FormField v-slot="{ componentField }" name="name">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+          <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="Google" v-bind="componentField" />
           </FormControl>
@@ -51,7 +51,7 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="provider_url">
         <FormItem>
-          <FormLabel>{{ i18n._('Provider URL') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Provider URL' }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="https://accounts.google.com" v-bind="componentField" />
           </FormControl>
@@ -65,11 +65,11 @@
         v-if="form.values.provider === 'Custom'"
       >
         <FormItem>
-          <FormLabel>{{ i18n._('Logo URL') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Logo URL' }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="https://example.com/logo.svg" v-bind="componentField" />
           </FormControl>
-          <FormDescription>{{ i18n._('Custom logo URL to display on the login page.') }}</FormDescription>
+          <FormDescription>{{ t({ message: 'Custom logo URL to display on the login page.' }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -77,7 +77,7 @@
     <FormGrid>
       <FormField v-slot="{ componentField }" name="client_id">
         <FormItem>
-          <FormLabel>{{ i18n._('Client ID') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Client ID' }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="" v-bind="componentField" />
           </FormControl>
@@ -87,7 +87,7 @@
 
       <FormField v-slot="{ componentField }" name="client_secret">
         <FormItem>
-          <FormLabel>{{ i18n._('Client secret') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Client secret' }) }}</FormLabel>
           <FormControl>
             <Input type="password" placeholder="" v-bind="componentField" />
           </FormControl>
@@ -97,11 +97,11 @@
     </FormGrid>
     <FormField v-slot="{ componentField }" name="redirect_uri" v-if="!isNewForm">
       <FormItem>
-        <FormLabel>{{ i18n._('Callback URL') }}</FormLabel>
+        <FormLabel>{{ t({ message: 'Callback URL' }) }}</FormLabel>
         <FormControl>
           <Input type="text" placeholder="" v-bind="componentField" readonly />
         </FormControl>
-        <FormDescription>{{ i18n._('Set this URI for callback.') }}</FormDescription>
+        <FormDescription>{{ t({ message: 'Set this URI for callback.' }) }}</FormDescription>
         <FormMessage />
       </FormItem>
     </FormField>
@@ -116,9 +116,9 @@
               @update:checked="(checked) => handleChange(checked, meta.validated)"
             />
           </FormControl>
-          <FormLabel>{{ i18n._('Require verified email') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Require verified email' }) }}</FormLabel>
         </div>
-        <FormDescription>{{ i18n._('Disabling this allows sign in without confirming email ownership.') }}</FormDescription>
+        <FormDescription>{{ t({ message: 'Disabling this allows sign in without confirming email ownership.' }) }}</FormDescription>
         <FormMessage />
       </FormItem>
     </FormField>
@@ -128,6 +128,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { watch, computed } from 'vue'
 import { Button } from '@shared-ui/components/ui/button/index.js'
@@ -136,7 +137,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { createFormSchema } from './formSchema.js'
 import { Checkbox } from '@shared-ui/components/ui/checkbox/index.js'
 import { Label } from '@shared-ui/components/ui/label/index.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   FormControl,
   FormField,
@@ -154,6 +155,9 @@ import {
   SelectValue
 } from '@shared-ui/components/ui/select/index.js'
 import { Input } from '@shared-ui/components/ui/input/index.js'
+
+const providerMessage = msg({ message: '{count, plural, one {Provider} other {Providers}}' })
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
 
 const props = defineProps({
   initialValues: {
@@ -177,12 +181,13 @@ const props = defineProps({
     required: false
   }
 })
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 const submitLabel = computed(() => {
   return (
     props.submitLabel ||
-    (props.isNewForm ? i18n._('Create') : i18n._('Save'))
+    (props.isNewForm ? i18n._(msg({ message: 'Create' })) : i18n._(msg({ message: 'Save' })))
   )
 })
 

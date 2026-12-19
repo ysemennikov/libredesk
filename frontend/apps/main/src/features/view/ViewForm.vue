@@ -3,18 +3,18 @@
     <DialogContent class="w-[min(92vw,960px)] max-w-4xl">
       <DialogHeader class="space-y-1">
         <DialogTitle
-          >{{ view?.id ? i18n._('Edit') : i18n._('Create') }}
-          {{ i18n.ngettext('View', 'Views', 1) }}
+          >{{ view?.id ? t({ message: 'Edit' }) : t({ message: 'Create' }) }}
+          {{ t(viewMessage, { count: 1 }) }}
         </DialogTitle>
         <DialogDescription>
-          {{ i18n._('Create and save custom filter views for quick access to your conversations.') }}
+          {{ t({ message: 'Create and save custom filter views for quick access to your conversations.' }) }}
         </DialogDescription>
       </DialogHeader>
       <form @submit.prevent="onSubmit">
         <div class="grid gap-5 py-4">
           <FormField v-slot="{ componentField }" name="name" :validate-on-blur="false">
             <FormItem>
-              <FormLabel>{{ i18n.ngettext('Name', 'Names', 1) }}</FormLabel>
+              <FormLabel>{{ t(nameMessage, { count: 1 }) }}</FormLabel>
               <FormControl>
                 <Input
                   ref="nameInputRef"
@@ -25,24 +25,24 @@
                   @keydown.enter.prevent="onSubmit"
                 />
               </FormControl>
-              <FormDescription>{{ i18n._('Enter an unique name for your view.') }}</FormDescription>
+              <FormDescription>{{ t({ message: 'Enter an unique name for your view.' }) }}</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
           <FormField v-slot="{ componentField }" name="filters">
             <FormItem>
-              <FormLabel>{{ i18n.ngettext('Filter', 'Filters', 2) }}</FormLabel>
+              <FormLabel>{{ t(filterMessage, { count: 2 }) }}</FormLabel>
               <FormControl>
                 <FilterGroupBuilder :fields="filterFields" v-bind="componentField" />
               </FormControl>
-              <FormDescription>{{ i18n._('Set one or more filters to customize view.') }}</FormDescription>
+              <FormDescription>{{ t({ message: 'Set one or more filters to customize view.' }) }}</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
         </div>
         <DialogFooter>
           <Button type="submit" :disabled="isSubmitting" :isLoading="isSubmitting">
-            {{ isSubmitting ? i18n._('Saving...') : i18n._('Save') }}
+            {{ isSubmitting ? t({ message: 'Saving...' }) : t({ message: 'Save' }) }}
           </Button>
         </DialogFooter>
       </form>
@@ -51,6 +51,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, computed, watch, nextTick, provide } from 'vue'
 import { useForm } from 'vee-validate'
 import {
@@ -85,12 +86,17 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { useEmitter } from '@main/composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { z } from 'zod'
 import api from '@/api'
 
+const viewMessage = msg({ message: '{count, plural, one {View} other {Views}}' })
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const filterMessage = msg({ message: '{count, plural, one {Filter} other {Filters}}' })
+
 const emitter = useEmitter()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const nameInputRef = ref(null)
 const openDialog = defineModel('openDialog', { required: false, default: false })
 watch(openDialog, (isOpen) => {
@@ -124,10 +130,10 @@ const formSchema = toTypedSchema(
     id: z.number().optional(),
     name: z
       .string({
-        required_error: i18n._('{name} Required')
+        required_error: i18n._(msg({ message: 'Required' }))
       })
-      .min(2, { message: i18n._('View name should be between 2 and 140 characters.') })
-      .max(140, { message: i18n._('View name should be between 2 and 140 characters.') }),
+      .min(2, { message: i18n._(msg({ message: 'View name should be between 2 and 140 characters.' })) })
+      .max(140, { message: i18n._(msg({ message: 'View name should be between 2 and 140 characters.' })) }),
     filters: z
       .object({
         logic: z.string().optional(),
@@ -150,7 +156,7 @@ const onSubmit = form.handleSubmit(async (values) => {
 
   const leaves = collectLeaves(values.filters)
   if (leaves.length === 0) {
-    form.setFieldError('filters', i18n._('Select at least one filter.'))
+    form.setFieldError('filters', i18n._(msg({ message: 'Select at least one filter.' })))
     return
   }
   if (leaves.some(isPartialLeaf)) {
@@ -171,7 +177,7 @@ const onSubmit = form.handleSubmit(async (values) => {
       viewID = resp?.data?.data?.id
     }
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
     emitter.emit(EMITTER_EVENTS.REFRESH_LIST, { model: 'view', id: viewID })
     openDialog.value = false

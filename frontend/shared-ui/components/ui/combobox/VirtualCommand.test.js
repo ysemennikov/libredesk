@@ -1,3 +1,6 @@
+import { createLingui } from '@lingui/vue'
+import { createI18n } from '@shared-ui/i18n'
+import english from '../../../../../locales/en-US/LC_MESSAGES/frontend.json'
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
@@ -36,6 +39,7 @@ describe('virtual combobox search', () => {
           }
         })
     })
+    app.use(createLingui({ i18n: createI18n({ ...english, english: english.messages }) }))
     app.mount(container)
     await nextTick()
     const input = container.querySelector('input')

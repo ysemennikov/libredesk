@@ -13,6 +13,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref } from 'vue'
 import api from '@main/api'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
@@ -20,20 +21,20 @@ import { useEmitter } from '@main/composables/useEmitter'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import MacroForm from '@main/features/admin/macros/MacroForm.vue'
 import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import { useMacroStore } from '@main/stores/macro'
 
 const macro = ref({})
-const i18n = useI18n()
+const i18n = useLingui()
 const isLoading = ref(false)
 const formLoading = ref(false)
 const emitter = useEmitter()
 const macroStore = useMacroStore()
 
 const breadcrumbLinks = [
-  { path: 'macro-list', label: i18n._('{count, plural, one {Macro} other {Macros}}', 2) },
-  { path: '', label: i18n._('Edit macro') }
+  { path: 'macro-list', label: i18n._(msg({ message: '{count, plural, one {Macro} other {Macros}}' }), { count: 2 }) },
+  { path: '', label: i18n._(msg({ message: 'Edit macro' })) }
 ]
 
 const submitForm = (values) => {
@@ -48,7 +49,7 @@ const updateMacro = async (payload) => {
     macroStore.clearCache()
 
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

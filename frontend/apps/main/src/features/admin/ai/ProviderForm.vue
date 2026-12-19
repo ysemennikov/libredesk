@@ -7,10 +7,10 @@
     <CardContent>
       <form @submit="onSubmit" novalidate class="provider-form space-y-6 w-full">
         <div class="space-y-2">
-          <p class="text-sm font-medium leading-none">{{ i18n._('Preset') }}</p>
+          <p class="text-sm font-medium leading-none">{{ t({ message: 'Preset' }) }}</p>
           <Select v-model="selectedPreset" @update:modelValue="applyPreset">
             <SelectTrigger>
-              <SelectValue :placeholder="i18n._('Custom')" />
+              <SelectValue :placeholder="t({ message: 'Custom' })" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem v-for="p in presets" :key="p.value" :value="p.value">
@@ -18,13 +18,13 @@
               </SelectItem>
             </SelectContent>
           </Select>
-          <p class="ui-description">{{ i18n._('Pre-fills the base URL and model for a common provider. You can still edit any field.') }}</p>
+          <p class="ui-description">{{ t({ message: 'Pre-fills the base URL and model for a common provider. You can still edit any field.' }) }}</p>
         </div>
 
         <FormGrid class="provider-grid"
           ><FormField v-slot="{ componentField }" name="model">
             <FormItem>
-              <FormLabel>{{ i18n._('Model') }}</FormLabel>
+              <FormLabel>{{ t({ message: 'Model' }) }}</FormLabel>
               <FormControl>
                 <Input
                   type="text"
@@ -37,7 +37,7 @@
           </FormField>
           <FormField v-slot="{ componentField }" name="base_url">
             <FormItem>
-              <FormLabel>{{ i18n._('Base URL') }}</FormLabel>
+              <FormLabel>{{ t({ message: 'Base URL' }) }}</FormLabel>
               <FormControl>
                 <Input
                   type="text"
@@ -45,19 +45,19 @@
                   v-bind="componentField"
                 />
               </FormControl>
-              <FormDescription>{{ i18n._('OpenAI-compatible API base URL. Leave blank for the OpenAI default.') }}</FormDescription>
+              <FormDescription>{{ t({ message: 'OpenAI-compatible API base URL. Leave blank for the OpenAI default.' }) }}</FormDescription>
               <FormMessage />
             </FormItem> </FormField
         ></FormGrid>
         <FormGrid class="provider-grid">
           <FormField v-slot="{ componentField }" name="api_key">
             <FormItem>
-              <FormLabel>{{ i18n.ngettext('API key', 'API keys', 1) }}</FormLabel>
+              <FormLabel>{{ t(apiKeyMessage, { count: 1 }) }}</FormLabel>
               <FormControl>
                 <Input
                   type="password"
                   autocomplete="new-password"
-                  :placeholder="hasApiKey ? i18n._('Leave blank to remove the saved key') : ''"
+                  :placeholder="hasApiKey ? t({ message: 'Leave blank to remove the saved key' }) : ''"
                   v-bind="componentField"
                 />
               </FormControl>
@@ -70,21 +70,21 @@
             name="reasoning_effort"
           >
             <FormItem>
-              <FormLabel>{{ i18n._('Reasoning effort') }}</FormLabel>
+              <FormLabel>{{ t({ message: 'Reasoning effort' }) }}</FormLabel>
               <FormControl>
                 <Input type="text" placeholder="none" v-bind="componentField" />
               </FormControl>
-              <FormDescription>{{ i18n._('Leave blank for most models. Values: \'\'none\'\', \'\'low\'\', \'\'medium\'\' or \'\'high\'\'.') }}</FormDescription>
+              <FormDescription>{{ t({ message: 'Leave blank for most models. Values: \'\'none\'\', \'\'low\'\', \'\'medium\'\' or \'\'high\'\'.' }) }}</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
           <FormField v-if="showEmbeddingFields" v-slot="{ componentField }" name="dimensions">
             <FormItem>
-              <FormLabel>{{ i18n._('Dimensions') }}</FormLabel>
+              <FormLabel>{{ t({ message: 'Dimensions' }) }}</FormLabel>
               <FormControl>
                 <Input type="number" min="1" step="1" placeholder="1536" v-bind="componentField" />
               </FormControl>
-              <FormDescription>{{ i18n._('Must match the model\'\'s output size (e.g. 1536 for text-embedding-3-small). Existing snippets are re-embedded automatically after you change this.') }}</FormDescription>
+              <FormDescription>{{ t({ message: 'Must match the model\'\'s output size (e.g. 1536 for text-embedding-3-small). Existing snippets are re-embedded automatically after you change this.' }) }}</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
@@ -93,7 +93,7 @@
           ><FormGrid class="provider-grid"
             ><FormField v-slot="{ componentField }" name="temperature">
               <FormItem>
-                <FormLabel>{{ i18n._('Temperature') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Temperature' }) }}</FormLabel>
                 <FormControl>
                   <Input type="number" step="0.1" min="0" max="2" v-bind="componentField" />
                 </FormControl>
@@ -102,7 +102,7 @@
             </FormField>
             <FormField v-slot="{ componentField }" name="max_tokens">
               <FormItem>
-                <FormLabel>{{ i18n._('Max tokens') }}</FormLabel>
+                <FormLabel>{{ t({ message: 'Max tokens' }) }}</FormLabel>
                 <FormControl>
                   <Input type="number" min="1" step="1" v-bind="componentField" />
                 </FormControl>
@@ -112,19 +112,19 @@
           </FormGrid>
           <FormField v-slot="{ componentField }" name="instructions">
             <FormItem class="col-span-full">
-              <FormLabel>{{ i18n._('Custom instructions') }}</FormLabel>
+              <FormLabel>{{ t({ message: 'Custom instructions' }) }}</FormLabel>
               <FormControl>
                 <Textarea rows="4" v-bind="componentField" />
               </FormControl>
-              <FormDescription>{{ i18n._('Added to AI prompts. Use it to set tone and format, e.g. keep replies under 3 sentences.') }}</FormDescription>
+              <FormDescription>{{ t({ message: 'Added to AI prompts. Use it to set tone and format, e.g. keep replies under 3 sentences.' }) }}</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
           <FormField v-slot="{ componentField, handleChange }" name="vision">
             <FormItem class="col-span-full">
               <SwitchField
-                :title="i18n._('Model supports image input')"
-                :description="i18n._('Enable only if the completion model can read images. When on, image attachments from customers are sent to the model. When off, images are never sent.')"
+                :title="t({ message: 'Model supports image input' })"
+                :description="t({ message: 'Enable only if the completion model can read images. When on, image attachments from customers are sent to the model. When off, images are never sent.' })"
                 :checked="componentField.modelValue"
                 @update:checked="handleChange"
               />
@@ -132,9 +132,9 @@
         ></template>
 
         <div class="flex gap-2">
-          <Button type="submit" :isLoading="formLoading">{{ i18n._('Save') }}</Button>
+          <Button type="submit" :isLoading="formLoading">{{ t({ message: 'Save' }) }}</Button>
           <Button type="button" variant="secondary" :isLoading="testLoading" @click="onTest">
-            {{ i18n._('Test connection') }}
+            {{ t({ message: 'Test connection' }) }}
           </Button>
         </div>
       </form>
@@ -143,6 +143,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useForm } from 'vee-validate'
@@ -177,8 +178,10 @@ import {
 import { useEmitter } from '@/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
+
+const apiKeyMessage = msg({ message: '{count, plural, one {API key} other {API keys}}' })
 
 const props = defineProps({
   type: { type: String, required: true },
@@ -188,7 +191,8 @@ const props = defineProps({
   showEmbeddingFields: { type: Boolean, default: false }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const formLoading = ref(false)
 const testLoading = ref(false)
@@ -293,21 +297,21 @@ const isPositiveInt = (v) => {
 const form = useForm({
   validationSchema: toTypedSchema(
     z.object({
-      model: z.string({ required_error: i18n._('{name} Required') }).min(1, {
-        message: i18n._('{name} Required')
+      model: z.string({ required_error: i18n._(msg({ message: 'Required' })) }).min(1, {
+        message: i18n._(msg({ message: 'Required' }))
       }),
       base_url: z.string().optional(),
       api_key: z.string().optional(),
       instructions: z.string().optional(),
       reasoning_effort: z.string().optional(),
       temperature: numberField().refine((v) => isBlank(v) || inRange(v, 0, 2), {
-        message: i18n._('Temperature must be a number between 0 and 2.')
+        message: i18n._(msg({ message: 'Temperature must be a number between 0 and 2.' }))
       }),
       max_tokens: numberField().refine((v) => isBlank(v) || isPositiveInt(v), {
-        message: i18n._('Enter a whole number greater than 0.')
+        message: i18n._(msg({ message: 'Enter a whole number greater than 0.' }))
       }),
       dimensions: numberField().refine((v) => isBlank(v) || isPositiveInt(v), {
-        message: i18n._('Enter a whole number greater than 0.')
+        message: i18n._(msg({ message: 'Enter a whole number greater than 0.' }))
       }),
       vision: z.boolean().optional()
     })
@@ -385,7 +389,7 @@ const onTest = async () => {
     testLoading.value = true
     await api.testAIConfig(props.type, buildPayload(form.values))
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Connection successful. The provider accepted the request.')
+      description: i18n._(msg({ message: 'Connection successful. The provider accepted the request.' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -404,7 +408,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     hasApiKey.value = !!values.api_key
     form.setFieldValue('api_key', hasApiKey.value ? '•'.repeat(10) : '')
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

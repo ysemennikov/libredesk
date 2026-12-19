@@ -3,12 +3,12 @@
     <!-- Submitted CSAT -->
     <div v-if="isSubmitted && hasResponse">
       <div class="text-xs text-muted-foreground mb-2">
-        {{ i18n.ngettext('Feedback', 'Feedbacks', 1) }}
+        {{ t(feedbackMessage, { count: 1 }) }}
       </div>
 
       <div v-if="csatResponse.rating" class="flex items-center gap-2 mb-2">
         <span class="text-lg">{{ csatRatingEmoji(csatResponse.rating) }}</span>
-        <span class="text-sm font-medium">{{ i18n._(csatRatingMessage(csatResponse.rating)) }}</span>
+        <span class="text-sm font-medium">{{ t(csatRatingMessage(csatResponse.rating)) }}</span>
         <span class="text-xs text-muted-foreground">{{ csatResponse.rating }}/5</span>
       </div>
 
@@ -21,17 +21,19 @@
     </div>
 
     <span v-else-if="!isSubmitted" class="text-xs text-muted-foreground italic">
-      {{ i18n._('Awaiting Response') }}
+      {{ t({ message: 'Awaiting Response' }) }}
     </span>
   </div>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { csatRatingEmoji, csatRatingMessage } from '@shared-ui/utils/csat.js'
 
-const i18n = useI18n()
+const feedbackMessage = msg({ message: '{count, plural, one {Feedback} other {Feedbacks}}' })
+const { t } = useLingui()
 
 const props = defineProps({
   message: {

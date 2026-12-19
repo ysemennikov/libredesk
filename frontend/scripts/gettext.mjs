@@ -3,8 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { makeConfig } from '@lingui/conf'
-import { createCompiledCatalog } from '@lingui/cli/api'
-import { generateMessageId } from '@lingui/message-utils/generateMessageId'
+import { createCompiledCatalog, getCatalogs } from '@lingui/cli/api'
 import PO from 'pofile'
 import settings from '../lingui.config.mjs'
 
@@ -17,31 +16,9 @@ const domain = 'frontend'
 const localeRoot = path.join(root, 'locales')
 
 export async function extract() {
-  const catalog = {}
-  const files = []
-  async function visit(directory) {
-    for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
-      const name = path.join(directory, entry.name)
-      if (entry.isDirectory()) {
-        if (!['node_modules', 'dist', '__tests__'].includes(entry.name)) await visit(name)
-      } else if (/\.(js|vue)$/.test(name) && !/\.(test|spec|cy)\./.test(name)) files.push(name)
-    }
-  }
-  await visit(path.join(root, 'frontend/apps'))
-  await visit(path.join(root, 'frontend/shared-ui'))
-  for (const filename of files.sort()) {
-    const extractor = config.extractors.find(e => e.match(filename))
-    await extractor.extract(filename, await fs.readFile(filename, 'utf8'), msg => {
-      if (!msg.message) msg = { ...msg, message: msg.id, id: generateMessageId(msg.id, msg.context) }
-      const origin = [path.relative(root, msg.origin[0]), ...msg.origin.slice(1)]
-      const existing = catalog[msg.id]
-      if (existing && (existing.message !== msg.message || (existing.context || '') !== (msg.context || ''))) throw new Error(`Message ID collision: ${msg.id}`)
-      if (existing) {
-        if (!existing.origin.some(value => JSON.stringify(value) === JSON.stringify(origin))) existing.origin.push(origin)
-      }
-      else catalog[msg.id] = { ...msg, origin: [origin], translation: '' }
-    }, { linguiConfig: config })
-  }
+  const [frontend] = await getCatalogs(config)
+  const catalog = await frontend.collect()
+  if (!catalog || !Object.keys(catalog).length) throw new Error('Empty frontend catalog')
   return Object.fromEntries(Object.entries(catalog).sort(([, a], [, b]) => `${a.context}\0${a.message}`.localeCompare(`${b.context}\0${b.message}`, 'en')))
 }
 

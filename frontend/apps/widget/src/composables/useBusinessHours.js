@@ -1,11 +1,12 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import { format, isToday, isTomorrow, addDays, setHours, setMinutes } from 'date-fns'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 /**
  * Business hours composable providing generic business hours utilities.
  */
 export function useBusinessHours () {
-  const i18n = useI18n()
+  const i18n = useLingui()
 
   function getBusinessHoursById (businessHoursId, businessHoursList) {
     if (!businessHoursId || !businessHoursList) {
@@ -141,11 +142,11 @@ export function useBusinessHours () {
     }
 
     if (isToday(nextWorkingTime)) {
-      return i18n._('today at {time}', { time: format(nextWorkingTime, 'h:mm a') })
+      return i18n._(msg({ message: 'today at {time}' }), { time: format(nextWorkingTime, 'h:mm a') })
     } else if (isTomorrow(nextWorkingTime)) {
-      return i18n._('tomorrow at {time}', { time: format(nextWorkingTime, 'h:mm a') })
+      return i18n._(msg({ message: 'tomorrow at {time}' }), { time: format(nextWorkingTime, 'h:mm a') })
     } else {
-      return i18n._('on {day} at {time}', {
+      return i18n._(msg({ message: 'on {day} at {time}' }), {
         day: format(nextWorkingTime, 'EEEE'),
         time: format(nextWorkingTime, 'h:mm a')
       })
@@ -166,9 +167,9 @@ export function useBusinessHours () {
     } else {
       const nextWorkingTime = getNextWorkingTime(businessHours, now, utcOffset)
       if (nextWorkingTime) {
-        status = i18n._('We\'\'ll be back {when}', { when: formatNextWorkingTime(nextWorkingTime) })
+        status = i18n._(msg({ message: 'We\'\'ll be back {when}' }), { when: formatNextWorkingTime(nextWorkingTime) })
       } else {
-        status = i18n._('We are currently offline')
+        status = i18n._(msg({ message: 'We are currently offline' }))
       }
     }
 

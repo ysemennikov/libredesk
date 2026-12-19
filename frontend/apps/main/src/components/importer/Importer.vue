@@ -1,13 +1,13 @@
 <template>
   <div>
     <Button variant="secondary" @click="openDialog">
-      {{ i18n.ngettext('Import', 'Imports', 1) }}
+      {{ t(importMessage, { count: 1 }) }}
     </Button>
 
     <Dialog v-model:open="showDialog">
       <DialogContent class="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>{{ i18n.pgettext('Action', 'Import') }}</DialogTitle>
+          <DialogTitle>{{ t({ message: 'Import', context: 'Action' }) }}</DialogTitle>
         </DialogHeader>
 
         <div class="space-y-4 py-4">
@@ -20,7 +20,7 @@
                 {{
                   file
                     ? file.name
-                    : i18n._('Select CSV file')
+                    : t({ message: 'Select CSV file' })
                 }}
               </span>
               <Upload class="h-4 w-4 text-muted-foreground flex-shrink-0" />
@@ -34,7 +34,7 @@
             />
 
             <Alert>
-              <AlertTitle>{{ i18n._('Required CSV format') }}</AlertTitle>
+              <AlertTitle>{{ t({ message: 'Required CSV format' }) }}</AlertTitle>
               <AlertDescription class="mt-2">
                 <slot name="csv-example" />
               </AlertDescription>
@@ -49,7 +49,7 @@
           <!-- Logs -->
           <div v-if="status?.logs?.some((l) => l && l.trim())" class="space-y-4">
             <div class="space-y-2">
-              <p class="text-sm font-medium">{{ i18n.ngettext('Log', 'Logs', 2) }}</p>
+              <p class="text-sm font-medium">{{ t(logMessage, { count: 2 }) }}</p>
               <Card class="p-0 overflow-hidden">
                 <div class="relative">
                   <CopyButton :text="status.logs.join('\n')" class="absolute top-2 right-2 z-10" />
@@ -66,21 +66,21 @@
           </div>
 
           <Alert v-if="error" variant="destructive">
-            <AlertTitle>{{ i18n.ngettext('Error', 'Errors', 1) }}</AlertTitle>
+            <AlertTitle>{{ t(errorMessage, { count: 1 }) }}</AlertTitle>
             <AlertDescription>{{ error }}</AlertDescription>
           </Alert>
         </div>
 
         <DialogFooter>
           <Button v-if="complete" @click="resetAndClose">
-            {{ i18n._('Close') }}
+            {{ t({ message: 'Close' }) }}
           </Button>
           <template v-else>
             <Button variant="outline" @click="closeDialog" :disabled="loading || status?.running">
-              {{ i18n._('Cancel') }}
+              {{ t({ message: 'Cancel' }) }}
             </Button>
             <Button @click="startImport" :disabled="!file || loading || status?.running">
-              {{ i18n.ngettext('Import', 'Imports', 1) }}
+              {{ t(importMessage, { count: 1 }) }}
             </Button>
           </template>
         </DialogFooter>
@@ -90,8 +90,9 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Button } from '@shared-ui/components/ui/button'
 import { Card } from '@shared-ui/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@shared-ui/components/ui/alert'
@@ -109,7 +110,11 @@ import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 
-const i18n = useI18n()
+const importMessage = msg({ message: '{count, plural, one {Import} other {Imports}}' })
+const logMessage = msg({ message: '{count, plural, one {Log} other {Logs}}' })
+const errorMessage = msg({ message: '{count, plural, one {Error} other {Errors}}' })
+const { t } = useLingui()
+
 const emitter = useEmitter()
 
 const props = defineProps({

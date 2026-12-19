@@ -7,7 +7,7 @@
           <div class="flex items-center gap-3">
             <CustomBreadcrumb :links="breadcrumbLinks" />
             <Badge v-if="helpCenter && !helpCenter.is_active" variant="secondary">
-              {{ i18n._('Paused') }}
+              {{ t({ message: 'Paused' }) }}
             </Badge>
           </div>
 
@@ -30,40 +30,40 @@
             <Button variant="outline" size="icon" @click="toggleExpandAll">
               <component :is="allExpanded ? ChevronsDownUp : ChevronsUpDown" class="h-4 w-4" />
               <span class="sr-only">{{
-                allExpanded ? i18n._('Collapse all') : i18n._('Expand all')
+                allExpanded ? t({ message: 'Collapse all' }) : t({ message: 'Expand all' })
               }}</span>
             </Button>
 
             <Button variant="outline" @click="openInsights">
               <BarChart3 class="h-4 w-4" />
-              {{ i18n._('Search insights') }}
+              {{ t({ message: 'Search insights' }) }}
             </Button>
 
             <Button variant="outline" @click="visitSite">
               <ExternalLink class="h-4 w-4" />
-              {{ i18n._('Visit site') }}
+              {{ t({ message: 'Visit site' }) }}
             </Button>
 
             <Button @click="openCreateCollectionModal">
               <Plus class="h-4 w-4" />
-              {{ i18n._('New collection') }}
+              {{ t({ message: 'New collection' }) }}
             </Button>
 
             <DropdownMenu :modal="false">
               <DropdownMenuTrigger as-child>
                 <Button variant="ghost" size="sm">
-                  <span class="sr-only">{{ i18n._('Open menu') }}</span>
+                  <span class="sr-only">{{ t({ message: 'Open menu' }) }}</span>
                   <MoreVertical class="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem @click="editHelpCenter">
                   <Pencil class="mr-2 h-4 w-4" />
-                  {{ i18n._('Edit') }}
+                  {{ t({ message: 'Edit' }) }}
                 </DropdownMenuItem>
                 <DropdownMenuItem @click="toggleActive">
                   <component :is="helpCenter?.is_active ? PowerOff : Power" class="mr-2 h-4 w-4" />
-                  {{ helpCenter?.is_active ? i18n._('Pause site') : i18n._('Resume site') }}
+                  {{ helpCenter?.is_active ? t({ message: 'Pause site' }) : t({ message: 'Resume site' }) }}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -71,7 +71,7 @@
                   class="text-destructive focus:text-destructive"
                 >
                   <Trash class="mr-2 h-4 w-4" />
-                  {{ i18n._('Delete') }}
+                  {{ t({ message: 'Delete' }) }}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -86,10 +86,10 @@
               >
                 <Folder class="h-12 w-12 text-muted-foreground" />
               </div>
-              <p class="text-muted-foreground mb-6">{{ i18n._('No collections yet.') }}</p>
+              <p class="text-muted-foreground mb-6">{{ t({ message: 'No collections yet.' }) }}</p>
               <Button @click="openCreateCollectionModal">
                 <Plus class="h-4 w-4 mr-2" />
-                {{ i18n._('New collection') }}
+                {{ t({ message: 'New collection' }) }}
               </Button>
             </div>
 
@@ -113,14 +113,14 @@
     </template>
 
     <template #help>
-      <p>{{ i18n._('Group articles into collections. Drag a row by its handle to change the order readers see.') }}</p>
+      <p>{{ t({ message: 'Group articles into collections. Drag a row by its handle to change the order readers see.' }) }}</p>
       <a
         href="https://docs.libredesk.io/configuration/help-center"
         target="_blank"
         rel="noopener noreferrer"
         class="link-style"
       >
-        {{ i18n._('Learn more') }}
+        {{ t({ message: 'Learn more' }) }}
       </a>
     </template>
   </AdminSplitLayout>
@@ -163,7 +163,7 @@
   <Sheet :open="showInsights" @update:open="showInsights = $event">
     <SheetContent class="sm:max-w-lg overflow-y-auto">
       <SheetHeader>
-        <SheetTitle>{{ i18n._('Search insights') }}</SheetTitle>
+        <SheetTitle>{{ t({ message: 'Search insights' }) }}</SheetTitle>
       </SheetHeader>
 
       <LoadingOverlay v-if="insightsLoading" :loading="insightsLoading" reserve-height class="mt-6" />
@@ -171,16 +171,16 @@
       <div v-else class="mt-6 space-y-8">
         <div>
           <h3 class="ui-heading mb-3">
-            {{ i18n._('Top searches') }}
+            {{ t({ message: 'Top searches' }) }}
           </h3>
           <p v-if="!insights.top_searches?.length" class="ui-description">
-            {{ i18n._('No searches recorded yet.') }}
+            {{ t({ message: 'No searches recorded yet.' }) }}
           </p>
           <table v-else class="w-full text-sm">
             <thead>
               <tr class="text-left text-muted-foreground border-b">
-                <th class="py-1 font-medium">{{ i18n._('Search term') }}</th>
-                <th class="py-1 font-medium text-right">{{ i18n._('Searches') }}</th>
+                <th class="py-1 font-medium">{{ t({ message: 'Search term' }) }}</th>
+                <th class="py-1 font-medium text-right">{{ t({ message: 'Searches' }) }}</th>
               </tr>
             </thead>
             <tbody>
@@ -194,16 +194,16 @@
 
         <div>
           <h3 class="ui-heading mb-3">
-            {{ i18n._('Searches with no results') }}
+            {{ t({ message: 'Searches with no results' }) }}
           </h3>
           <p v-if="!insights.no_result_searches?.length" class="ui-description">
-            {{ i18n._('No searches recorded yet.') }}
+            {{ t({ message: 'No searches recorded yet.' }) }}
           </p>
           <table v-else class="w-full text-sm">
             <thead>
               <tr class="text-left text-muted-foreground border-b">
-                <th class="py-1 font-medium">{{ i18n._('Search term') }}</th>
-                <th class="py-1 font-medium text-right">{{ i18n._('Searches') }}</th>
+                <th class="py-1 font-medium">{{ t({ message: 'Search term' }) }}</th>
+                <th class="py-1 font-medium text-right">{{ t({ message: 'Searches' }) }}</th>
               </tr>
             </thead>
             <tbody>
@@ -225,15 +225,15 @@
   <AlertDialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
           {{ deleteConfirmationText }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="confirmDelete">{{
-          i18n._('Delete')
+          t({ message: 'Delete' })
         }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -241,6 +241,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, onMounted, computed, watch, provide } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStorage } from '@vueuse/core'
@@ -295,7 +296,7 @@ import ArticleEditSheet from '@/features/admin/help-center/ArticleEditSheet.vue'
 import CollectionEditSheet from '@/features/admin/help-center/CollectionEditSheet.vue'
 import api from '@/api'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 const props = defineProps({
   id: {
@@ -311,7 +312,8 @@ const props = defineProps({
 const router = useRouter()
 const emitter = useEmitter()
 const appSettingsStore = useAppSettingsStore()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const loading = ref(true)
 const isSubmittingCollection = ref(false)
 const isSubmittingArticle = ref(false)
@@ -339,18 +341,18 @@ const createdCollection = ref(null)
 const deletingItem = ref(null)
 
 const breadcrumbLinks = computed(() => [
-  { path: 'help-center-list', label: i18n._('{count, plural, one {Help center} other {Help centers}}', 2) },
+  { path: 'help-center-list', label: i18n._(msg({ message: '{count, plural, one {Help center} other {Help centers}}' }), { count: 2 }) },
   { path: '', label: helpCenter.value?.name || '' }
 ])
 
 const deleteConfirmationText = computed(() => {
   switch (deletingItem.value?.type) {
     case 'collection':
-      return i18n._('This will permanently delete the collection and all articles in it.')
+      return i18n._(msg({ message: 'This will permanently delete the collection and all articles in it.' }))
     case 'article':
-      return i18n._('This will permanently delete the article.')
+      return i18n._(msg({ message: 'This will permanently delete the article.' }))
     default:
-      return i18n._('This will permanently delete the help center, including all its collections and articles.')
+      return i18n._(msg({ message: 'This will permanently delete the help center, including all its collections and articles.' }))
   }
 })
 
@@ -473,7 +475,7 @@ const toggleActive = async () => {
     const { data } = await api.toggleHelpCenter(props.id)
     helpCenter.value = data.data
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -501,7 +503,7 @@ const handleCollectionSave = async (formData) => {
       savedCollection = data.data
     }
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
     const keepArticleDraft = savedCollection && showArticleEditSheet.value
     closeCollectionSheet()
@@ -573,7 +575,7 @@ const handleArticleSave = async (formData) => {
       await api.createArticle(formData.collection_id || createArticleCollectionId.value, formData)
     }
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
     closeEditSheet()
     if (!followSavedLocale(formData.locale)) fetchTree({ silent: true })
@@ -599,7 +601,7 @@ const confirmDelete = async () => {
     } else if (deletingItem.value.type === 'help_center') {
       await api.deleteHelpCenter(deletingItem.value.id)
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('Deleted successfully')
+        description: i18n._(msg({ message: 'Deleted successfully' }))
       })
       router.push({ name: 'help-center-list' })
       return
@@ -608,7 +610,7 @@ const confirmDelete = async () => {
     }
 
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Deleted successfully')
+      description: i18n._(msg({ message: 'Deleted successfully' }))
     })
 
     if (selectedItem.value?.id === deletingItem.value.id) {
@@ -700,7 +702,7 @@ const toggleStatus = async (item) => {
       await api.updateArticleStatus(item.id, { status: item.status })
     }
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

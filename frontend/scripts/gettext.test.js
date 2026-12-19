@@ -49,10 +49,10 @@ describe('Frontend catalog compilation', () => {
       locale: 'fr-FR',
       messages: compilePO(catalog(true), 'fr-FR'),
       english: compilePO(catalog(false, 'en-US'), 'en-US')
-    }).global
-    expect(i18n._('Save')).toBe('Sauvegarder')
-    expect(i18n.pgettext('Action', 'Open')).toBe('Open')
-    expect(i18n.ngettext('View', 'Views', 1, {}, 'Article page views')).toBe('View')
-    expect(i18n.ngettext('View', 'Views', 2, {}, 'Article page views')).toBe('Views')
+    })
+    expect(i18n._(ids[0])).toBe('Sauvegarder')
+    expect(i18n._(ids[1])).toBe('Open')
+    expect(i18n._(ids[2], { count: 1 })).toBe('View')
+    expect(i18n._(ids[2], { count: 2 })).toBe('Views')
   })
 })

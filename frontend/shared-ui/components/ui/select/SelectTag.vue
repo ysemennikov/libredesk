@@ -44,7 +44,7 @@
       <PopoverContent align="start" class="p-0">
         <Command v-model:search-term="searchTerm" :filter-function="filterFunc">
           <CommandInput :placeholder="placeholder" :aria-label="placeholder" :loading="searching" />
-          <CommandEmpty v-if="!searching">{{ i18n._('No results found') }}</CommandEmpty>
+          <CommandEmpty v-if="!searching">{{ t({ message: 'No results found' }) }}</CommandEmpty>
           <CommandList>
             <CommandGroup>
               <CommandItem
@@ -99,7 +99,7 @@
             class="w-[--radix-popper-anchor-width] rounded-md mt-2 border bg-popover text-popover-foreground shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2"
           >
             <CommandEmpty v-if="!searching">{{
-              i18n._('No results found')
+              t({ message: 'No results found' })
             }}</CommandEmpty>
             <CommandGroup>
               <CommandItem
@@ -122,6 +122,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import {
   Command,
   CommandEmpty,
@@ -151,6 +152,8 @@ import { Button } from '@shared-ui/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
 import Spinner from '@shared-ui/components/ui/spinner/Spinner.vue'
 import { useRemoteSearch } from '@shared-ui/composables/useRemoteSearch'
+
+const { t } = useLingui()
 
 const RENDER_CAP = 200
 const SEARCH_DEBOUNCE_MS = 250

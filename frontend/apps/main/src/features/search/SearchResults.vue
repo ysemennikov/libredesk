@@ -4,7 +4,7 @@
       <div class="mb-3 flex flex-wrap items-center gap-2">
         <TabsList>
           <TabsTrigger v-for="type in TYPES" :key="type" :value="type" class="gap-1.5">
-            {{ i18n._(tabMessages[type], 2) }}
+            {{ t(tabMessages[type], { count: 2 }) }}
             <span class="text-xs tabular-nums text-muted-foreground">
               {{ knownResultCount(results[type]) }}
             </span>
@@ -12,7 +12,7 @@
         </TabsList>
         <div class="ml-auto flex items-center gap-2">
           <Label for="search-sort" class="font-normal text-muted-foreground">
-            {{ i18n._('Sort by') }}
+            {{ t({ message: 'Sort by' }) }}
           </Label>
           <Select
             :model-value="sorts[activeTab]"
@@ -27,7 +27,7 @@
                 :key="option.value"
                 :value="option.value"
               >
-                {{ i18n._(option.label) }}
+                {{ t(option.label) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -44,10 +44,10 @@
             class="p-8 text-center text-sm text-muted-foreground"
             role="status"
           >
-            <Spinner v-if="loading" :absolute="false" :text="i18n._('Loading')" />
+            <Spinner v-if="loading" :absolute="false" :text="t({ message: 'Loading' })" />
             <template v-else>
-              <p>{{ i18n._('No results found') }}</p>
-              <p class="mt-1">{{ i18n._('Try adjusting your search terms or filters.') }}</p>
+              <p>{{ t({ message: 'No results found' }) }}</p>
+              <p class="mt-1">{{ t({ message: 'Try adjusting your search terms or filters.' }) }}</p>
             </template>
           </div>
           <div v-else class="divide-y divide-border" :inert="loading">
@@ -74,7 +74,7 @@
 
 <script setup>
 import { defineMessage as msg } from '@lingui/core/macro'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Label } from '@shared-ui/components/ui/label'
 import { Spinner } from '@shared-ui/components/ui/spinner'
 import {
@@ -115,7 +115,7 @@ defineProps({
 })
 const emit = defineEmits(['update:activeTab', 'changeSort', 'changePage'])
 
-const i18n = useI18n()
+const { t } = useLingui()
 
 const knownResultCount = (page) => {
   const count = (page.page - 1) * page.per_page + page.results.length

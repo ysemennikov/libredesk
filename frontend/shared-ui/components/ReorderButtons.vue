@@ -1,5 +1,5 @@
 <script setup>
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { ArrowDown, ArrowUp } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
 
@@ -9,7 +9,7 @@ defineProps({
 })
 
 const emit = defineEmits(['move'])
-const i18n = useI18n()
+const { t } = useLingui()
 </script>
 
 <template>
@@ -20,7 +20,7 @@ const i18n = useI18n()
       size="icon"
       class="size-7"
       :disabled="index === 0"
-      :aria-label="i18n._('Move up')"
+      :aria-label="t({ message: 'Move up' })"
       @click="emit('move', -1)"
     >
       <ArrowUp aria-hidden="true" />
@@ -31,7 +31,7 @@ const i18n = useI18n()
       size="icon"
       class="size-7"
       :disabled="index === length - 1"
-      :aria-label="i18n._('Move down')"
+      :aria-label="t({ message: 'Move down' })"
       @click="emit('move', 1)"
     >
       <ArrowDown aria-hidden="true" />

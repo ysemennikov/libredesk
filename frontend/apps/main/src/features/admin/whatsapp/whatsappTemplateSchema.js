@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import * as z from 'zod'
 
 export const TEMPLATE_CATEGORIES = ['MARKETING', 'UTILITY']
@@ -6,23 +7,23 @@ export const BUTTON_TYPES = ['URL', 'PHONE_NUMBER', 'QUICK_REPLY']
 
 export const createFormSchema = (i18n) =>
   z.object({
-    inbox_id: z.number().int().positive(i18n._('{name} Required')),
+    inbox_id: z.number().int().positive(i18n._(msg({ message: 'Required' }))),
     name: z
       .string()
-      .min(1, i18n._('{name} Required'))
+      .min(1, i18n._(msg({ message: 'Required' })))
       .max(512)
-      .regex(/^[a-z0-9_]+$/, i18n._('Use lowercase letters, numbers, and underscores only.')),
-    language: z.string().min(1, i18n._('{name} Required')).max(20),
+      .regex(/^[a-z0-9_]+$/, i18n._(msg({ message: 'Use lowercase letters, numbers, and underscores only.' }))),
+    language: z.string().min(1, i18n._(msg({ message: 'Required' }))).max(20),
     category: z.enum(TEMPLATE_CATEGORIES),
     header_type: z.enum(HEADER_TYPES).optional(),
     header_content: z.string().optional(),
-    body_content: z.string().min(1, i18n._('{name} Required')),
+    body_content: z.string().min(1, i18n._(msg({ message: 'Required' }))),
     footer_content: z.string().max(60).optional(),
     buttons: z
       .array(
         z.object({
           type: z.enum(BUTTON_TYPES),
-          text: z.string().min(1, i18n._('{name} Required')),
+          text: z.string().min(1, i18n._(msg({ message: 'Required' }))),
           url: z.string().optional(),
           phone_number: z.string().optional()
         })
@@ -36,7 +37,7 @@ export const createFormSchema = (i18n) =>
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['header_content'],
-          message: i18n._('{name} Required')
+          message: i18n._(msg({ message: 'Required' }))
         })
       }
     })

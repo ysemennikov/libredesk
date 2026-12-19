@@ -26,8 +26,9 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, onMounted, watch } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useTagStore } from '@/stores/tag'
 import SelectComboBox from '@/components/combobox/SelectCombobox.vue'
 import { SelectTag } from '@shared-ui/components/ui/select'
@@ -55,10 +56,10 @@ const props = defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
 const tagStore = useTagStore()
 
-const placeholderText = computed(() => props.placeholder || i18n._('Select tags'))
+const placeholderText = computed(() => props.placeholder || i18n._(msg({ message: 'Select tags' })))
 
 const items = computed(() =>
   props.valueField === 'id'

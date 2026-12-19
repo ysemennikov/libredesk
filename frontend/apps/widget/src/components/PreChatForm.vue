@@ -198,7 +198,7 @@
                     @update:model-value="(value) => handleChange(value, meta.validated)"
                   >
                     <SelectTrigger>
-                      <SelectValue :placeholder="field.placeholder || i18n._('Select')" />
+                      <SelectValue :placeholder="field.placeholder || t({ message: 'Select' })" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem
@@ -218,12 +218,12 @@
 
           <div v-if="!props.handoffMode" class="space-y-2">
             <label class="text-sm font-medium">
-              {{ i18n.ngettext('Message', 'Messages', 1) }}
+              {{ t(messageMessage, { count: 1 }) }}
               <span class="text-destructive">*</span>
             </label>
             <Textarea
               v-model="messageText"
-              :placeholder="i18n._('Type your message...')"
+              :placeholder="t({ message: 'Type your message...' })"
               class="w-full min-h-32 max-h-48 resize-none"
             />
           </div>
@@ -247,8 +247,8 @@
           ></div>
           {{
             props.handoffMode
-              ? i18n._('Continue to a human')
-              : i18n._('Start chat')
+              ? t({ message: 'Continue to a human' })
+              : t({ message: 'Start chat' })
           }}
         </Button>
       </div>
@@ -257,6 +257,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
@@ -283,9 +284,11 @@ import { countryCodeKey, defaultCountryCode } from '@shared-ui/utils/phone.js'
 import { useWidgetStore } from '@widget/store/widget.js'
 import { useChatStore } from '@widget/store/chat.js'
 import { useUserStore } from '@widget/store/user.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { createPreChatFormSchema } from './preChatFormSchema.js'
 import api from '@widget/api/index.js'
+
+const messageMessage = msg({ message: '{count, plural, one {Message} other {Messages}}' })
 
 const props = defineProps({
   excludeDefaultFields: {
@@ -303,7 +306,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['submit'])
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const widgetStore = useWidgetStore()
 const chat = useChatStore()
 const userStore = useUserStore()

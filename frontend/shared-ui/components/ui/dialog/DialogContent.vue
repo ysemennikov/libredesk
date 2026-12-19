@@ -1,4 +1,5 @@
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { computed } from 'vue'
 import {
   DialogClose,
@@ -9,6 +10,8 @@ import {
 } from 'radix-vue'
 import { Cross2Icon } from '@radix-icons/vue'
 import { cn } from '@shared-ui/lib/utils'
+
+const { t } = useLingui()
 
 const props = defineProps({
   forceMount: { type: Boolean, required: false },
@@ -68,7 +71,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         class="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"
       >
         <Cross2Icon class="w-4 h-4" aria-hidden="true" />
-        <span class="sr-only">{{ i18n._('Close') }}</span>
+        <span class="sr-only">{{ t({ message: 'Close' }) }}</span>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

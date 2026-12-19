@@ -5,10 +5,17 @@
     target="_blank"
     rel="noopener noreferrer"
   >
-    {{ i18n._('Powered by') }}
+    {{ t({ message: 'Powered by' }) }}
     <span
       class="transition-colors duration-150 can-hover:group-hover:text-foreground group-focus-visible:text-foreground motion-reduce:transition-none"
       >libredesk</span
     >
   </a>
 </template>
+
+<script setup>
+import { useLingui } from '@lingui/vue'
+
+const { t } = useLingui()
+
+</script>

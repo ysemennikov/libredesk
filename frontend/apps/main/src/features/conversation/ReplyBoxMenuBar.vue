@@ -43,21 +43,21 @@
           <Toggle
             :class="ICON_BUTTON_CLASS"
             variant="outline"
-            :aria-label="i18n._('Attach file')"
+            :aria-label="t({ message: 'Attach file' })"
             @click="triggerFileUpload"
             :pressed="false"
           >
             <Paperclip class="h-4 w-4" />
           </Toggle>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Attach file') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Attach file' }) }}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger as-child>
           <Toggle
             :class="ICON_BUTTON_CLASS"
             variant="outline"
-            :aria-label="i18n._('Add emoji')"
+            :aria-label="t({ message: 'Add emoji' })"
             ref="emojiTriggerRef"
             @click="toggleEmojiPicker"
             :pressed="isEmojiPickerVisible"
@@ -65,35 +65,35 @@
             <Smile class="h-4 w-4" />
           </Toggle>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Add emoji') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Add emoji' }) }}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger as-child>
           <Toggle
             :class="[ICON_BUTTON_CLASS, 'md:hidden']"
             variant="outline"
-            :aria-label="i18n._('Apply macro')"
+            :aria-label="t({ message: 'Apply macro' })"
             @click="openMacroPicker"
             :pressed="false"
           >
             <Zap class="h-4 w-4" />
           </Toggle>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Apply macro') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Apply macro' }) }}</TooltipContent>
       </Tooltip>
       <Tooltip v-if="showWhatsAppTemplate">
         <TooltipTrigger as-child>
           <Toggle
             :class="ICON_BUTTON_CLASS"
             variant="outline"
-            :aria-label="i18n._('Send template')"
+            :aria-label="t({ message: 'Send template' })"
             @click="openTemplatePicker"
             :pressed="false"
           >
             <WhatsAppIcon class="h-4 w-4" />
           </Toggle>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Send template') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Send template' }) }}</TooltipContent>
       </Tooltip>
       <Tooltip v-if="showGenerateReply">
         <TooltipTrigger as-child>
@@ -102,14 +102,14 @@
             variant="outline"
             :pressed="false"
             :disabled="isGenerating"
-            :aria-label="i18n._('Generate reply')"
+            :aria-label="t({ message: 'Generate reply' })"
             @click="emit('generateReply')"
           >
             <Loader2 v-if="isGenerating" class="h-4 w-4 animate-spin" />
             <Sparkles v-else class="h-4 w-4" />
           </Toggle>
         </TooltipTrigger>
-        <TooltipContent>{{ i18n._('Generate reply') }}</TooltipContent>
+        <TooltipContent>{{ t({ message: 'Generate reply' }) }}</TooltipContent>
       </Tooltip>
     </div>
     <div class="ml-auto flex items-center rounded-md shadow-sm">
@@ -120,7 +120,7 @@
         :isLoading="isSending"
         v-if="showSendButton"
       >
-        {{ i18n._('Send') }}
+        {{ t({ message: 'Send' }) }}
       </Button>
       <DropdownMenu v-if="showSendButton">
         <DropdownMenuTrigger as-child>
@@ -132,7 +132,7 @@
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuLabel>{{ i18n._('Send and set as') }}</DropdownMenuLabel>
+          <DropdownMenuLabel>{{ t({ message: 'Send and set as' }) }}</DropdownMenuLabel>
           <DropdownMenuItem
             v-for="status in conversationStore.statusOptionsNoSnooze"
             :key="status.value"
@@ -147,6 +147,10 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
+
+const { t } = useLingui()
+
 const ICON_BUTTON_CLASS =
   'border-border/70 bg-background px-2 py-2 text-muted-foreground shadow-none max-md:min-h-11 max-md:min-w-11'
 

@@ -23,8 +23,9 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { computed, onMounted, watch } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useTeamStore } from '@/stores/team'
 import SelectComboBox from '@/components/combobox/SelectCombobox.vue'
 import { SelectTag } from '@shared-ui/components/ui/select'
@@ -54,14 +55,14 @@ const props = defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
 const teamStore = useTeamStore()
 
-const placeholderText = computed(() => props.placeholder || i18n._('Select team'))
+const placeholderText = computed(() => props.placeholder || i18n._(msg({ message: 'Select team' })))
 
 const items = computed(() => {
   const prepended = props.includeNone
-    ? [{ value: 'none', label: i18n.pgettext('No assigned team', 'None') }, ...props.prependItems]
+    ? [{ value: 'none', label: i18n._(msg({ message: 'None', context: 'No assigned team' })) }, ...props.prependItems]
     : props.prependItems
   return [...prepended, ...teamStore.options]
 })

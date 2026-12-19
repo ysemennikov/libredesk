@@ -1,4 +1,5 @@
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import {
   adminNavItems,
   reportsNavItems,
@@ -62,11 +63,27 @@ import { filterNavItems } from '@main/utils/nav-permissions'
 import { permissions } from '@main/constants/permissions'
 import { useDocumentVisibility, useIntervalFn, useStorage } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useUserStore } from '@main/stores/user'
 import { useConversationStore } from '@main/stores/conversation'
 import { navIconMap } from '@main/constants/navIcons'
 import { useInboxNavigation } from '@main/composables/useInboxNavigation'
+
+const contactMessage = msg({ message: '{count, plural, one {Contact} other {Contacts}}' })
+const reportMessage = msg({ message: '{count, plural, one {Report} other {Reports}}' })
+const adminMessage = msg({ message: '{count, plural, one {Admin} other {Admins}}' })
+const accountMessage = msg({ message: '{count, plural, one {Account} other {Accounts}}' })
+const inboxMessage = msg({ message: '{count, plural, one {Inbox} other {Inboxes}}' })
+const myInboxMessage = msg({ message: '{count, plural, one {My Inbox} other {My Inboxes}}' })
+const countOpenConversationInMyInboxMessage = msg({ message: '{count, plural, one {{count} open conversation in my inbox} other {{count} open conversations in my inbox}}' })
+const mentionMessage = msg({ message: '{count, plural, one {Mention} other {Mentions}}' })
+const countOpenConversationWithMentionsMessage = msg({ message: '{count, plural, one {{count} open conversation with mentions} other {{count} open conversations with mentions}}' })
+const countOpenUnassignedConversationMessage = msg({ message: '{count, plural, one {{count} open unassigned conversation} other {{count} open unassigned conversations}}' })
+const countOpenConversationInAllMessage = msg({ message: '{count, plural, one {{count} open conversation in all} other {{count} open conversations in all}}' })
+const teamInboxMessage = msg({ message: '{count, plural, one {Team Inbox} other {Team Inboxes}}' })
+const viewMessage = msg({ message: '{count, plural, one {View} other {Views}}' })
+const countConversationInThisViewMessage = msg({ message: '{count, plural, one {{count} conversation in this view} other {{count} conversations in this view}}' })
+const sharedViewMessage = msg({ message: '{count, plural, one {Shared view} other {Shared views}}' })
 
 defineProps({
   userTeams: { type: Array, default: () => [] },
@@ -77,7 +94,7 @@ const userStore = useUserStore()
 const conversationStore = useConversationStore()
 const settingsStore = useAppSettingsStore()
 const route = useRoute()
-const i18n = useI18n()
+const { t } = useLingui()
 const emit = defineEmits(['createView', 'editView', 'deleteView', 'createConversation'])
 
 const isActiveParent = (parentHref) => {
@@ -185,7 +202,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
       v-if="route.matched.some((record) => record.name && record.name.startsWith('contact'))"
     >
       <Sidebar collapsible="offcanvas" class="sidebar-secondary">
-        <SidebarSectionHeader :title="i18n.ngettext('Contact', 'Contacts', 2)" />
+        <SidebarSectionHeader :title="t(contactMessage, { count: 2 })" />
         <SidebarContent>
           <MobileDrawerNav />
           <SidebarGroup>
@@ -194,7 +211,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                 <SidebarMenuButton :isActive="isActiveParent(item.href)" asChild>
                   <router-link :to="item.href">
                     <component :is="navIconMap[item.icon]" v-if="item.icon" />
-                    <span>{{ i18n._(item.allLabelMessage) }}</span>
+                    <span>{{ t(item.allLabelMessage) }}</span>
                   </router-link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -213,7 +230,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
       "
     >
       <Sidebar collapsible="offcanvas" class="sidebar-secondary">
-        <SidebarSectionHeader :title="i18n.ngettext('Report', 'Reports', 2)" />
+        <SidebarSectionHeader :title="t(reportMessage, { count: 2 })" />
         <SidebarContent>
           <MobileDrawerNav />
           <SidebarGroup>
@@ -222,7 +239,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                 <SidebarMenuButton :isActive="isActiveParent(item.href)" asChild>
                   <router-link :to="item.href">
                     <component :is="navIconMap[item.icon]" v-if="item.icon" />
-                    <span>{{ i18n._(item.titleMessage) }}</span>
+                    <span>{{ t(item.titleMessage, { count: item.isTitlePlural ? 2 : 1 }) }}</span>
                   </router-link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -236,7 +253,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
     <!-- Admin Sidebar -->
     <template v-if="route.matched.some((record) => record.name && record.name.startsWith('admin'))">
       <Sidebar collapsible="offcanvas" class="sidebar-secondary">
-        <SidebarSectionHeader :title="i18n.ngettext('Admin', 'Admins', 1)">
+        <SidebarSectionHeader :title="t(adminMessage, { count: 1 })">
           <template #suffix>
             <span>({{ settingsStore.settings['app.version'] }})</span>
           </template>
@@ -252,7 +269,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                   asChild
                 >
                   <router-link :to="item.href">
-                    <span>{{ i18n._(item.titleMessage) }}</span>
+                    <span>{{ t(item.titleMessage, { count: item.isTitlePlural ? 2 : 1 }) }}</span>
                   </router-link>
                 </SidebarMenuButton>
 
@@ -264,7 +281,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                 >
                   <CollapsibleTrigger as-child>
                     <SidebarMenuButton :isActive="isActiveParent(item.href)">
-                      <span>{{ i18n._(item.titleMessage, item.isTitlePlural === true ? 2 : 1) }}</span>
+                      <span>{{ t(item.titleMessage, { count: item.isTitlePlural === true ? 2 : 1 }) }}</span>
                       <BetaBadge v-if="item.badge" class="ml-1.5">
                         {{ item.badge }}
                       </BetaBadge>
@@ -280,7 +297,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                           <router-link :to="child.href">
                             <component :is="navIconMap[child.icon]" v-if="child.icon" />
                             <span>{{
-                              i18n._(child.titleMessage, child.isTitlePlural === true ? 2 : 1)
+                              t(child.titleMessage, { count: child.isTitlePlural === true ? 2 : 1 })
                             }}</span>
                           </router-link>
                         </SidebarMenuButton>
@@ -299,7 +316,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
     <!-- Account sidebar -->
     <template v-if="isActiveParent('/account')">
       <Sidebar collapsible="offcanvas" class="sidebar-secondary">
-        <SidebarSectionHeader :title="i18n.ngettext('Account', 'Accounts', 1)" />
+        <SidebarSectionHeader :title="t(accountMessage, { count: 1 })" />
         <SidebarContent>
           <MobileDrawerNav />
           <SidebarGroup>
@@ -308,7 +325,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                 <SidebarMenuButton :isActive="isActiveParent(item.href)" asChild>
                   <router-link :to="item.href">
                     <component :is="navIconMap[item.icon]" v-if="item.icon" />
-                    <span>{{ i18n._(item.titleMessage) }}</span>
+                    <span>{{ t(item.titleMessage, { count: item.isTitlePlural ? 2 : 1 }) }}</span>
                   </router-link>
                 </SidebarMenuButton>
                 <SidebarMenuAction>
@@ -325,10 +342,10 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
     <!-- Inbox sidebar -->
     <template v-if="route.path && isInboxRoute(route.path)">
       <Sidebar collapsible="offcanvas" class="sidebar-secondary">
-        <SidebarSectionHeader :title="i18n.ngettext('Inbox', 'Inboxes', 1)">
+        <SidebarSectionHeader :title="t(inboxMessage, { count: 1 })">
           <template #actions>
             <Button variant="ghost" size="icon" as-child class="size-8 text-muted-foreground">
-              <router-link :to="{ name: 'search' }" :aria-label="i18n._('Search')">
+              <router-link :to="{ name: 'search' }" :aria-label="t({ message: 'Search' })">
                 <Search size="18" stroke-width="2.5" aria-hidden="true" />
               </router-link>
             </Button>
@@ -342,7 +359,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
               <SidebarMenuItem>
                 <SidebarMenuButton @click="emit('createConversation')">
                   <Plus />
-                  <span>{{ i18n._('New conversation') }}</span>
+                  <span>{{ t({ message: 'New conversation' }) }}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -351,11 +368,11 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                   @click="navigateToInbox('assigned')"
                 >
                   <User />
-                  <span class="flex-1 truncate">{{ i18n.ngettext('My Inbox', 'My Inboxes', 1) }}</span>
+                  <span class="flex-1 truncate">{{ t(myInboxMessage, { count: 1 }) }}</span>
                   <SidebarCountBadge
                     :count="conversationStore.sidebarCounts.assigned"
                     :ariaLabel="
-                      i18n.ngettext('{count} open conversation in my inbox', '{count} open conversations in my inbox', conversationStore.sidebarCounts.assigned)
+                      t(countOpenConversationInMyInboxMessage, { count: conversationStore.sidebarCounts.assigned })
                     "
                   />
                 </SidebarMenuButton>
@@ -368,12 +385,12 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                 >
                   <AtSign />
                   <span class="flex-1 truncate">
-                    {{ i18n.ngettext('Mention', 'Mentions', 2) }}
+                    {{ t(mentionMessage, { count: 2 }) }}
                   </span>
                   <SidebarCountBadge
                     :count="conversationStore.sidebarCounts.mentioned"
                     :ariaLabel="
-                      i18n.ngettext('{count} open conversation with mentions', '{count} open conversations with mentions', conversationStore.sidebarCounts.mentioned)
+                      t(countOpenConversationWithMentionsMessage, { count: conversationStore.sidebarCounts.mentioned })
                     "
                   />
                 </SidebarMenuButton>
@@ -386,12 +403,12 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                 >
                   <UserRoundX />
                   <span class="flex-1 truncate">
-                    {{ i18n._('Unassigned') }}
+                    {{ t({ message: 'Unassigned' }) }}
                   </span>
                   <SidebarCountBadge
                     :count="conversationStore.sidebarCounts.unassigned"
                     :ariaLabel="
-                      i18n.ngettext('{count} open unassigned conversation', '{count} open unassigned conversations', conversationStore.sidebarCounts.unassigned)
+                      t(countOpenUnassignedConversationMessage, { count: conversationStore.sidebarCounts.unassigned })
                     "
                   />
                 </SidebarMenuButton>
@@ -404,12 +421,12 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                 >
                   <Inbox />
                   <span class="flex-1 truncate">
-                    {{ i18n._('All') }}
+                    {{ t({ message: 'All' }) }}
                   </span>
                   <SidebarCountBadge
                     :count="conversationStore.sidebarCounts.all"
                     :ariaLabel="
-                      i18n.ngettext('{count} open conversation in all', '{count} open conversations in all', conversationStore.sidebarCounts.all)
+                      t(countOpenConversationInAllMessage, { count: conversationStore.sidebarCounts.all })
                     "
                   />
                 </SidebarMenuButton>
@@ -426,7 +443,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                   <CollapsibleTrigger as-child>
                     <SidebarMenuButton>
                       <span class="sidebar-section-label">
-                        {{ i18n.ngettext('Team Inbox', 'Team Inboxes', 2) }}
+                        {{ t(teamInboxMessage, { count: 2 }) }}
                       </span>
                       <ChevronRight
                         class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
@@ -461,7 +478,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton class="group/item !p-2">
                       <span class="sidebar-section-label">
-                        {{ i18n.ngettext('View', 'Views', 2) }}
+                        {{ t(viewMessage, { count: 2 }) }}
                       </span>
                       <div>
                         <Plus
@@ -494,7 +511,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                           <SidebarCountBadge
                             :count="viewSidebarCount(view.id)"
                             :ariaLabel="
-                              i18n.ngettext('{count} conversation in this view', '{count} conversations in this view', viewSidebarCount(view.id))
+                              t(countConversationInThisViewMessage, { count: viewSidebarCount(view.id) })
                             "
                           />
                         </SidebarMenuButton>
@@ -509,10 +526,10 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
                             <DropdownMenuItem @click="() => editView(view)">
-                              <span>{{ i18n._('Edit') }}</span>
+                              <span>{{ t({ message: 'Edit' }) }}</span>
                             </DropdownMenuItem>
                             <DropdownMenuItem @click="() => openDeleteConfirmation(view)">
-                              <span>{{ i18n._('Delete') }}</span>
+                              <span>{{ t({ message: 'Delete' }) }}</span>
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -533,7 +550,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton class="!p-2">
                       <span class="sidebar-section-label">
-                        {{ i18n.ngettext('Shared view', 'Shared views', 2) }}
+                        {{ t(sharedViewMessage, { count: 2 }) }}
                       </span>
                       <ChevronRight
                         class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
@@ -553,7 +570,7 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
                           <SidebarCountBadge
                             :count="viewSidebarCount(view.id)"
                             :ariaLabel="
-                              i18n.ngettext('{count} conversation in this view', '{count} conversations in this view', viewSidebarCount(view.id))
+                              t(countConversationInThisViewMessage, { count: viewSidebarCount(view.id) })
                             "
                           />
                         </SidebarMenuButton>
@@ -579,15 +596,15 @@ watch([visibility, () => isInboxRoute(route.path)], ([visible, inbox]) => {
   <AlertDialog v-model:open="isDeleteOpen">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ i18n._('This action cannot be undone. This will permanently delete this view.') }}
+          {{ t({ message: 'This action cannot be undone. This will permanently delete this view.' }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="handleDeleteView">
-          {{ i18n._('Delete') }}
+          {{ t({ message: 'Delete' }) }}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>

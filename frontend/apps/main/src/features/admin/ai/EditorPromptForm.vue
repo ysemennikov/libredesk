@@ -2,11 +2,11 @@
   <form @submit="onSubmit" novalidate class="space-y-6 w-full">
     <FormField v-slot="{ componentField }" name="title">
       <FormItem>
-        <FormLabel>{{ i18n.ngettext('Title', 'Titles', 1) }}</FormLabel>
+        <FormLabel>{{ t(titleMessage, { count: 1 }) }}</FormLabel>
         <FormControl>
           <Input
             type="text"
-            :placeholder="i18n._('Make it friendlier')"
+            :placeholder="t({ message: 'Make it friendlier' })"
             v-bind="componentField"
           />
         </FormControl>
@@ -16,11 +16,11 @@
 
     <FormField v-slot="{ componentField }" name="content">
       <FormItem>
-        <FormLabel>{{ i18n.ngettext('Content', 'Contents', 1) }}</FormLabel>
+        <FormLabel>{{ t(contentMessage, { count: 1 }) }}</FormLabel>
         <FormControl>
           <Textarea
             class="min-h-[240px] max-h-[60vh]"
-            :placeholder="i18n._('Rewrite the text in a warm, friendly tone while keeping the original meaning.')"
+            :placeholder="t({ message: 'Rewrite the text in a warm, friendly tone while keeping the original meaning.' })"
             v-bind="componentField"
           />
         </FormControl>
@@ -30,13 +30,14 @@
 
     <DialogFooter class="mt-10">
       <Button type="submit" :isLoading="formLoading">
-        {{ isEditing ? i18n._('Save') : i18n._('Create') }}
+        {{ isEditing ? t({ message: 'Save' }) : t({ message: 'Create' }) }}
       </Button>
     </DialogFooter>
   </form>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, watch } from 'vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
@@ -52,7 +53,10 @@ import {
   FormLabel,
   FormMessage
 } from '@shared-ui/components/ui/form/index.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
+
+const titleMessage = msg({ message: '{count, plural, one {Title} other {Titles}}' })
+const contentMessage = msg({ message: '{count, plural, one {Content} other {Contents}}' })
 
 const props = defineProps({
   initialValues: { type: Object, default: () => ({}) },
@@ -60,19 +64,20 @@ const props = defineProps({
   submitForm: { type: Function, required: true }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const formLoading = ref(false)
 
 const form = useForm({
   validationSchema: toTypedSchema(
     z.object({
       title: z
-        .string({ required_error: i18n._('{name} Required') })
-        .min(1, { message: i18n._('{name} Required') })
+        .string({ required_error: i18n._(msg({ message: 'Required' })) })
+        .min(1, { message: i18n._(msg({ message: 'Required' })) })
         .max(140),
       content: z
-        .string({ required_error: i18n._('{name} Required') })
-        .min(1, { message: i18n._('{name} Required') })
+        .string({ required_error: i18n._(msg({ message: 'Required' })) })
+        .min(1, { message: i18n._(msg({ message: 'Required' })) })
     })
   ),
   initialValues: { title: '', content: '' }

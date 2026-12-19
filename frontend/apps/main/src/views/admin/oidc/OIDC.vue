@@ -5,19 +5,23 @@
     </template>
 
     <template #help>
-      <p>{{ i18n._('Configure single sign-on with one or more OpenID Connect providers.') }}</p>
+      <p>{{ t({ message: 'Configure single sign-on with one or more OpenID Connect providers.' }) }}</p>
       <a
         href="https://docs.libredesk.io/configuration/sso"
         target="_blank"
         rel="noopener noreferrer"
         class="link-style"
       >
-        {{ i18n._('Learn more') }}
+        {{ t({ message: 'Learn more' }) }}
       </a>
     </template>
   </AdminSplitLayout>
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import AdminSplitLayout from '@/layouts/admin/AdminSplitLayout.vue'
+
+const { t } = useLingui()
+
 </script>

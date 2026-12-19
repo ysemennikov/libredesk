@@ -2,21 +2,24 @@
   <MultiSelectComboBox
     v-model="modelValue"
     :items="tagStore.tagOptions"
-    :placeholder="i18n._('Select tags')"
-    :selected-label="i18n.ngettext('Tag', 'Tags', 2)"
+    :placeholder="t({ message: 'Select tags' })"
+    :selected-label="t(tagMessage, { count: 2 })"
     :search="tagStore.searchTagOptions"
   />
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, watch } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import MultiSelectComboBox from '@shared-ui/components/ui/combobox/MultiSelectComboBox.vue'
 import { useTagStore } from '@main/stores/tag'
 
+const tagMessage = msg({ message: '{count, plural, one {Tag} other {Tags}}' })
+
 const modelValue = defineModel({ type: Array, default: () => [] })
 
-const i18n = useI18n()
+const { t } = useLingui()
 const tagStore = useTagStore()
 
 watch(

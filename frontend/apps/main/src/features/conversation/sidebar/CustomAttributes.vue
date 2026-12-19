@@ -44,13 +44,13 @@
               ]"
               :aria-label="
                 getLinkUrl(attribute)
-                  ? i18n._('Edit: {name}', { name: attribute.name })
-                  : i18n._('Edit: {name}: {value}', { name: attribute.name, value: customAttributes?.[attribute.key] ?? i18n._('Set') })
+                  ? t({ message: 'Edit: {name}' }, { name: attribute.name })
+                  : t({ message: 'Edit: {name}: {value}' }, { name: attribute.name, value: customAttributes?.[attribute.key] ?? t({ message: 'Set' }) })
               "
             >
               <Pencil v-if="getLinkUrl(attribute)" aria-hidden="true" />
               <span v-else class="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">{{
-                customAttributes?.[attribute.key] ?? i18n._('Set')
+                customAttributes?.[attribute.key] ?? t({ message: 'Set' })
               }}</span>
             </Button>
           </PopoverTrigger>
@@ -83,7 +83,7 @@
                 :aria-invalid="!!errorMessage"
                 :aria-describedby="errorMessage ? `${editorId}-${attribute.key}-error` : undefined"
               >
-                <SelectValue :placeholder="i18n._('Select value')" />
+                <SelectValue :placeholder="t({ message: 'Select value' })" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="option in attribute.values" :key="option" :value="option">
@@ -118,13 +118,13 @@
                 class="text-muted-foreground"
                 @click="deleteAttribute(attribute)"
               >
-                {{ i18n._('Remove') }}
+                {{ t({ message: 'Remove' }) }}
               </Button>
               <div class="ml-auto flex items-center gap-2">
                 <Button type="button" variant="outline" size="sm" @click="cancelEditing">
-                  {{ i18n._('Cancel') }}
+                  {{ t({ message: 'Cancel' }) }}
                 </Button>
-                <Button type="submit" size="sm">{{ i18n._('Save') }}</Button>
+                <Button type="submit" size="sm">{{ t({ message: 'Save' }) }}</Button>
               </div>
             </div>
           </form>
@@ -135,6 +135,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, useId } from 'vue'
 import { Pencil } from 'lucide-vue-next'
 import * as z from 'zod'
@@ -151,7 +152,7 @@ import { Button } from '@shared-ui/components/ui/button'
 import { Label } from '@shared-ui/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 const props = defineProps({
   attributes: {
@@ -168,7 +169,8 @@ const props = defineProps({
   }
 })
 const emit = defineEmits(['update:setattributes'])
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const editorId = useId()
 const INPUT_TYPES = { text: 'text', number: 'number', date: 'date', link: 'url' }
 const errorMessage = ref('')
@@ -201,7 +203,7 @@ const cancelEditing = () => {
 const getValidationSchema = (attribute) => {
   switch (attribute.data_type) {
     case 'text': {
-      let schema = z.string().min(1, i18n._('{name} Required'))
+      let schema = z.string().min(1, i18n._(msg({ message: 'Required' })))
       // If regex is provided and valid, add it to the schema validation along with the hint
       if (attribute.regex) {
         try {
@@ -220,7 +222,7 @@ const getValidationSchema = (attribute) => {
         (val) => Number(val),
         z
           .number({
-            invalid_type_error: i18n._('Invalid value')
+            invalid_type_error: i18n._(msg({ message: 'Invalid value' }))
           })
           .nullable()
       )
@@ -229,15 +231,15 @@ const getValidationSchema = (attribute) => {
     case 'date':
       return z
         .string()
-        .refine((val) => !isNaN(Date.parse(val)), i18n._('Invalid value'))
+        .refine((val) => !isNaN(Date.parse(val)), i18n._(msg({ message: 'Invalid value' })))
         .nullable()
     case 'link':
-      return z.string().url(i18n._('Invalid URL')).nullable()
+      return z.string().url(i18n._(msg({ message: 'Invalid URL' }))).nullable()
     case 'list':
       return z
         .string()
         .refine((val) => attribute.values.includes(val), {
-          message: i18n._('Invalid value')
+          message: i18n._(msg({ message: 'Invalid value' }))
         })
         .nullable()
     default:

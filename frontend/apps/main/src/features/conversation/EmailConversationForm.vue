@@ -4,11 +4,11 @@
       <FormField v-slot="{ componentField }" name="inbox_id">
         <FormItem :class="ROW_CLASS">
           <div class="flex items-center gap-2">
-            <FormLabel :class="ROW_LABEL_CLASS">{{ i18n._('From') }}</FormLabel>
+            <FormLabel :class="ROW_LABEL_CLASS">{{ t({ message: 'From' }) }}</FormLabel>
             <Select v-bind="componentField">
               <FormControl>
                 <SelectTrigger :class="ROW_INPUT_CLASS">
-                  <SelectValue :placeholder="i18n._('Select inbox')" />
+                  <SelectValue :placeholder="t({ message: 'Select inbox' })" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -31,7 +31,7 @@
               <Select v-bind="sendFromField">
                 <SelectTrigger
                   :class="ROW_INPUT_CLASS"
-                  :aria-label="i18n.ngettext('From email address', 'From email addresses', 1)"
+                  :aria-label="t(fromEmailAddressMessage, { count: 1 })"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -52,12 +52,12 @@
       <FormField name="contact_email">
         <FormItem :class="[ROW_CLASS, 'relative']">
           <div class="flex items-center gap-2">
-            <FormLabel :class="ROW_LABEL_CLASS">{{ i18n._('To') }}</FormLabel>
+            <FormLabel :class="ROW_LABEL_CLASS">{{ t({ message: 'To' }) }}</FormLabel>
             <FormControl>
               <Input
                 ref="emailInputRef"
                 type="email"
-                :placeholder="i18n._('Search contact by email or type new email')"
+                :placeholder="t({ message: 'Search contact by email or type new email' })"
                 v-model="emailQuery"
                 :class="ROW_INPUT_CLASS"
                 @input="handleSearchContacts"
@@ -74,7 +74,7 @@
               :class="RECIPIENT_TOGGLE_CLASS"
               @click="showRecipientField('cc')"
             >
-              {{ i18n._('CC') }}
+              {{ t({ message: 'CC' }) }}
             </Button>
             <Button
               v-if="!showBcc"
@@ -84,7 +84,7 @@
               :class="RECIPIENT_TOGGLE_CLASS"
               @click="showRecipientField('bcc')"
             >
-              {{ i18n._('BCC') }}
+              {{ t({ message: 'BCC' }) }}
             </Button>
           </div>
           <FormMessage :class="ROW_MESSAGE_CLASS" />
@@ -126,7 +126,7 @@
               <Input
                 :ref="(el) => (recipientInputRefs[field.name] = el)"
                 type="text"
-                :placeholder="i18n._('Email addresses separated by comma')"
+                :placeholder="t({ message: 'Email addresses separated by comma' })"
                 v-bind="componentField"
                 :class="ROW_INPUT_CLASS"
               />
@@ -147,14 +147,14 @@
       </FormField>
 
       <div :class="[ROW_CLASS, 'flex items-start gap-2']">
-        <span :class="[ROW_LABEL_CLASS, 'h-9 flex items-center']">{{ i18n.ngettext('Name', 'Names', 1, {}, 'Person name') }}</span>
+        <span :class="[ROW_LABEL_CLASS, 'h-9 flex items-center']">{{ t(personNameNameMessage, { count: 1 }) }}</span>
         <FormField v-slot="{ componentField }" name="first_name">
           <FormItem class="flex-1 min-w-0 space-y-0">
             <FormControl>
               <Input
                 type="text"
-                :placeholder="i18n.ngettext('First name', 'First names', 1)"
-                :aria-label="i18n.ngettext('First name', 'First names', 1)"
+                :placeholder="t(firstNameMessage, { count: 1 })"
+                :aria-label="t(firstNameMessage, { count: 1 })"
                 v-bind="componentField"
                 :disabled="!!selectedContact"
                 :class="ROW_INPUT_CLASS"
@@ -168,8 +168,8 @@
             <FormControl>
               <Input
                 type="text"
-                :placeholder="i18n.ngettext('Last name', 'Last names', 1)"
-                :aria-label="i18n.ngettext('Last name', 'Last names', 1)"
+                :placeholder="t(lastNameMessage, { count: 1 })"
+                :aria-label="t(lastNameMessage, { count: 1 })"
                 v-bind="componentField"
                 :disabled="!!selectedContact"
                 :class="ROW_INPUT_CLASS"
@@ -182,7 +182,7 @@
       <FormField v-slot="{ componentField }" name="subject">
         <FormItem :class="ROW_CLASS">
           <div class="flex items-center gap-2">
-            <FormLabel :class="ROW_LABEL_CLASS">{{ i18n.ngettext('Subject', 'Subjects', 1) }}</FormLabel>
+            <FormLabel :class="ROW_LABEL_CLASS">{{ t(subjectMessage, { count: 1 }) }}</FormLabel>
             <FormControl>
               <Input type="text" v-bind="componentField" :class="ROW_INPUT_CLASS" />
             </FormControl>
@@ -194,7 +194,7 @@
       <div :class="[ROW_CLASS, 'grid grid-cols-1 gap-y-1 py-1 sm:grid-cols-2 sm:gap-4']">
         <FormField v-slot="{ componentField }" name="team_id">
           <FormItem class="flex items-center gap-2 min-w-0 space-y-0">
-            <FormLabel :class="ROW_LABEL_CLASS">{{ i18n.ngettext('Team', 'Teams', 1) }}</FormLabel>
+            <FormLabel :class="ROW_LABEL_CLASS">{{ t(teamMessage, { count: 1 }) }}</FormLabel>
             <FormControl>
               <SelectTeamCombobox
                 v-bind="componentField"
@@ -206,7 +206,7 @@
         </FormField>
         <FormField v-slot="{ componentField }" name="agent_id">
           <FormItem class="flex items-center gap-2 min-w-0 space-y-0">
-            <FormLabel :class="ROW_LABEL_CLASS">{{ i18n.ngettext('Agent', 'Agents', 1) }}</FormLabel>
+            <FormLabel :class="ROW_LABEL_CLASS">{{ t(agentMessage, { count: 1 }) }}</FormLabel>
             <FormControl>
               <SelectAgentCombobox
                 v-bind="componentField"
@@ -227,7 +227,7 @@
             <Editor
               v-model:htmlContent="componentField.modelValue"
               @update:htmlContent="(value) => componentField.onChange(value)"
-              :placeholder="isCramped ? i18n._('Type your message...') : i18n._('Shift + Enter to add a new line. Ctrl + K to open command bar.')"
+              :placeholder="isCramped ? t({ message: 'Type your message...' }) : t({ message: 'Shift + Enter to add a new line. Ctrl + K to open command bar.' })"
               :insertContent="insertContent"
               :autoFocus="false"
               :enableInlineImages="true"
@@ -269,13 +269,23 @@
         :showGenerateReply="false"
       />
       <Button type="submit" :disabled="isDisabled" :isLoading="loading">
-        {{ i18n._('Send') }}
+        {{ t({ message: 'Send' }) }}
       </Button>
     </div>
   </form>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+
+const fromEmailAddressMessage = msg({ message: '{count, plural, one {From email address} other {From email addresses}}' })
+const personNameNameMessage = msg({ message: '{count, plural, one {Name} other {Names}}', context: 'Person name' })
+const firstNameMessage = msg({ message: '{count, plural, one {First name} other {First names}}' })
+const lastNameMessage = msg({ message: '{count, plural, one {Last name} other {Last names}}' })
+const subjectMessage = msg({ message: '{count, plural, one {Subject} other {Subjects}}' })
+const teamMessage = msg({ message: '{count, plural, one {Team} other {Teams}}' })
+const agentMessage = msg({ message: '{count, plural, one {Agent} other {Agents}}' })
+
 const RECIPIENT_TOGGLE_CLASS = 'shrink-0 px-2 text-muted-foreground'
 
 import { Button } from '@shared-ui/components/ui/button'
@@ -310,7 +320,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@shared-ui/components/ui/select'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useFileUpload } from '@/composables/useFileUpload'
 import Editor from '@/components/editor/ConversationEditor.vue'
 import SelectAgentCombobox from '@main/components/combobox/SelectAgentCombobox.vue'
@@ -341,7 +351,8 @@ const props = defineProps({
 })
 
 const inboxStore = useInboxStore()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const isCramped = useIsComposerCramped()
 const userStore = useUserStore()
 const emitter = useEmitter()
@@ -358,8 +369,8 @@ const recipientInputRefs = {}
 
 const visibleRecipientFields = computed(() =>
   [
-    showCc.value && { name: 'cc', label: i18n._('CC'), removeLabel: i18n._('Remove CC') },
-    showBcc.value && { name: 'bcc', label: i18n._('BCC'), removeLabel: i18n._('Remove BCC') }
+    showCc.value && { name: 'cc', label: i18n._(msg({ message: 'CC' })), removeLabel: i18n._(msg({ message: 'Remove CC' })) },
+    showBcc.value && { name: 'bcc', label: i18n._(msg({ message: 'BCC' })), removeLabel: i18n._(msg({ message: 'Remove BCC' })) }
   ].filter(Boolean)
 )
 
@@ -409,25 +420,25 @@ const isDisabled = computed(() => {
 
 const emailListSchema = z
   .string()
-  .refine((v) => splitEmails(v).every(validateEmail), { message: i18n._('Invalid email address') })
+  .refine((v) => splitEmails(v).every(validateEmail), { message: i18n._(msg({ message: 'Invalid email address' })) })
   .default('')
 
 const formSchema = z.object({
-  subject: z.string().min(1, i18n._('Subject cannot be empty')),
-  content: z.string().min(1, i18n._('Message cannot be empty')),
+  subject: z.string().min(1, i18n._(msg({ message: 'Subject cannot be empty' }))),
+  content: z.string().min(1, i18n._(msg({ message: 'Message cannot be empty' }))),
   inbox_id: z
     .any()
     .refine((val) => inboxStore.emailOptions.some((option) => option.value === val), {
-      message: i18n._('{name} Required', { name: i18n._('From') })
+      message: i18n._(msg({ message: '{name} Required' }), { name: i18n._(msg({ message: 'From' })) })
     }),
   team_id: z.any().optional(),
   agent_id: z.any().optional(),
   send_from: z.string().optional(),
-  contact_email: z.string().email(i18n._('Invalid email address')),
+  contact_email: z.string().email(i18n._(msg({ message: 'Invalid email address' }))),
   cc: emailListSchema,
   bcc: emailListSchema,
-  first_name: z.string().min(1, i18n._('{name} Required', {
-    name: i18n.ngettext('First name', 'First names', 1)
+  first_name: z.string().min(1, i18n._(msg({ message: '{name} Required' }), {
+    name: i18n._(msg({ message: '{count, plural, one {First name} other {First names}}' }), { count: 1 })
   })),
   last_name: z.string().optional()
 })

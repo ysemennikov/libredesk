@@ -1,13 +1,13 @@
 <template>
   <div
     role="toolbar"
-    :aria-label="i18n._('Bulk actions toolbar')"
+    :aria-label="t({ message: 'Bulk actions toolbar' })"
     class="p-2 flex flex-wrap items-center gap-1 bg-muted/30"
   >
     <Checkbox
       :checked="conversationStore.allSelected"
       @update:checked="toggleSelectAll"
-      :aria-label="i18n._('Select all conversations')"
+      :aria-label="t({ message: 'Select all conversations' })"
       class="ml-1 mr-1"
     />
     <span
@@ -15,8 +15,8 @@
       aria-live="polite"
     >
       {{ conversationStore.selectedCount === 0
-        ? i18n._('No conversations selected')
-        : i18n.ngettext('1 selected', '{count} selected', conversationStore.selectedCount) }}
+        ? t({ message: 'No conversations selected' })
+        : t(selectedMessage, { count: conversationStore.selectedCount }) }}
     </span>
 
     <!-- Assign Agent -->
@@ -32,8 +32,8 @@
           variant="ghost"
           size="icon"
           :disabled="bulkLoading"
-          :title="i18n._('Assign agent')"
-          :aria-label="i18n._('Assign agent')"
+          :title="t({ message: 'Assign agent' })"
+          :aria-label="t({ message: 'Assign agent' })"
         >
           <UserPlus class="w-4 h-4" />
         </Button>
@@ -52,8 +52,8 @@
           variant="ghost"
           size="icon"
           :disabled="bulkLoading"
-          :title="i18n._('Assign team')"
-          :aria-label="i18n._('Assign team')"
+          :title="t({ message: 'Assign team' })"
+          :aria-label="t({ message: 'Assign team' })"
         >
           <Users class="w-4 h-4" />
         </Button>
@@ -71,8 +71,8 @@
           variant="ghost"
           size="icon"
           :disabled="bulkLoading"
-          :title="i18n._('Add tags')"
-          :aria-label="i18n._('Add tags')"
+          :title="t({ message: 'Add tags' })"
+          :aria-label="t({ message: 'Add tags' })"
         >
           <Tag class="w-4 h-4" />
         </Button>
@@ -86,8 +86,8 @@
           variant="ghost"
           size="icon"
           :disabled="bulkLoading"
-          :title="i18n._('Set status')"
-          :aria-label="i18n._('Set status')"
+          :title="t({ message: 'Set status' })"
+          :aria-label="t({ message: 'Set status' })"
         >
           <CircleDot class="w-4 h-4" />
         </Button>
@@ -109,7 +109,7 @@
       variant="ghost"
       size="icon"
       class="ml-auto"
-      :aria-label="i18n._('Clear selection')"
+      :aria-label="t({ message: 'Clear selection' })"
       @click="conversationStore.clearSelection()"
     >
       <X class="w-4 h-4" />
@@ -118,7 +118,8 @@
 </template>
 
 <script setup>
-import { useI18n } from '@shared-ui/i18n'
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import { UserPlus, Users, Tag, CircleDot, Loader2, X } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
 import { Checkbox } from '@shared-ui/components/ui/checkbox'
@@ -135,8 +136,10 @@ import { useConversationStore } from '@/stores/conversation'
 import { useBulkActionPermissions } from '@/composables/useBulkActionPermissions'
 import { useBulkActions } from '@/composables/useBulkActions'
 
+const selectedMessage = msg({ message: '{count, plural, one {1 selected} other {{count} selected}}' })
+
 const conversationStore = useConversationStore()
-const i18n = useI18n()
+const { t } = useLingui()
 const { bulkLoading, bulkAssign, bulkAddTag, bulkUpdateStatus } = useBulkActions()
 
 const { canAssignAgent, canAssignTeam, canUpdateStatus, canUpdateTags } = useBulkActionPermissions()

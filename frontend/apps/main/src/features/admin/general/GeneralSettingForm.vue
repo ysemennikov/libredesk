@@ -1,11 +1,11 @@
 <template>
   <form @submit="onSubmit" novalidate class="space-y-8 w-full">
     <fieldset class="workspace-fields min-w-0">
-      <legend :class="SECTION_HEADING_CLASS">{{ i18n._('Workspace') }}</legend>
+      <legend :class="SECTION_HEADING_CLASS">{{ t({ message: 'Workspace' }) }}</legend>
       <FormGrid class="workspace-grid">
         <FormField v-slot="{ field }" name="site_name">
           <FormItem>
-            <FormLabel>{{ i18n._('Site name') }}</FormLabel>
+            <FormLabel>{{ t({ message: 'Site name' }) }}</FormLabel>
             <FormControl>
               <Input type="text" v-bind="field" />
             </FormControl>
@@ -16,7 +16,7 @@
         <FormField v-slot="{ field }" name="root_url">
           <FormItem>
             <FormLabel>
-              {{ i18n._('Root URL') }}
+              {{ t({ message: 'Root URL' }) }}
             </FormLabel>
             <FormControl>
               <Input type="text" v-bind="field" />
@@ -26,11 +26,11 @@
         </FormField>
         <FormField v-slot="{ componentField }" name="lang">
           <FormItem>
-            <FormLabel>{{ i18n.ngettext('Language', 'Languages', 1) }}</FormLabel>
+            <FormLabel>{{ t(languageMessage, { count: 1 }) }}</FormLabel>
             <FormControl>
               <Select v-bind="componentField" :modelValue="componentField.modelValue">
                 <SelectTrigger>
-                  <SelectValue :placeholder="i18n.pgettext('Application language setting', 'Select language')" />
+                  <SelectValue :placeholder="t({ message: 'Select language', context: 'Application language setting' })" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
@@ -52,7 +52,7 @@
         <FormField v-slot="{ value, handleChange, handleBlur, meta }" name="timezone">
           <FormItem>
             <FormLabel>
-              {{ i18n.ngettext('Timezone', 'Timezones', 1) }}
+              {{ t(timezoneMessage, { count: 1 }) }}
             </FormLabel>
             <FormControl>
               <ComboBox
@@ -60,7 +60,7 @@
                 :items="timeZoneOptions"
                 virtual
                 :default-label="value"
-                :placeholder="i18n._('Select timezone')"
+                :placeholder="t({ message: 'Select timezone' })"
                 @update:model-value="(v) => handleChange(v, meta.validated)"
                 @blur="handleBlur"
               />
@@ -72,12 +72,12 @@
         <FormField v-slot="{ componentField }" name="business_hours_id">
           <FormItem>
             <FormLabel>
-              {{ i18n.ngettext('Business hour', 'Business hours', 2) }}
+              {{ t(businessHourMessage, { count: 2 }) }}
             </FormLabel>
             <FormControl>
               <Select v-bind="componentField">
                 <SelectTrigger>
-                  <SelectValue :placeholder="i18n._('Select business hours')" />
+                  <SelectValue :placeholder="t({ message: 'Select business hours' })" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
@@ -96,8 +96,8 @@
         <FormField v-slot="{ componentField, handleChange }" name="show_conversation_subject">
           <FormItem>
             <SwitchField
-              :title="i18n._('Show subject in conversation list')"
-              :description="i18n._('Display the conversation subject line in the conversation list when available.')"
+              :title="t({ message: 'Show subject in conversation list' })"
+              :description="t({ message: 'Display the conversation subject line in the conversation list when available.' })"
               :checked="componentField.modelValue"
               @update:checked="handleChange"
             />
@@ -106,8 +106,8 @@
         <FormField v-slot="{ componentField, handleChange }" name="block_assign_away_reassigning">
           <FormItem>
             <SwitchField
-              :title="i18n._('Block assigning conversations to agents who are away and reassigning')"
-              :description="i18n._('Agents who are only away can still be assigned conversations.')"
+              :title="t({ message: 'Block assigning conversations to agents who are away and reassigning' })"
+              :description="t({ message: 'Agents who are only away can still be assigned conversations.' })"
               :checked="componentField.modelValue"
               @update:checked="handleChange"
             />
@@ -116,11 +116,11 @@
       </FormGrid>
     </fieldset>
     <fieldset class="min-w-0">
-      <legend :class="SECTION_HEADING_CLASS">{{ i18n._('Branding') }}</legend>
+      <legend :class="SECTION_HEADING_CLASS">{{ t({ message: 'Branding' }) }}</legend>
       <FormGrid>
         <FormField v-slot="{ field }" name="logo_url" :value="props.initialValues.logo_url">
           <FormItem>
-            <FormLabel>{{ i18n._('Logo URL') }}</FormLabel>
+            <FormLabel>{{ t({ message: 'Logo URL' }) }}</FormLabel>
             <FormControl>
               <Input type="text" v-bind="field" />
             </FormControl>
@@ -129,7 +129,7 @@
         </FormField>
         <FormField v-slot="{ field }" name="favicon_url" :value="props.initialValues.favicon_url">
           <FormItem>
-            <FormLabel>{{ i18n._('Favicon URL') }}</FormLabel>
+            <FormLabel>{{ t({ message: 'Favicon URL' }) }}</FormLabel>
             <FormControl>
               <Input type="text" v-bind="field" />
             </FormControl>
@@ -139,7 +139,7 @@
       </FormGrid>
     </fieldset>
     <fieldset class="min-w-0">
-      <legend :class="SECTION_HEADING_CLASS">{{ i18n.ngettext('File', 'Files', 2) }}</legend>
+      <legend :class="SECTION_HEADING_CLASS">{{ t(fileMessage, { count: 2 }) }}</legend>
       <FormGrid>
         <FormField
           v-slot="{ field }"
@@ -148,13 +148,13 @@
         >
           <FormItem>
             <FormLabel>
-              {{ i18n._('Max allowed file upload size') }}
+              {{ t({ message: 'Max allowed file upload size' }) }}
             </FormLabel>
             <FormControl>
               <Input type="number" placeholder="10" v-bind="field" />
             </FormControl>
             <FormDescription>
-              {{ i18n._('Max allowed file upload size in MB.') }}
+              {{ t({ message: 'Max allowed file upload size in MB.' }) }}
             </FormDescription>
             <FormMessage />
           </FormItem>
@@ -162,7 +162,7 @@
         <FormField name="allowed_file_upload_extensions" v-slot="{ componentField, handleChange }">
           <FormItem>
             <FormLabel>
-              {{ i18n._('Allowed file upload extensions') }}
+              {{ t({ message: 'Allowed file upload extensions' }) }}
             </FormLabel>
             <FormControl>
               <TagsInput :modelValue="componentField.modelValue" @update:modelValue="handleChange">
@@ -174,7 +174,7 @@
               </TagsInput>
             </FormControl>
             <FormDescription>
-              {{ i18n._('Use `*` to permit all file types. For example: `jpg, png, pdf`') }}
+              {{ t({ message: 'Use `*` to permit all file types. For example: `jpg, png, pdf`' }) }}
             </FormDescription>
             <FormMessage />
           </FormItem>
@@ -188,6 +188,13 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+
+const languageMessage = msg({ message: '{count, plural, one {Language} other {Languages}}' })
+const timezoneMessage = msg({ message: '{count, plural, one {Timezone} other {Timezones}}' })
+const businessHourMessage = msg({ message: '{count, plural, one {Business hour} other {Business hours}}' })
+const fileMessage = msg({ message: '{count, plural, one {File} other {Files}}' })
+
 const SECTION_HEADING_CLASS = 'mb-4 ui-heading'
 
 import FormGrid from '@shared-ui/components/FormGrid.vue'
@@ -225,12 +232,13 @@ import { useEmitter } from '@main/composables/useEmitter.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { timeZoneOptions } from '@main/constants/timezones.js'
 import ComboBox from '@shared-ui/components/ui/combobox/ComboBox.vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import SwitchField from '@shared-ui/components/SwitchField.vue'
 import api from '@main/api/index.js'
 
 const emitter = useEmitter()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const businessHours = ref({})
 const formLoading = ref(false)
 const props = defineProps({
@@ -257,7 +265,7 @@ const props = defineProps({
   }
 })
 
-const submitLabel = props.submitLabel || i18n._('Save')
+const submitLabel = props.submitLabel || i18n._(msg({ message: 'Save' }))
 const form = useForm({
   validationSchema: toTypedSchema(createFormSchema(i18n))
 })
@@ -287,7 +295,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     formLoading.value = true
     await props.submitForm(values)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

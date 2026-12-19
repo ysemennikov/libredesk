@@ -24,7 +24,7 @@ import { initAudioContext } from '@shared-ui/composables/useNotificationSound.js
 import { hexToHSL, getContrastingHSL } from '@shared-ui/utils/color.js'
 import MainLayout from '@widget/layouts/MainLayout.vue'
 import { useHelpStore } from '@widget/store/help.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useProactiveStore } from '@widget/store/proactive.js'
 import { useReplyPreviews } from '@widget/composables/useReplyPreviews.js'
 import { resolveLanguage } from '@widget/utils/language.js'
@@ -34,7 +34,7 @@ const chatStore = useChatStore()
 const userStore = useUserStore()
 const help = useHelpStore()
 const proactive = useProactiveStore()
-const { locale, setLocaleMessage } = useI18n()
+const { i18n } = useLingui()
 useReplyPreviews()
 
 // Register stores for the global 401 response interceptor.
@@ -45,8 +45,8 @@ useUnreadCount()
 
 const globals = getCurrentInstance().appContext.config.globalProperties
 const widgetConfig = globals.$widgetConfig
-help.requestedLocale = globals.$widgetLanguagePreference || locale.value
-help.fallbackLocale = locale.value
+help.requestedLocale = globals.$widgetLanguagePreference || i18n.value.locale
+help.fallbackLocale = i18n.value.locale
 if (widgetConfig) {
   widgetStore.updateConfig(widgetConfig)
 }
@@ -121,12 +121,11 @@ const setLanguage = async (requested) => {
     const browserLanguages = [navigator.language || navigator.languages?.[0] || '']
     const language = resolveLanguage(widgetStore.config, requested, browserLanguages, availableCodes)
     if (request !== languageRequest) return
-    if (language.locale === locale.value && language.requestedLocale === help.requestedLocale) return
-    if (language.locale !== locale.value) {
+    if (language.locale === i18n.value.locale && language.requestedLocale === help.requestedLocale) return
+    if (language.locale !== i18n.value.locale) {
       const messages = await api.getLanguage(language.locale)
       if (request !== languageRequest) return
-      setLocaleMessage(language.locale, messages.data)
-      locale.value = language.locale
+      i18n.value.loadAndActivate(messages.data)
     }
     help.requestedLocale = language.requestedLocale
     help.fallbackLocale = language.locale

@@ -2,10 +2,17 @@
 import { defineMessage as msg } from '@lingui/core/macro'
 
 import { usePreferredReducedMotion } from '@vueuse/core'
+
+const proactiveMessageMessage = msg({ message: '{count, plural, one {Proactive message} other {Proactive messages}}' })
+const nameMessage = msg({ message: '{count, plural, one {Name} other {Names}}' })
+const messageMessage = msg({ message: '{count, plural, one {Message} other {Messages}}' })
+const deviceMessage = msg({ message: '{count, plural, one {Device} other {Devices}}' })
+const businessHourMessage = msg({ message: '{count, plural, one {Business hour} other {Business hours}}' })
+
 const HINT_CLASS = 'text-xs text-muted-foreground'
 
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
 import { useUsersStore } from '@/stores/users'
 import { Button } from '@shared-ui/components/ui/button'
@@ -93,24 +100,25 @@ const props = defineProps({
   showErrors: { type: Boolean, default: false }
 })
 const emit = defineEmits(['update:modelValue', 'update:cooldown', 'update:preview'])
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const devices = computed(() => ({
-  desktop: i18n._('Desktop'),
-  mobile: i18n._('Mobile')
+  desktop: i18n._(msg({ message: 'Desktop' })),
+  mobile: i18n._(msg({ message: 'Mobile' }))
 }))
 const urlFields = computed(() => ({
-  include_urls: i18n._('Include pages'),
-  exclude_urls: i18n._('Exclude pages')
+  include_urls: i18n._(msg({ message: 'Include pages' })),
+  exclude_urls: i18n._(msg({ message: 'Exclude pages' }))
 }))
 const businessHoursOptions = computed(() => ({
-  any: i18n._('Any time'),
-  inside: i18n._('During business hours'),
-  outside: i18n._('Outside business hours')
+  any: i18n._(msg({ message: 'Any time' })),
+  inside: i18n._(msg({ message: 'During business hours' })),
+  outside: i18n._(msg({ message: 'Outside business hours' }))
 }))
 const repeatOptions = computed(() => ({
-  once: i18n._('Once per person'),
-  session: i18n._('Once per session'),
-  interval: i18n._('After an interval')
+  once: i18n._(msg({ message: 'Once per person' })),
+  session: i18n._(msg({ message: 'Once per session' })),
+  interval: i18n._(msg({ message: 'After an interval' }))
 }))
 const usersStore = useUsersStore()
 
@@ -123,7 +131,7 @@ const pendingDelete = ref(null)
 const stats = ref([])
 const from = ref(new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10))
 const to = ref(new Date().toISOString().slice(0, 10))
-const brandSenderName = computed(() => props.brandName.trim() || i18n._('Brand bot'))
+const brandSenderName = computed(() => props.brandName.trim() || i18n._(msg({ message: 'Brand bot' })))
 const campaignEventExample = computed(
   () => `window.Libredesk.trackEvent(${JSON.stringify(campaign.value?.event || 'pricing_viewed')})`
 )
@@ -148,15 +156,15 @@ const campaignSectionError = (field) =>
     ?.message || ''
 const cooldownError = computed(() => {
   if (!props.showErrors) return ''
-  return isGoDuration(props.cooldown) ? '' : i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).')
+  return isGoDuration(props.cooldown) ? '' : i18n._(msg({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' }))
 })
 
-const audienceLabel = (audience) => i18n._(AUDIENCE_MESSAGES[audience], 2)
+const audienceLabel = (audience) => i18n._(AUDIENCE_MESSAGES[audience], { count: 2 })
 
 const pagesLabel = (item) =>
   item.include_urls.filter(Boolean).length
     ? item.include_urls.filter(Boolean).join(', ')
-    : i18n._('All')
+    : i18n._(msg({ message: 'All' }))
 
 // The rail preview mirrors what widget.js renders above the launcher for this campaign.
 watch(
@@ -225,7 +233,7 @@ const add = (source) => {
         ...JSON.parse(JSON.stringify(source)),
         id: newCampaignId(),
         enabled: false,
-        name: `${source.name} (${i18n._('Copy')})`
+        name: `${source.name} (${i18n._(msg({ message: 'Copy' }))})`
       }
     : defaultCampaign()
   emit('update:modelValue', [...props.modelValue, item])
@@ -321,10 +329,10 @@ onMounted(async () => {
 
     <!-- Campaign list -->
     <template v-if="!campaign">
-      <p class="ui-description">{{ i18n._('Show a message on matching pages before the chat is opened. A conversation is created only when someone replies to it.') }}</p>
+      <p class="ui-description">{{ t({ message: 'Show a message on matching pages before the chat is opened. A conversation is created only when someone replies to it.' }) }}</p>
 
       <div class="space-y-2 max-w-md">
-        <Label for="campaign-cooldown">{{ i18n._('Minimum time between proactive messages') }}</Label>
+        <Label for="campaign-cooldown">{{ t({ message: 'Minimum time between proactive messages' }) }}</Label>
         <Input
           id="campaign-cooldown"
           type="text"
@@ -335,7 +343,7 @@ onMounted(async () => {
           :aria-invalid="!!cooldownError"
         />
         <p id="campaign-cooldown-hint" :class="HINT_CLASS">
-          {{ i18n._('Duration in hours or minutes. Example: 1h, 30m, 1h30m') }}
+          {{ t({ message: 'Duration in hours or minutes. Example: 1h, 30m, 1h30m' }) }}
         </p>
         <p v-if="cooldownError" role="alert" class="text-sm text-destructive">
           {{ cooldownError }}
@@ -344,10 +352,10 @@ onMounted(async () => {
 
       <div class="space-y-4">
         <h4 class="ui-heading">
-          {{ i18n.ngettext('Proactive message', 'Proactive messages', 2) }}
+          {{ t(proactiveMessageMessage, { count: 2 }) }}
         </h4>
         <p v-if="modelValue.length > 1" class="text-sm text-muted-foreground">
-          {{ i18n._('Messages are checked from top to bottom. The first match is shown.') }}
+          {{ t({ message: 'Messages are checked from top to bottom. The first match is shown.' }) }}
         </p>
 
         <Draggable
@@ -381,7 +389,7 @@ onMounted(async () => {
               <Switch
                 :class="modelValue.length > 1 ? '' : 'ml-3'"
                 :checked="item.enabled"
-                :aria-label="i18n._('Enabled')"
+                :aria-label="t({ message: 'Enabled' })"
                 @update:checked="toggleEnabled(item.id, $event)"
               />
               <button
@@ -392,11 +400,11 @@ onMounted(async () => {
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2">
                     <span class="text-sm font-medium text-foreground truncate">
-                      {{ item.name || i18n._('New proactive message') }}
+                      {{ item.name || t({ message: 'New proactive message' }) }}
                     </span>
                     <Badge variant="secondary" class="gap-1 shrink-0">
                       <component :is="item.enabled ? CircleCheck : CircleSlash" class="size-3" />
-                      {{ item.enabled ? i18n._('Enabled') : i18n._('Paused') }}
+                      {{ item.enabled ? t({ message: 'Enabled' }) : t({ message: 'Paused' }) }}
                     </Badge>
                   </div>
                   <p class="text-xs text-muted-foreground truncate mt-0.5">
@@ -417,10 +425,10 @@ onMounted(async () => {
           @click="add()"
         >
           <Plus class="size-4" />
-          {{ i18n._('Add proactive message') }}
+          {{ t({ message: 'Add proactive message' }) }}
         </Button>
         <p v-if="modelValue.length >= MAX_CAMPAIGNS" :class="HINT_CLASS">
-          {{ i18n._('You have reached the limit of 50 proactive messages. Delete one to add another.') }}
+          {{ t({ message: 'You have reached the limit of 50 proactive messages. Delete one to add another.' }) }}
         </p>
       </div>
 
@@ -431,28 +439,28 @@ onMounted(async () => {
           class="flex items-center gap-2 text-base font-semibold text-foreground group"
         >
           <ChevronDown class="size-4 transition-transform group-data-[state=closed]:-rotate-90" />
-          {{ i18n._('Proactive message results') }}
+          {{ t({ message: 'Proactive message results' }) }}
         </CollapsibleTrigger>
         <CollapsibleContent class="space-y-4">
           <div class="flex flex-wrap gap-3 items-end">
             <div class="space-y-2">
-              <Label for="campaign-stats-from">{{ i18n.pgettext('Date range', 'From') }}</Label>
+              <Label for="campaign-stats-from">{{ t({ message: 'From', context: 'Date range' }) }}</Label>
               <Input id="campaign-stats-from" v-model="from" type="date" />
             </div>
             <div class="space-y-2">
-              <Label for="campaign-stats-to">{{ i18n.pgettext('Date range', 'To') }}</Label>
+              <Label for="campaign-stats-to">{{ t({ message: 'To', context: 'Date range' }) }}</Label>
               <Input id="campaign-stats-to" v-model="to" type="date" />
             </div>
             <Button type="button" variant="outline" @click="refreshStats">
-              {{ i18n._('Refresh') }}
+              {{ t({ message: 'Refresh' }) }}
             </Button>
           </div>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{{ i18n.ngettext('Name', 'Names', 1) }}</TableHead>
+                <TableHead>{{ t(nameMessage, { count: 1 }) }}</TableHead>
                 <TableHead v-for="key in STAT_KEYS" :key="key" class="text-right">
-                  {{ i18n._(STAT_MESSAGES[key]) }}
+                  {{ t(STAT_MESSAGES[key]) }}
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -461,7 +469,7 @@ onMounted(async () => {
                 <TableCell>
                   {{
                     modelValue.find((item) => item.id === row.campaign_id)?.name ||
-                    i18n._('Deleted message')
+                    t({ message: 'Deleted message' })
                   }}
                 </TableCell>
                 <TableCell v-for="key in STAT_KEYS" :key="key" class="text-right tabular-nums">
@@ -470,7 +478,7 @@ onMounted(async () => {
               </TableRow>
               <TableRow v-if="!visibleStats.length">
                 <TableCell :colspan="STAT_KEYS.length + 1" class="text-muted-foreground">
-                  {{ i18n._('No results found') }}
+                  {{ t({ message: 'No results found' }) }}
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -484,7 +492,7 @@ onMounted(async () => {
       <div data-campaign-editor class="flex items-center justify-between gap-2">
         <Button type="button" variant="ghost" size="sm" class="-ml-2" @click="selected = ''">
           <ChevronRight class="size-4 rotate-180" />
-          {{ i18n._('Back to proactive messages') }}
+          {{ t({ message: 'Back to proactive messages' }) }}
         </Button>
         <div class="flex gap-2">
           <Button
@@ -494,7 +502,7 @@ onMounted(async () => {
             :disabled="modelValue.length >= MAX_CAMPAIGNS"
             @click="add(campaign)"
           >
-            {{ i18n._('Duplicate') }}
+            {{ t({ message: 'Duplicate' }) }}
           </Button>
           <Button
             type="button"
@@ -502,23 +510,23 @@ onMounted(async () => {
             size="sm"
             @click="pendingDelete = campaign.id"
           >
-            {{ i18n._('Delete') }}
+            {{ t({ message: 'Delete' }) }}
           </Button>
         </div>
       </div>
 
       <SwitchField
-        :title="i18n._('Enabled')"
+        :title="t({ message: 'Enabled' })"
         :checked="campaign.enabled"
         @update:checked="update('enabled', $event)"
       />
 
       <!-- Message -->
       <div class="space-y-4">
-        <h4 class="ui-heading">{{ i18n.ngettext('Message', 'Messages', 1) }}</h4>
+        <h4 class="ui-heading">{{ t(messageMessage, { count: 1 }) }}</h4>
 
         <div class="space-y-2">
-          <Label for="campaign-name">{{ i18n.ngettext('Name', 'Names', 1) }}</Label>
+          <Label for="campaign-name">{{ t(nameMessage, { count: 1 }) }}</Label>
           <Input
             id="campaign-name"
             :model-value="campaign.name"
@@ -532,7 +540,7 @@ onMounted(async () => {
         </div>
 
         <div class="space-y-2">
-          <Label for="campaign-message">{{ i18n.ngettext('Message', 'Messages', 1) }}</Label>
+          <Label for="campaign-message">{{ t(messageMessage, { count: 1 }) }}</Label>
           <Textarea
             id="campaign-message"
             :model-value="campaign.message"
@@ -548,7 +556,7 @@ onMounted(async () => {
 
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="space-y-2">
-            <Label for="campaign-sender">{{ i18n._('Sender') }}</Label>
+            <Label for="campaign-sender">{{ t({ message: 'Sender' }) }}</Label>
             <SelectAgentCombobox
               id="campaign-sender"
               :model-value="campaign.sender_id === 0 ? 'brand' : String(campaign.sender_id)"
@@ -558,7 +566,7 @@ onMounted(async () => {
           </div>
 
           <div class="space-y-2">
-            <Label for="campaign-team">{{ i18n._('Route replies to team') }}</Label>
+            <Label for="campaign-team">{{ t({ message: 'Route replies to team' }) }}</Label>
             <SelectTeamCombobox
               id="campaign-team"
               :model-value="campaign.team_id === 0 ? 'none' : String(campaign.team_id)"
@@ -568,7 +576,7 @@ onMounted(async () => {
           </div>
 
           <div v-for="field in SELECT_FIELDS" :key="field.key" class="space-y-2">
-            <Label :for="`campaign-${field.key}`">{{ i18n._(field.labelMessage) }}</Label>
+            <Label :for="`campaign-${field.key}`">{{ t(field.labelMessage) }}</Label>
             <Select
               :model-value="campaign[field.key]"
               @update:model-value="update(field.key, $event)"
@@ -587,11 +595,11 @@ onMounted(async () => {
       <!-- Who sees it -->
       <div class="space-y-4">
         <h4 class="ui-heading">
-          {{ i18n._('Who sees it') }}
+          {{ t({ message: 'Who sees it' }) }}
         </h4>
 
         <div data-campaign-devices class="space-y-3">
-          <p class="text-sm font-medium text-foreground">{{ i18n.ngettext('Device', 'Devices', 2) }}</p>
+          <p class="text-sm font-medium text-foreground">{{ t(deviceMessage, { count: 2 }) }}</p>
           <SwitchField
             v-for="(label, device) in devices"
             :key="device"
@@ -605,7 +613,7 @@ onMounted(async () => {
         </div>
 
         <div data-campaign-conditions class="space-y-2">
-          <p class="text-sm font-medium text-foreground">{{ i18n._('Visible when') }}</p>
+          <p class="text-sm font-medium text-foreground">{{ t({ message: 'Visible when' }) }}</p>
           <WidgetConditions
             :model-value="campaign.conditions"
             @update:model-value="update('conditions', $event)"
@@ -623,7 +631,7 @@ onMounted(async () => {
       <!-- Where and when -->
       <div class="space-y-4">
         <h4 class="ui-heading">
-          {{ i18n._('Where and when') }}
+          {{ t({ message: 'Where and when' }) }}
         </h4>
 
         <div v-for="(label, key) in urlFields" :key="key" class="space-y-2">
@@ -638,7 +646,7 @@ onMounted(async () => {
             @update:model-value="update(key, $event.split('\n'))"
             :aria-invalid="!!campaignFieldError(key)"
           />
-          <p :class="HINT_CLASS">{{ i18n._('One URL or path per line. Use * to match any characters. Empty includes match every page.') }}</p>
+          <p :class="HINT_CLASS">{{ t({ message: 'One URL or path per line. Use * to match any characters. Empty includes match every page.' }) }}</p>
           <p v-if="campaignFieldError(key)" role="alert" class="text-sm text-destructive">
             {{ campaignFieldError(key) }}
           </p>
@@ -646,7 +654,7 @@ onMounted(async () => {
 
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="space-y-2">
-            <Label for="campaign-delay_seconds">{{ i18n._('Active time on page (seconds)') }}</Label>
+            <Label for="campaign-delay_seconds">{{ t({ message: 'Active time on page (seconds)' }) }}</Label>
             <Input
               id="campaign-delay_seconds"
               type="number"
@@ -666,7 +674,7 @@ onMounted(async () => {
           </div>
 
           <div class="space-y-2">
-            <Label for="campaign-event">{{ i18n._('Optional event name') }}</Label>
+            <Label for="campaign-event">{{ t({ message: 'Optional event name' }) }}</Label>
             <Input
               id="campaign-event"
               :model-value="campaign.event"
@@ -676,7 +684,7 @@ onMounted(async () => {
               @update:model-value="update('event', $event)"
             />
             <p id="campaign-event-hint" :class="HINT_CLASS">
-              {{ i18n._('Show this message only after your website tracks this event.') }}
+              {{ t({ message: 'Show this message only after your website tracks this event.' }) }}
             </p>
             <code
               id="campaign-event-example"
@@ -686,7 +694,7 @@ onMounted(async () => {
           </div>
 
           <div class="space-y-2">
-            <Label for="campaign-business_hours">{{ i18n._('Business hours rule') }}</Label>
+            <Label for="campaign-business_hours">{{ t({ message: 'Business hours rule' }) }}</Label>
             <Select
               :model-value="campaign.business_hours"
               @update:model-value="update('business_hours', $event)"
@@ -709,7 +717,7 @@ onMounted(async () => {
             data-campaign-business-hours
             class="space-y-2"
           >
-            <Label for="campaign-hours">{{ i18n.ngettext('Business hour', 'Business hours', 2) }}</Label>
+            <Label for="campaign-hours">{{ t(businessHourMessage, { count: 2 }) }}</Label>
             <Select
               :model-value="String(campaign.business_hours_id)"
               @update:model-value="update('business_hours_id', Number($event))"
@@ -735,7 +743,7 @@ onMounted(async () => {
       <div class="space-y-4">
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="space-y-2">
-            <Label for="campaign-repeat">{{ i18n._('Repeat') }}</Label>
+            <Label for="campaign-repeat">{{ t({ message: 'Repeat' }) }}</Label>
             <Select :model-value="campaign.repeat" @update:model-value="update('repeat', $event)">
               <SelectTrigger id="campaign-repeat"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -751,7 +759,7 @@ onMounted(async () => {
           </div>
 
           <div v-if="campaign.repeat === 'interval'" class="space-y-2">
-            <Label for="campaign-repeat_hours">{{ i18n._('Repeat after (hours)') }}</Label>
+            <Label for="campaign-repeat_hours">{{ t({ message: 'Repeat after (hours)' }) }}</Label>
             <Input
               id="campaign-repeat_hours"
               type="number"
@@ -779,13 +787,13 @@ onMounted(async () => {
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
-          <AlertDialogDescription>{{ i18n._('This proactive message will be removed when you save the inbox.') }}</AlertDialogDescription>
+          <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
+          <AlertDialogDescription>{{ t({ message: 'This proactive message will be removed when you save the inbox.' }) }}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel type="button">{{ i18n._('Cancel') }}</AlertDialogCancel>
+          <AlertDialogCancel type="button">{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
           <AlertDialogAction type="button" variant="destructive" @click="remove">
-            {{ i18n._('Delete') }}
+            {{ t({ message: 'Delete' }) }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

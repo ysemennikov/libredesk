@@ -4,7 +4,7 @@
       <div :class="FIELD_COLUMN_CLASS">
         <FormField v-slot="{ componentField }" name="first_name">
           <FormItem class="flex flex-col">
-            <FormLabel class="flex items-center">{{ i18n.ngettext('First name', 'First names', 1) }}</FormLabel>
+            <FormLabel class="flex items-center">{{ t(firstNameMessage, { count: 1 }) }}</FormLabel>
             <FormControl><Input v-bind="componentField" type="text" /></FormControl>
             <FormMessage />
           </FormItem>
@@ -14,7 +14,7 @@
       <div :class="FIELD_COLUMN_CLASS">
         <FormField v-slot="{ componentField }" name="last_name">
           <FormItem class="flex flex-col">
-            <FormLabel class="flex items-center">{{ i18n.ngettext('Last name', 'Last names', 1) }}</FormLabel>
+            <FormLabel class="flex items-center">{{ t(lastNameMessage, { count: 1 }) }}</FormLabel>
             <FormControl><Input v-bind="componentField" type="text" /></FormControl>
             <FormMessage />
           </FormItem>
@@ -32,7 +32,7 @@
       <div :class="FIELD_COLUMN_CLASS">
         <FormField v-slot="{ componentField }" name="email">
           <FormItem class="flex flex-col">
-            <FormLabel class="flex items-center">{{ i18n.ngettext('Email', 'Emails', 1) }}</FormLabel>
+            <FormLabel class="flex items-center">{{ t(emailMessage, { count: 1 }) }}</FormLabel>
             <FormControl><Input v-bind="componentField" type="email" /></FormControl>
             <FormMessage />
           </FormItem>
@@ -48,12 +48,12 @@
       <div :class="FIELD_COLUMN_CLASS">
         <FormField v-slot="{ componentField }" name="country">
           <FormItem class="flex flex-col">
-            <FormLabel class="flex items-center">{{ i18n._('Country') }}</FormLabel>
+            <FormLabel class="flex items-center">{{ t({ message: 'Country' }) }}</FormLabel>
             <FormControl>
               <ComboBox
                 v-bind="componentField"
                 :items="countryOptions"
-                :placeholder="i18n._('Select')"
+                :placeholder="t({ message: 'Select' })"
                 button-class="bg-transparent"
               >
                 <template #item="{ item }">
@@ -79,13 +79,19 @@
 
     <div v-if="userStore.can('contacts:write')">
       <Button type="submit" :isLoading="formLoading" :disabled="formLoading">
-        {{ submitLabel || i18n._('Update contact') }}
+        {{ submitLabel || t({ message: 'Update contact' }) }}
       </Button>
     </div>
   </form>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+
+const firstNameMessage = msg({ message: '{count, plural, one {First name} other {First names}}' })
+const lastNameMessage = msg({ message: '{count, plural, one {Last name} other {Last names}}' })
+const emailMessage = msg({ message: '{count, plural, one {Email} other {Emails}}' })
+
 const FIELD_COLUMN_CLASS = 'min-w-0'
 const FIELD_GRID_CLASS = 'grid gap-6 sm:grid-cols-2'
 
@@ -101,11 +107,11 @@ import { Button } from '@shared-ui/components/ui/button'
 import ComboBox from '@shared-ui/components/ui/combobox/ComboBox.vue'
 import PhoneNumberInput from '@shared-ui/components/PhoneNumberInput.vue'
 import { countryOptions } from '@shared-ui/constants/countries.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useUserStore } from '@main/stores/user'
 
 defineProps(['formLoading', 'onSubmit', 'submitLabel'])
 
-const i18n = useI18n()
+const { t } = useLingui()
 const userStore = useUserStore()
 </script>

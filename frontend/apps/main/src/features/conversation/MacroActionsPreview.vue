@@ -38,9 +38,10 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { X, Users, User, MessageSquare, Tags, Flag } from 'lucide-vue-next'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@shared-ui/components/ui/tooltip'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
 defineProps({
   actions: {
@@ -53,7 +54,7 @@ defineProps({
   }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
 const getIcon = (type) =>
   ({
     assign_team: Users,
@@ -74,13 +75,13 @@ const getDisplayValue = (action) => {
 
 const getTooltip = (action) => {
   const prefixes = {
-    assign_team: i18n._('Assign team'),
-    assign_user: i18n._('Assign agent'),
-    set_status: i18n._('Set status'),
-    set_priority: i18n._('Set priority'),
-    add_tags: i18n._('Add tags'),
-    set_tags: i18n._('Set tags'),
-    remove_tags: i18n._('Remove tags')
+    assign_team: i18n._(msg({ message: 'Assign team' })),
+    assign_user: i18n._(msg({ message: 'Assign agent' })),
+    set_status: i18n._(msg({ message: 'Set status' })),
+    set_priority: i18n._(msg({ message: 'Set priority' })),
+    add_tags: i18n._(msg({ message: 'Add tags' })),
+    set_tags: i18n._(msg({ message: 'Set tags' })),
+    remove_tags: i18n._(msg({ message: 'Remove tags' }))
   }
   const prefix = prefixes[action.type] || action.type
   return `${prefix}: ${getDisplayValue(action)}`

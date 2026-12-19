@@ -1,16 +1,16 @@
-const viewSourceMessage = msg({ message: "View conversation", context: "AI suggestion action" })
 import { defineMessage as msg } from '@lingui/core/macro'
-
 
 import { h } from 'vue'
 import TableDate from '@main/components/table/TableDate.vue'
+
+const viewSourceMessage = msg({ message: "View conversation", context: "AI suggestion action" })
 
 const conversationHref = (uuid) => `/inboxes/all/conversation/${uuid}`
 
 export const createSuggestionColumns = (i18n, { onReview } = {}) => [
   {
     accessorKey: 'question',
-    header: () => i18n._('Question'),
+    header: () => i18n._(msg({ message: 'Question' })),
     cell: ({ row }) =>
       h(
         'span',
@@ -24,7 +24,7 @@ export const createSuggestionColumns = (i18n, { onReview } = {}) => [
   {
     accessorKey: 'answer',
     enableSorting: false,
-    header: () => i18n._('Answer'),
+    header: () => i18n._(msg({ message: 'Answer' })),
     cell: ({ row }) =>
       h('div', { class: 'text-muted-foreground line-clamp-2 max-w-md' }, row.getValue('answer'))
   },
@@ -32,7 +32,7 @@ export const createSuggestionColumns = (i18n, { onReview } = {}) => [
     id: 'source',
     enableGlobalFilter: false,
     enableSorting: false,
-    header: () => i18n._('Source'),
+    header: () => i18n._(msg({ message: 'Source' })),
     cell: ({ row }) => {
       const uuid = row.original.conversation_uuid
       const ref = row.original.conversation_reference_number
@@ -52,7 +52,7 @@ export const createSuggestionColumns = (i18n, { onReview } = {}) => [
     accessorKey: 'created_at',
     meta: { compact: true },
     enableGlobalFilter: false,
-    header: () => i18n._('Created at'),
+    header: () => i18n._(msg({ message: 'Created at' })),
     cell: ({ row }) => h(TableDate, { value: row.getValue('created_at') })
   }
 ]

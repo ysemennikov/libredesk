@@ -22,15 +22,16 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, computed, watch, onUnmounted } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useOnline } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { useConnectionStore } from '@/stores/connection'
 
 const RECONNECTING_DELAY_MS = 1500
 
-const i18n = useI18n()
+const i18n = useLingui()
 const isOnline = useOnline()
 const { connecting, connectionFailed } = storeToRefs(useConnectionStore())
 const showReconnecting = ref(false)
@@ -39,17 +40,17 @@ let reconnectingTimer = null
 const banner = computed(() => {
   if (!isOnline.value)
     return {
-      text: i18n._('No internet connection'),
+      text: i18n._(msg({ message: 'No internet connection' })),
       colorClass: 'bg-warning text-warning-foreground'
     }
   if (connectionFailed.value)
     return {
-      text: i18n._('Connection failed. Please refresh.'),
+      text: i18n._(msg({ message: 'Connection failed. Please refresh.' })),
       colorClass: 'bg-destructive text-destructive-foreground'
     }
   if (showReconnecting.value)
     return {
-      text: i18n._('Connecting...'),
+      text: i18n._(msg({ message: 'Connecting...' })),
       colorClass: 'bg-warning text-warning-foreground'
     }
   return null

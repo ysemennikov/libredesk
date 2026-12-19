@@ -4,7 +4,7 @@
     <DropdownMenuContent>
       <DropdownMenuItem @click="editMacro">
         <Pencil class="mr-2 h-4 w-4" />
-        {{ i18n._('Edit') }}
+        {{ t({ message: 'Edit' }) }}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
@@ -12,7 +12,7 @@
         class="text-destructive focus:text-destructive"
       >
         <Trash class="mr-2 h-4 w-4" />
-        {{ i18n._('Delete') }}
+        {{ t({ message: 'Delete' }) }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
@@ -20,15 +20,15 @@
   <AlertDialog :open="isDeleteOpen" @update:open="isDeleteOpen = $event">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ i18n._('This action cannot be undone. This will permanently delete this macro.') }}
+          {{ t({ message: 'This action cannot be undone. This will permanently delete this macro.' }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="handleDelete">{{
-          i18n._('Delete')
+          t({ message: 'Delete' })
         }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import DataTableActionTrigger from '@main/components/datatable/DataTableActionTrigger.vue'
 import { ref } from 'vue'
 import { Pencil, Trash } from 'lucide-vue-next'
@@ -60,6 +61,8 @@ import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { useRouter } from 'vue-router'
 import { useMacroStore } from '@main/stores/macro'
 import api from '@main/api/index.js'
+
+const { t } = useLingui()
 
 const router = useRouter()
 const emit = useEmitter()

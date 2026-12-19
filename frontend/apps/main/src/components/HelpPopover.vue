@@ -7,7 +7,7 @@
         size="icon"
         class="size-7 text-muted-foreground"
         :title="label"
-        :aria-label="label || i18n._('Help')"
+        :aria-label="label || t({ message: 'Help' })"
       >
         <CircleHelp aria-hidden="true" />
       </Button>
@@ -24,9 +24,9 @@
 import { Button } from '@shared-ui/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@shared-ui/components/ui/popover'
 import { CircleHelp } from 'lucide-vue-next'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
-const i18n = useI18n()
+const { t } = useLingui()
 
 defineProps({
   text: String,

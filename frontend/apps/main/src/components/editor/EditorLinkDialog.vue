@@ -3,7 +3,7 @@
     <DialogContent class="sm:max-w-[425px]">
       <DialogHeader>
         <DialogTitle>
-          {{ editor?.isActive('link') ? i18n._('Edit link URL') : i18n._('Add link URL') }}
+          {{ editor?.isActive('link') ? t({ message: 'Edit link URL' }) : t({ message: 'Add link URL' }) }}
         </DialogTitle>
         <DialogDescription></DialogDescription>
       </DialogHeader>
@@ -12,8 +12,8 @@
           <Input
             v-model="linkUrl"
             type="text"
-            :placeholder="i18n._('Enter URL')"
-            :aria-label="i18n._('Enter URL')"
+            :placeholder="t({ message: 'Enter URL' })"
+            :aria-label="t({ message: 'Enter URL' })"
             @keydown.enter.prevent="setLink"
           />
           <div v-if="allowButton" class="flex items-center gap-2">
@@ -23,7 +23,7 @@
               @update:checked="(v) => (linkAsButton = v)"
             />
             <Label for="link-as-button" class="font-normal cursor-pointer">
-              {{ i18n._('Display as button') }}
+              {{ t({ message: 'Display as button' }) }}
             </Label>
           </div>
         </div>
@@ -34,10 +34,10 @@
             @click="unsetLink"
             v-if="editor?.isActive('link')"
           >
-            {{ i18n._('Remove link') }}
+            {{ t({ message: 'Remove link' }) }}
           </Button>
           <Button type="submit">
-            {{ i18n._('Save') }}
+            {{ t({ message: 'Save' }) }}
           </Button>
         </DialogFooter>
       </form>
@@ -46,6 +46,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref } from 'vue'
 import { Button } from '@shared-ui/components/ui/button'
 import { Input } from '@shared-ui/components/ui/input'
@@ -59,6 +60,8 @@ import {
   DialogTitle,
   DialogDescription
 } from '@shared-ui/components/ui/dialog'
+
+const { t } = useLingui()
 
 const props = defineProps({
   editor: { type: Object, default: null },

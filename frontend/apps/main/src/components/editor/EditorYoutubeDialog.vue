@@ -2,7 +2,7 @@
   <Dialog v-model:open="isOpen">
     <DialogContent class="sm:max-w-[425px]">
       <DialogHeader>
-        <DialogTitle>{{ i18n._('Add YouTube video URL') }}</DialogTitle>
+        <DialogTitle>{{ t({ message: 'Add YouTube video URL' }) }}</DialogTitle>
         <DialogDescription></DialogDescription>
       </DialogHeader>
       <form @submit.stop.prevent="setYoutubeVideo">
@@ -10,17 +10,17 @@
           <Input
             v-model="youtubeUrl"
             type="text"
-            :placeholder="i18n._('Enter URL')"
-            :aria-label="i18n._('Enter URL')"
+            :placeholder="t({ message: 'Enter URL' })"
+            :aria-label="t({ message: 'Enter URL' })"
             @keydown.enter.prevent="setYoutubeVideo"
           />
           <p v-if="showError" class="text-sm text-destructive">
-            {{ i18n._('Enter a valid YouTube video URL.') }}
+            {{ t({ message: 'Enter a valid YouTube video URL.' }) }}
           </p>
         </div>
         <DialogFooter>
           <Button type="submit">
-            {{ i18n._('Save') }}
+            {{ t({ message: 'Save' }) }}
           </Button>
         </DialogFooter>
       </form>
@@ -29,6 +29,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref } from 'vue'
 import { Button } from '@shared-ui/components/ui/button'
 import { Input } from '@shared-ui/components/ui/input'
@@ -40,6 +41,8 @@ import {
   DialogTitle,
   DialogDescription
 } from '@shared-ui/components/ui/dialog'
+
+const { t } = useLingui()
 
 const props = defineProps({
   editor: { type: Object, default: null }

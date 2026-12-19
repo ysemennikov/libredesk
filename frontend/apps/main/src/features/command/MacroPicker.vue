@@ -24,7 +24,7 @@
             </div>
             <div v-else-if="replyContent" class="space-y-2">
               <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                {{ i18n._('Reply Preview') }}
+                {{ t({ message: 'Reply Preview' }) }}
               </p>
               <Letter
                 :key="highlightedMacro?.value"
@@ -36,7 +36,7 @@
 
             <div v-if="otherActions.length > 0" class="space-y-2">
               <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                {{ i18n.ngettext('Action', 'Actions', 2) }}
+                {{ t(actionMessage, { count: 2 }) }}
               </p>
               <div class="grid gap-2 sm:grid-cols-2">
                 <div
@@ -59,7 +59,7 @@
               class="flex min-h-40 flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/20"
             >
               <p class="text-sm text-muted-foreground">
-                {{ i18n._('Select a macro to view details') }}
+                {{ t({ message: 'Select a macro to view details' }) }}
               </p>
             </div>
           </div>
@@ -72,11 +72,13 @@
 <script setup>
 import { defineMessage as msg } from '@lingui/core/macro'
 
+const actionMessage = msg({ message: '{count, plural, one {Action} other {Actions}}' })
+
 const MACRO_VALUE_PREFIX = 'macro.'
 const CONTENT_PREVIEW_DELAY = 150
 
 import { computed, ref, watch, onUnmounted } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useDebounceFn } from '@vueuse/core'
 import { Letter } from 'vue-letter'
 import { Users, User, Pin, Rocket, Tags } from 'lucide-vue-next'
@@ -103,7 +105,8 @@ const props = defineProps({
 })
 const emit = defineEmits(['applied'])
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 const conversationStore = useConversationStore()
 const macroStore = useMacroStore()

@@ -5,7 +5,7 @@
       <div v-if="showGettingStarted" class="getting-started-wrapper">
         <div class="text-center">
           <h2 class="ui-display-heading mb-6">
-            {{ i18n._('Complete your setup') }}
+            {{ t({ message: 'Complete your setup' }) }}
           </h2>
 
           <div class="space-y-4 mb-6">
@@ -13,7 +13,7 @@
               <CheckCircle v-if="hasInboxes" class="check-icon completed" />
               <Circle v-else class="w-5 h-5 text-muted-foreground" />
               <span class="flex-1 text-left ml-3 text-foreground">
-                {{ i18n._('Create your first inbox') }}
+                {{ t({ message: 'Create your first inbox' }) }}
               </span>
               <Button
                 v-if="!hasInboxes"
@@ -22,7 +22,7 @@
                 @click="router.push({ name: 'inbox-list' })"
                 class="ml-auto"
               >
-                {{ i18n._('Set up') }}
+                {{ t({ message: 'Set up' }) }}
               </Button>
             </div>
 
@@ -30,7 +30,7 @@
               <CheckCircle v-if="hasAgents" class="check-icon completed" />
               <Circle v-else class="w-5 h-5 text-muted-foreground" />
               <span class="flex-1 text-left ml-3 text-foreground">
-                {{ i18n._('Invite teammates') }}
+                {{ t({ message: 'Invite teammates' }) }}
               </span>
               <Button
                 v-if="!hasAgents && hasInboxes"
@@ -39,20 +39,21 @@
                 @click="router.push({ name: 'agent-list' })"
                 class="ml-auto"
               >
-                {{ i18n._('Invite') }}
+                {{ t({ message: 'Invite' }) }}
               </Button>
             </div>
           </div>
         </div>
       </div>
       <div v-else class="flex max-w-sm flex-col items-center gap-3 px-6 text-center">
-        <p class="text-sm text-muted-foreground">{{ i18n._('Select a conversation from the left panel.') }}</p>
+        <p class="text-sm text-muted-foreground">{{ t({ message: 'Select a conversation from the left panel.' }) }}</p>
       </div>
     </template>
   </div>
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { CheckCircle, Circle } from 'lucide-vue-next'
@@ -60,6 +61,8 @@ import { Button } from '@shared-ui/components/ui/button'
 import { Spinner } from '@shared-ui/components/ui/spinner'
 import { useInboxStore } from '@/stores/inbox'
 import { useUsersStore } from '@/stores/users'
+
+const { t } = useLingui()
 
 const router = useRouter()
 const inboxStore = useInboxStore()

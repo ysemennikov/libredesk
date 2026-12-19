@@ -57,7 +57,7 @@
       role="status"
     >
       <Loader2 class="size-4 animate-spin" aria-hidden="true" />
-      <span class="sr-only">{{ i18n._('Loading') }}</span>
+      <span class="sr-only">{{ t({ message: 'Loading' }) }}</span>
     </div>
 
     <!-- Sticky container for the scroll arrow -->
@@ -77,6 +77,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useElementSize } from '@vueuse/core'
@@ -97,6 +98,8 @@ import MessagesSkeleton from './MessagesSkeleton.vue'
 import { TypingIndicator } from '@shared-ui/components/TypingIndicator'
 import { useStickyScroll } from '@shared-ui/composables'
 import { delayedLoading } from '@main/utils/delayed-loading'
+
+const { t } = useLingui()
 
 const MENTION_TOP_OFFSET_RATIO = 0.25
 const MENTION_SETTLE_FRAMES = 3

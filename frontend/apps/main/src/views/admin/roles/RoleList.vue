@@ -4,7 +4,7 @@
       <template #actions>
         <router-link :to="{ name: 'new-role' }">
           <Button>
-            {{ i18n._('New role') }}
+            {{ t({ message: 'New role' }) }}
           </Button>
         </router-link>
       </template>
@@ -32,12 +32,13 @@ import { handleHTTPError } from '@shared-ui/utils/http.js'
 import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import api from '@/api'
 
 const emitter = useEmitter()
 const searchTerm = ref('')
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const roles = ref([])
 const isLoading = ref(false)
 

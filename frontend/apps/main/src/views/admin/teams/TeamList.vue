@@ -3,7 +3,7 @@
     <AdminToolbar v-model:search="searchTerm" searchable class="mb-5">
       <template #actions>
         <router-link :to="{ name: 'new-team' }">
-          <Button> {{ i18n.pgettext('New team', 'New') }} </Button>
+          <Button> {{ t({ message: 'New', context: 'New team' }) }} </Button>
         </router-link>
       </template>
     </AdminToolbar>
@@ -20,6 +20,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import AdminToolbar from '@main/layouts/admin/AdminToolbar.vue'
 
 import { ref, onMounted, onUnmounted } from 'vue'
@@ -31,6 +32,8 @@ import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import DataTable from '@main/components/datatable/DataTable.vue'
 import api from '@/api'
+
+const { t } = useLingui()
 
 const searchTerm = ref('')
 const emitter = useEmitter()

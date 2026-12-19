@@ -17,11 +17,11 @@
             <template #left>
               <TabsList class="w-max justify-start">
                 <TabsTrigger value="settings">{{
-                  i18n._('Settings')
+                  t({ message: 'Settings' })
                 }}</TabsTrigger>
-                <TabsTrigger value="test">{{ i18n.pgettext('Assistant test tab', 'Test') }}</TabsTrigger>
+                <TabsTrigger value="test">{{ t({ message: 'Test', context: 'Assistant test tab' }) }}</TabsTrigger>
                 <TabsTrigger value="performance">{{
-                  i18n.pgettext('Assistant navigation tab', 'Performance')
+                  t({ message: 'Performance', context: 'Assistant navigation tab' })
                 }}</TabsTrigger>
               </TabsList>
             </template>
@@ -38,44 +38,44 @@
           <TabsContent value="test">
             <Card>
               <CardHeader>
-                <CardTitle>{{ i18n._('Test assistant') }}</CardTitle>
+                <CardTitle>{{ t({ message: 'Test assistant' }) }}</CardTitle>
               </CardHeader>
               <CardContent class="space-y-4">
                 <Textarea
                   v-model="previewMessage"
                   rows="3"
-                  :placeholder="i18n._('Type a sample customer message')"
+                  :placeholder="t({ message: 'Type a sample customer message' })"
                   @keydown.enter.ctrl.prevent="submitPreview"
                   @keydown.enter.meta.prevent="submitPreview"
                 />
                 <div class="flex items-center justify-end gap-3">
                   <span class="text-xs text-muted-foreground">{{
-                    i18n._('Ctrl + Enter to test')
+                    t({ message: 'Ctrl + Enter to test' })
                   }}</span>
                   <Button
                     :isLoading="previewLoading"
                     :disabled="!previewMessage.trim()"
                     @click="runPreview"
                   >
-                    {{ i18n.pgettext('Run assistant test', 'Test') }}
+                    {{ t({ message: 'Test', context: 'Run assistant test' }) }}
                   </Button>
                 </div>
                 <div class="space-y-2">
                   <div class="text-sm font-medium text-foreground">
-                    {{ i18n._('Drafted reply') }}
+                    {{ t({ message: 'Drafted reply' }) }}
                   </div>
                   <div
                     class="rounded-md border border-border bg-muted p-3 text-sm whitespace-pre-wrap"
                   >
                     <span v-if="previewReply">{{ previewReply }}</span>
                     <span v-else class="text-muted-foreground">
-                      {{ i18n._('The drafted reply will appear here.') }}
+                      {{ t({ message: 'The drafted reply will appear here.' }) }}
                     </span>
                   </div>
                 </div>
                 <div v-if="previewReferences.length" class="space-y-2">
                   <div class="text-sm font-medium text-foreground">
-                    {{ i18n.ngettext('Article reference', 'Article references', 2) }}
+                    {{ t(articleReferenceMessage, { count: 2 }) }}
                   </div>
                   <ul class="space-y-1">
                     <li v-for="source in previewReferences" :key="source.id">
@@ -94,7 +94,7 @@
                 </div>
                 <div v-if="previewSources.length" class="space-y-2">
                   <div class="text-sm font-medium text-foreground">
-                    {{ i18n._('Knowledge used') }}
+                    {{ t({ message: 'Knowledge used' }) }}
                   </div>
                   <div class="rounded-md border border-border p-3 space-y-1">
                     <div
@@ -107,8 +107,8 @@
                         <span class="ml-2 text-xs text-muted-foreground">
                           {{
                             source.type === 'help_article'
-                              ? i18n.ngettext('Article', 'Articles', 1)
-                              : i18n.ngettext('Snippet', 'Snippets', 1)
+                              ? t(articleMessage, { count: 1 })
+                              : t(snippetMessage, { count: 1 })
                           }}
                         </span>
                       </span>
@@ -125,7 +125,7 @@
           <TabsContent value="performance">
             <Card>
               <CardHeader class="flex flex-row items-center justify-between space-y-0">
-                <CardTitle>{{ i18n.pgettext('Assistant statistics heading', 'Performance') }}</CardTitle>
+                <CardTitle>{{ t({ message: 'Performance', context: 'Assistant statistics heading' }) }}</CardTitle>
                 <div class="flex gap-1">
                   <Button
                     v-for="option in rangeOptions"
@@ -135,7 +135,7 @@
                     :disabled="statsLoading"
                     @click="selectRange(option)"
                   >
-                    {{ i18n._('{days} days', { days: option }) }}
+                    {{ t({ message: '{days} days' }, { days: option }) }}
                   </Button>
                 </div>
               </CardHeader>
@@ -160,14 +160,14 @@
     </template>
 
     <template #help>
-      <p>{{ i18n._('Assistants reply to conversations you route to them with an automation rule, and hand off to a human when they can\'\'t help. Each one has its own persona, instructions and tools, and they all read from the same knowledge base.') }}</p>
+      <p>{{ t({ message: 'Assistants reply to conversations you route to them with an automation rule, and hand off to a human when they can\'\'t help. Each one has its own persona, instructions and tools, and they all read from the same knowledge base.' }) }}</p>
       <a
         href="https://docs.libredesk.io/configuration/ai#assistants"
         target="_blank"
         rel="noopener noreferrer"
         class="link-style"
       >
-        {{ i18n._('Learn more') }}
+        {{ t({ message: 'Learn more' }) }}
       </a>
     </template>
   </AdminSplitLayout>
@@ -192,13 +192,18 @@ import { useEmitter } from '@/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 import { useAIAssistantStore } from '@/stores/aiAssistant'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
+
+const articleReferenceMessage = msg({ message: '{count, plural, one {Article reference} other {Article references}}' })
+const articleMessage = msg({ message: '{count, plural, one {Article} other {Articles}}' })
+const snippetMessage = msg({ message: '{count, plural, one {Snippet} other {Snippets}}' })
 
 const props = defineProps({
   id: { type: String, required: false }
 })
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const router = useRouter()
 const emitter = useEmitter()
 const aiAssistantStore = useAIAssistantStore()
@@ -284,8 +289,8 @@ const tiles = computed(() => {
 })
 
 const breadcrumbLinks = [
-  { path: 'ai-assistants', label: i18n._('Assistants') },
-  { path: '', label: props.id ? i18n._('Edit assistant') : i18n._('New assistant') }
+  { path: 'ai-assistants', label: i18n._(msg({ message: 'Assistants' })) },
+  { path: '', label: props.id ? i18n._(msg({ message: 'Edit assistant' })) : i18n._(msg({ message: 'New assistant' })) }
 ]
 
 const submitForm = async (values) => {
@@ -298,7 +303,7 @@ const submitForm = async (values) => {
     }
     aiAssistantStore.invalidate()
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

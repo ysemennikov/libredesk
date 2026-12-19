@@ -1,8 +1,12 @@
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { useHelpStore } from '@widget/store/help.js'
 import { useWidgetStore } from '@widget/store/widget.js'
 import { Button } from '@shared-ui/components/ui/button'
 import { Search } from 'lucide-vue-next'
+
+const { t } = useLingui()
+
 const help = useHelpStore()
 const widget = useWidgetStore()
 const open = (article) => {
@@ -26,7 +30,7 @@ const open = (article) => {
       class="h-10 w-full justify-between px-2"
       @click="open()"
     >
-      {{ i18n._('Search for help') }}
+      {{ t({ message: 'Search for help' }) }}
       <Search class="size-4" aria-hidden="true" />
     </Button>
     <Button

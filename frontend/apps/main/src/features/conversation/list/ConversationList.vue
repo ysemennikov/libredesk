@@ -50,25 +50,25 @@
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem @click="handleSortChange('oldest')">
-            {{ i18n._('Oldest activity') }}
+            {{ t({ message: 'Oldest activity' }) }}
           </DropdownMenuItem>
           <DropdownMenuItem @click="handleSortChange('newest')">
-            {{ i18n._('Newest activity') }}
+            {{ t({ message: 'Newest activity' }) }}
           </DropdownMenuItem>
           <DropdownMenuItem @click="handleSortChange('started_first')">
-            {{ i18n._('Started first') }}
+            {{ t({ message: 'Started first' }) }}
           </DropdownMenuItem>
           <DropdownMenuItem @click="handleSortChange('started_last')">
-            {{ i18n._('Started last') }}
+            {{ t({ message: 'Started last' }) }}
           </DropdownMenuItem>
           <DropdownMenuItem @click="handleSortChange('waiting_longest')">
-            {{ i18n._('Waiting longest') }}
+            {{ t({ message: 'Waiting longest' }) }}
           </DropdownMenuItem>
           <DropdownMenuItem @click="handleSortChange('next_sla_target')">
-            {{ i18n._('Next SLA target') }}
+            {{ t({ message: 'Next SLA target' }) }}
           </DropdownMenuItem>
           <DropdownMenuItem @click="handleSortChange('priority_first')">
-            {{ i18n._('Priority first') }}
+            {{ t({ message: 'Priority first' }) }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -80,8 +80,8 @@
         v-if="showEmpty"
         key="empty"
         class="px-4 py-8"
-        :title="i18n._('No conversations found')"
-        :message="i18n._('Try adjusting filters')"
+        :title="t({ message: 'No conversations found' })"
+        :message="t({ message: 'Try adjusting filters' })"
         :icon="Inbox"
       />
 
@@ -89,7 +89,7 @@
         v-if="hasErrored"
         key="error"
         class="px-4 py-8"
-        :title="i18n._('Could not fetch conversations')"
+        :title="t({ message: 'Could not fetch conversations' })"
         :message="conversationStore.conversations.errorMessage"
         :icon="MessageCircleWarning"
       />
@@ -135,15 +135,15 @@
           />
           {{
             conversationStore.conversations.fetching
-              ? i18n._('Loading')
-              : i18n._('Load more')
+              ? t({ message: 'Loading' })
+              : t({ message: 'Load more' })
           }}
         </Button>
         <p
           class="text-sm text-muted-foreground"
           v-else-if="conversationStore.conversationsList.length > 10"
         >
-          {{ i18n._('All conversations loaded') }}
+          {{ t({ message: 'All conversations loaded' }) }}
         </p>
       </div>
     </div>
@@ -155,7 +155,7 @@ const FILTER_TRIGGER_CLASS = 'min-w-0 justify-start gap-1.5 px-2 text-xs'
 
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { Inbox, MessageCircleWarning, ChevronDown, Loader2 } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
 import {
@@ -177,7 +177,8 @@ const conversationStore = useConversationStore()
 const teamStore = useTeamStore()
 const { canBulkAct } = useBulkActionPermissions()
 const route = useRoute()
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 
 watch(
   () => conversationStore.conversationsList
@@ -196,7 +197,7 @@ const title = computed(() => {
   }
   const message = route.meta?.titleMessage
   if (!message) return ''
-  return i18n._(message, route.meta?.titleCount || 1)
+  return i18n._(message, { count: route.meta?.titleCount || 1 })
 })
 
 const handleStatusChange = (status) => {

@@ -14,16 +14,16 @@
             <Settings size="16" />
             <SelectValue>{{
               executionMode === 'first_match'
-                ? i18n._('Execute first matching rule')
-                : i18n._('Execute all matching rules')
+                ? t({ message: 'Execute first matching rule' })
+                : t({ message: 'Execute all matching rules' })
             }}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="first_match">{{
-              i18n._('Execute first matching rule')
+              t({ message: 'Execute first matching rule' })
             }}</SelectItem>
             <SelectItem value="all">{{
-              i18n._('Execute all matching rules')
+              t({ message: 'Execute all matching rules' })
             }}</SelectItem>
           </SelectContent>
         </Select>
@@ -35,7 +35,7 @@
       >
         <div class="text-center space-y-2">
           <p class="text-muted-foreground">
-            {{ i18n._('No rules found') }}
+            {{ t({ message: 'No rules found' }) }}
           </p>
         </div>
       </div>
@@ -75,9 +75,10 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { ref, onMounted } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import RuleList from './RuleList.vue'
 import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import {
@@ -96,7 +97,8 @@ import { handleHTTPError } from '@shared-ui/utils/http.js'
 
 const reducedMotion = usePreferredReducedMotion()
 
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emitter = useEmitter()
 
 const isLoading = ref(false)
@@ -146,7 +148,7 @@ const onDragEnd = async () => {
     })
     await api.updateAutomationRuleWeights(weights)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
@@ -162,7 +164,7 @@ const updateExecutionMode = async () => {
       mode: executionMode.value
     })
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

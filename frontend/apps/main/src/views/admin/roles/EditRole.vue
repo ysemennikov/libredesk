@@ -13,6 +13,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { onMounted, ref } from 'vue'
 import { CustomBreadcrumb } from '@shared-ui/components/ui/breadcrumb'
 import RoleForm from '@/features/admin/roles/RoleForm.vue'
@@ -20,11 +21,11 @@ import LoadingOverlay from '@main/components/layout/LoadingOverlay.vue'
 import api from '@/api'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents.js'
 import { useEmitter } from '@/composables/useEmitter'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { handleHTTPError } from '@shared-ui/utils/http.js'
 
 const emitter = useEmitter()
-const i18n = useI18n()
+const i18n = useLingui()
 const role = ref({})
 const isLoading = ref(false)
 const formLoading = ref(false)
@@ -51,8 +52,8 @@ onMounted(async () => {
 })
 
 const breadcrumbLinks = [
-  { path: 'role-list', label: i18n._('{count, plural, one {Role} other {Roles}}', 2) },
-  { path: '', label: i18n._('Edit role') }
+  { path: 'role-list', label: i18n._(msg({ message: '{count, plural, one {Role} other {Roles}}' }), { count: 2 }) },
+  { path: '', label: i18n._(msg({ message: 'Edit role' })) }
 ]
 
 const submitForm = async (values) => {
@@ -60,7 +61,7 @@ const submitForm = async (values) => {
     formLoading.value = true
     await api.updateRole(props.id, values)
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('Changes saved')
+      description: i18n._(msg({ message: 'Changes saved' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {

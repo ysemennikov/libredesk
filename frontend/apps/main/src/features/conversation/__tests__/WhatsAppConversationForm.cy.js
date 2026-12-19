@@ -1,3 +1,5 @@
+import { createLingui } from '@lingui/vue'
+import english from '../../../../../../../locales/en-US/LC_MESSAGES/frontend.json'
 import { createPinia } from 'pinia'
 import { createI18n } from '@shared-ui/i18n'
 import WhatsAppConversationForm from '@main/features/conversation/WhatsAppConversationForm.vue'
@@ -12,7 +14,7 @@ describe('WhatsAppConversationForm', () => {
     }
     cy.intercept('GET', '**/whatsapp/templates*', { data: [] })
     cy.intercept('GET', '**/whatsapp/contacts/*/open-conversation*', { data: { exists: false } })
-    const i18n = createI18n({ locale: 'en-US', messages: {}, english: {} })
+    const i18n = createLingui({ i18n: createI18n({ ...english, english: english.messages }) })
     cy.mount(WhatsAppConversationForm, {
       props: { initialContact: contact },
       global: {

@@ -21,7 +21,7 @@
     <ResizableHandle
       v-if="!isMobile"
       class="w-1 bg-transparent after:w-1 can-hover:hover:after:bg-border"
-      :aria-label="i18n.ngettext('Conversation', 'Conversations', 2)"
+      :aria-label="t(conversationMessage, { count: 2 })"
     />
 
     <!-- v-show, not v-if: the list keeps its scroll position. -->
@@ -48,6 +48,8 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/vue'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useElementSize, useStorage } from '@vueuse/core'
@@ -58,6 +60,9 @@ import {
   ResizablePanel,
   ResizableHandle
 } from '@shared-ui/components/ui/resizable'
+
+const { t } = useLingui()
+const conversationMessage = msg({ message: '{count, plural, one {Conversation} other {Conversations}}' })
 
 defineOptions({ name: 'InboxLayout' })
 

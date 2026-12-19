@@ -1,3 +1,4 @@
+import { createLingui } from '@lingui/vue'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createI18n } from '@shared-ui/i18n'
@@ -39,7 +40,7 @@ async function initWidget () {
         const pinia = createPinia()
 
         app.use(pinia)
-        app.use(i18n)
+        app.use(createLingui({ i18n }))
         // Store widget config globally for access in App.vue
         app.config.globalProperties.$widgetConfig = widgetConfig
         app.config.globalProperties.$widgetLanguagePreference = language.requestedLocale

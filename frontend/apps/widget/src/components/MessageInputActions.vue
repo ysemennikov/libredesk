@@ -14,7 +14,7 @@
       v-if="fileUploadEnabled && canUploadFiles"
       @click="triggerFileUpload"
       :disabled="uploading || disabled"
-      :aria-label="i18n._('Attach file')"
+      :aria-label="t({ message: 'Attach file' })"
       variant="ghost"
       size="sm"
       class="h-8 w-8 p-0 hover:bg-muted/50 border-0"
@@ -30,8 +30,8 @@
         @click="toggleEmojiPicker"
         :disabled="disabled"
         :class="{ 'bg-muted': isEmojiPickerVisible }"
-        :title="i18n._('Add emoji')"
-        :aria-label="i18n._('Add emoji')"
+        :title="t({ message: 'Add emoji' })"
+        :aria-label="t({ message: 'Add emoji' })"
         variant="ghost"
         size="sm"
         class="h-8 w-8 p-0 hover:bg-muted/50 border-0"
@@ -61,10 +61,13 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, defineAsyncComponent } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { Button } from '@shared-ui/components/ui/button'
 import { Smile, Paperclip } from 'lucide-vue-next'
+
+const { t } = useLingui()
 
 const EmojiPicker = defineAsyncComponent(async () => {
   const [mod] = await Promise.all([import('vue-emoji-lite'), import('vue-emoji-lite/style.css')])

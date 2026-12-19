@@ -24,7 +24,7 @@
             <div class="flex items-center gap-2">
               <Clock class="w-5 h-5 text-muted-foreground" />
               <div>
-                <p class="ui-description">{{ i18n._('Last active') }}</p>
+                <p class="ui-description">{{ t({ message: 'Last active' }) }}</p>
                 <p class="text-sm font-medium text-foreground">
                   {{
                     props.initialValues.last_active_at
@@ -37,7 +37,7 @@
             <div class="flex items-center gap-2">
               <LogIn class="w-5 h-5 text-muted-foreground" />
               <div>
-                <p class="ui-description">{{ i18n._('Last login') }}</p>
+                <p class="ui-description">{{ t({ message: 'Last login' }) }}</p>
                 <p class="text-sm font-medium text-foreground">
                   {{
                     props.initialValues.last_login_at
@@ -58,7 +58,7 @@
           <Checkbox :checked="value" @update:checked="handleChange" />
         </FormControl>
         <div class="space-y-1 leading-none">
-          <FormLabel> {{ i18n._('Enabled') }} </FormLabel>
+          <FormLabel> {{ t({ message: 'Enabled' }) }} </FormLabel>
           <FormMessage />
         </div>
       </FormItem>
@@ -68,7 +68,7 @@
     <FormGrid
       ><FormField v-slot="{ field }" name="first_name">
         <FormItem v-auto-animate>
-          <FormLabel>{{ i18n.ngettext('First name', 'First names', 1) }}</FormLabel>
+          <FormLabel>{{ t(firstNameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="" v-bind="field" />
           </FormControl>
@@ -77,7 +77,7 @@
       </FormField>
       <FormField v-slot="{ field }" name="last_name">
         <FormItem>
-          <FormLabel>{{ i18n.ngettext('Last name', 'Last names', 1) }}</FormLabel>
+          <FormLabel>{{ t(lastNameMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="text" placeholder="" v-bind="field" />
           </FormControl>
@@ -86,7 +86,7 @@
       </FormField>
       <FormField v-slot="{ field }" name="email">
         <FormItem v-auto-animate>
-          <FormLabel>{{ i18n.ngettext('Email', 'Emails', 1) }}</FormLabel>
+          <FormLabel>{{ t(emailMessage, { count: 1 }) }}</FormLabel>
           <FormControl>
             <Input type="email" placeholder="" v-bind="field" />
           </FormControl>
@@ -96,11 +96,11 @@
     <FormGrid
       ><FormField v-slot="{ componentField, handleChange }" name="teams">
         <FormItem v-auto-animate>
-          <FormLabel>{{ i18n.ngettext('Team', 'Teams', 2) }}</FormLabel>
+          <FormLabel>{{ t(teamMessage, { count: 2 }) }}</FormLabel>
           <FormControl>
             <SelectTag
               :items="teamOptions"
-              :placeholder="i18n._('Select teams')"
+              :placeholder="t({ message: 'Select teams' })"
               v-model="componentField.modelValue"
               @update:modelValue="handleChange"
             />
@@ -110,11 +110,11 @@
       </FormField>
       <FormField v-slot="{ componentField, handleChange }" name="roles">
         <FormItem v-auto-animate>
-          <FormLabel>{{ i18n.ngettext('Role', 'Roles', 2) }}</FormLabel>
+          <FormLabel>{{ t(roleMessage, { count: 2 }) }}</FormLabel>
           <FormControl>
             <SelectTag
               :items="roleOptions"
-              :placeholder="i18n._('Select roles')"
+              :placeholder="t({ message: 'Select roles' })"
               v-model="componentField.modelValue"
               @update:modelValue="handleChange"
             />
@@ -124,18 +124,18 @@
       </FormField>
       <FormField v-slot="{ componentField }" name="availability_status" v-if="!isNewForm">
         <FormItem>
-          <FormLabel>{{ i18n._('Availability status') }}</FormLabel>
+          <FormLabel>{{ t({ message: 'Availability status' }) }}</FormLabel>
           <FormControl>
             <Select v-bind="componentField" v-model="componentField.modelValue">
               <SelectTrigger>
-                <SelectValue :placeholder="i18n._('Select availability status')" />
+                <SelectValue :placeholder="t({ message: 'Select availability status' })" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="active_group">{{ i18n.pgettext('Agent availability', 'Active') }}</SelectItem>
-                  <SelectItem value="away_manual">{{ i18n.ngettext('Away', 'Away', 1) }}</SelectItem>
+                  <SelectItem value="active_group">{{ t({ message: 'Active', context: 'Agent availability' }) }}</SelectItem>
+                  <SelectItem value="away_manual">{{ t(awayMessage, { count: 1 }) }}</SelectItem>
                   <SelectItem value="away_and_reassigning">
-                    {{ i18n._('Away and reassigning') }}
+                    {{ t({ message: 'Away and reassigning' }) }}
                   </SelectItem>
                 </SelectGroup>
               </SelectContent>
@@ -146,7 +146,7 @@
     ></FormGrid>
     <FormField v-slot="{ field }" name="new_password" v-if="!isNewForm">
       <FormItem class="max-w-xl">
-        <FormLabel>{{ i18n.ngettext('Set password', 'Set passwords', 1) }}</FormLabel>
+        <FormLabel>{{ t(setPasswordMessage, { count: 1 }) }}</FormLabel>
         <FormControl>
           <Input type="password" placeholder="" v-bind="field" />
         </FormControl>
@@ -160,10 +160,10 @@
       <div class="flex items-center justify-between">
         <div>
           <p class="text-base font-semibold text-foreground">
-            {{ i18n.ngettext('API key', 'API keys', 2) }}
+            {{ t(apiKeyMessage, { count: 2 }) }}
           </p>
           <p class="ui-description">
-            {{ i18n._('Generate API keys for this agent to access Libredesk programmatically.') }}
+            {{ t({ message: 'Generate API keys for this agent to access Libredesk programmatically.' }) }}
           </p>
         </div>
       </div>
@@ -174,7 +174,7 @@
           <div class="flex items-center gap-3">
             <Key class="w-4 h-4 text-muted-foreground" />
             <div>
-              <p class="text-sm font-medium">{{ i18n.ngettext('API key', 'API keys', 1) }}</p>
+              <p class="text-sm font-medium">{{ t(apiKeyMessage, { count: 1 }) }}</p>
               <p class="text-xs text-muted-foreground font-mono">{{ apiKeyData.api_key }}</p>
             </div>
           </div>
@@ -187,7 +187,7 @@
               :disabled="isAPIKeyLoading"
             >
               <RotateCcw class="w-4 h-4 mr-1" />
-              {{ i18n._('Regenerate') }}
+              {{ t({ message: 'Regenerate' }) }}
             </Button>
             <Button
               type="button"
@@ -197,14 +197,14 @@
               :disabled="isAPIKeyLoading"
             >
               <Trash2 class="w-4 h-4 mr-1" />
-              {{ i18n._('Revoke') }}
+              {{ t({ message: 'Revoke' }) }}
             </Button>
           </div>
         </div>
 
         <!-- Last Used Info -->
         <div v-if="apiKeyLastUsedAt" class="text-xs text-muted-foreground">
-          {{ i18n._('Last used') }}:
+          {{ t({ message: 'Last used:' }) }}
           {{ format(new Date(apiKeyLastUsedAt), 'PPpp') }}
         </div>
       </div>
@@ -212,10 +212,10 @@
       <!-- No API Key State -->
       <div v-else class="text-center py-6">
         <Key class="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-        <p class="ui-description mb-3">{{ i18n._('No API key has been generated for this agent.') }}</p>
+        <p class="ui-description mb-3">{{ t({ message: 'No API key has been generated for this agent.' }) }}</p>
         <Button type="button" @click="generateAPIKey" :disabled="isAPIKeyLoading">
           <Plus class="w-4 h-4" />
-          {{ i18n._('Generate API key') }}
+          {{ t({ message: 'Generate API key' }) }}
         </Button>
       </div>
     </div>
@@ -225,13 +225,13 @@
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {{ i18n._('API key generated') }}
+            {{ t({ message: 'API key generated' }) }}
           </DialogTitle>
           <DialogDescription> </DialogDescription>
         </DialogHeader>
         <div class="space-y-4">
           <div>
-            <Label class="text-sm font-medium">{{ i18n.ngettext('API key', 'API keys', 1) }}</Label>
+            <Label class="text-sm font-medium">{{ t(apiKeyMessage, { count: 1 }) }}</Label>
             <div class="flex items-center gap-2 mt-1">
               <Input v-model="newAPIKeyData.api_key" readonly class="font-mono text-sm" />
               <CopyButton
@@ -243,7 +243,7 @@
             </div>
           </div>
           <div>
-            <Label class="text-sm font-medium">{{ i18n.ngettext('Secret', 'Secrets', 1) }}</Label>
+            <Label class="text-sm font-medium">{{ t(secretMessage, { count: 1 }) }}</Label>
             <div class="flex items-center gap-2 mt-1">
               <Input v-model="newAPIKeyData.api_secret" readonly class="font-mono text-sm" />
               <CopyButton
@@ -256,15 +256,15 @@
           </div>
           <Alert>
             <AlertTriangle class="h-4 w-4" />
-            <AlertTitle>{{ i18n.ngettext('Warning', 'Warnings', 1) }}</AlertTitle>
+            <AlertTitle>{{ t(warningMessage, { count: 1 }) }}</AlertTitle>
             <AlertDescription>
-              {{ i18n._('This secret will only be shown once. Make sure to copy it now.') }}
+              {{ t({ message: 'This secret will only be shown once. Make sure to copy it now.' }) }}
             </AlertDescription>
           </Alert>
         </div>
         <DialogFooter>
           <Button type="button" @click="closeAPIKeyModal">{{
-            i18n._('Close')
+            t({ message: 'Close' })
           }}</Button>
         </DialogFooter>
       </DialogContent>
@@ -275,7 +275,7 @@
         <FormControl>
           <div class="flex items-center space-x-2">
             <Checkbox :checked="value" @update:checked="handleChange" />
-            <Label>{{ i18n.ngettext('Send welcome email?', 'Send welcome emails?', 1) }}</Label>
+            <Label>{{ t(sendWelcomeEmailMessage, { count: 1 }) }}</Label>
           </div>
         </FormControl>
         <FormMessage />
@@ -287,6 +287,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import FormGrid from '@shared-ui/components/FormGrid.vue'
 import { watch, onMounted, ref, computed } from 'vue'
 import { Button } from '@shared-ui/components/ui/button/index.js'
@@ -326,11 +327,23 @@ import {
   DialogTitle
 } from '@shared-ui/components/ui/dialog/index.js'
 import { Alert, AlertDescription, AlertTitle } from '@shared-ui/components/ui/alert/index.js'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useEmitter } from '@main/composables/useEmitter.js'
 import { EMITTER_EVENTS } from '@main/constants/emitterEvents.js'
 import { format } from 'date-fns'
 import api from '@main/api/index.js'
+
+const firstNameMessage = msg({ message: '{count, plural, one {First name} other {First names}}' })
+const lastNameMessage = msg({ message: '{count, plural, one {Last name} other {Last names}}' })
+const emailMessage = msg({ message: '{count, plural, one {Email} other {Emails}}' })
+const teamMessage = msg({ message: '{count, plural, one {Team} other {Teams}}' })
+const roleMessage = msg({ message: '{count, plural, one {Role} other {Roles}}' })
+const awayMessage = msg({ message: '{count, plural, one {Away} other {Away}}' })
+const setPasswordMessage = msg({ message: '{count, plural, one {Set password} other {Set passwords}}' })
+const apiKeyMessage = msg({ message: '{count, plural, one {API key} other {API keys}}' })
+const secretMessage = msg({ message: '{count, plural, one {Secret} other {Secrets}}' })
+const warningMessage = msg({ message: '{count, plural, one {Warning} other {Warnings}}' })
+const sendWelcomeEmailMessage = msg({ message: '{count, plural, one {Send welcome email?} other {Send welcome emails?}}' })
 
 const props = defineProps({
   initialValues: {
@@ -356,11 +369,12 @@ const props = defineProps({
     required: false
   }
 })
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const submitLabel = computed(() => {
   return (
     props.submitLabel ||
-    (props.isNewForm ? i18n._('Create') : i18n._('Save'))
+    (props.isNewForm ? i18n._(msg({ message: 'Create' })) : i18n._(msg({ message: 'Save' })))
   )
 })
 const teams = ref([])
@@ -387,7 +401,7 @@ onMounted(async () => {
   } catch (err) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'destructive',
-      description: i18n._('Something went wrong')
+      description: i18n._(msg({ message: 'Something went wrong' }))
     })
   }
 })
@@ -395,12 +409,12 @@ onMounted(async () => {
 const availabilityStatus = computed(() => {
   const status = form.values.availability_status
   if (status === 'active_group')
-    return { text: i18n.pgettext('Agent availability', 'Active'), color: 'bg-success text-success-foreground' }
+    return { text: i18n._(msg({ message: 'Active', context: 'Agent availability' })), color: 'bg-success text-success-foreground' }
   if (status === 'away_manual')
-    return { text: i18n._('{count, plural, one {Away} other {Away}}'), color: 'bg-warning text-warning-foreground' }
+    return { text: i18n._(msg({ message: '{count, plural, one {Away} other {Away}}' }), { count: 1 }), color: 'bg-warning text-warning-foreground' }
   if (status === 'away_and_reassigning')
-    return { text: i18n._('Away and reassigning'), color: 'bg-warning text-warning-foreground' }
-  return { text: i18n._('{count, plural, one {Offline} other {Offline}}'), color: 'bg-muted text-muted-foreground' }
+    return { text: i18n._(msg({ message: 'Away and reassigning' })), color: 'bg-warning text-warning-foreground' }
+  return { text: i18n._(msg({ message: '{count, plural, one {Offline} other {Offline}}' }), { count: 1 }), color: 'bg-muted text-muted-foreground' }
 })
 
 const teamOptions = computed(() =>
@@ -447,13 +461,13 @@ const generateAPIKey = async () => {
 
       showAPIKeyDialog.value = true
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('API key generated successfully')
+        description: i18n._(msg({ message: 'API key generated successfully' }))
       })
     }
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'destructive',
-      description: i18n._('Something went wrong')
+      description: i18n._(msg({ message: 'Something went wrong' }))
     })
   } finally {
     isAPIKeyLoading.value = false
@@ -473,12 +487,12 @@ const revokeAPIKey = async () => {
     apiKeyData.value.api_secret = ''
     apiKeyLastUsedAt.value = null
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-      description: i18n._('API key revoked successfully')
+      description: i18n._(msg({ message: 'API key revoked successfully' }))
     })
   } catch (error) {
     emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
       variant: 'destructive',
-      description: i18n._('Something went wrong')
+      description: i18n._(msg({ message: 'Something went wrong' }))
     })
   } finally {
     isAPIKeyLoading.value = false

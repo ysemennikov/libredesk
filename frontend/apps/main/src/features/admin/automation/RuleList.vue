@@ -8,23 +8,23 @@
         >
           {{ rule.name }}
         </router-link>
-        <Badge v-if="rule.enabled">{{ i18n._('Enabled') }}</Badge>
-        <Badge v-else variant="secondary">{{ i18n._('Disabled') }}</Badge>
+        <Badge v-if="rule.enabled">{{ t({ message: 'Enabled' }) }}</Badge>
+        <Badge v-else variant="secondary">{{ t({ message: 'Disabled' }) }}</Badge>
       </div>
       <DropdownMenu>
         <DataTableActionTrigger />
         <DropdownMenuContent>
           <DropdownMenuItem @click="navigateToEditRule(rule.id)">
             <Pencil class="mr-2 h-4 w-4" />
-            <span>{{ i18n._('Edit') }}</span>
+            <span>{{ t({ message: 'Edit' }) }}</span>
           </DropdownMenuItem>
           <DropdownMenuItem @click="$emit('toggle-rule', rule.id)" v-if="rule.enabled">
             <PowerOff class="mr-2 h-4 w-4" />
-            <span>{{ i18n._('Disable') }}</span>
+            <span>{{ t({ message: 'Disable' }) }}</span>
           </DropdownMenuItem>
           <DropdownMenuItem @click="$emit('toggle-rule', rule.id)" v-else>
             <Power class="mr-2 h-4 w-4" />
-            <span>{{ i18n._('Enable') }}</span>
+            <span>{{ t({ message: 'Enable' }) }}</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -32,7 +32,7 @@
             @click="() => (alertOpen = true)"
           >
             <Trash class="mr-2 h-4 w-4" />
-            <span>{{ i18n._('Delete') }}</span>
+            <span>{{ t({ message: 'Delete' }) }}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -43,15 +43,15 @@
   <AlertDialog :open="alertOpen" @update:open="alertOpen = $event">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ i18n._('Are you absolutely sure?') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ t({ message: 'Are you absolutely sure?' }) }}</AlertDialogTitle>
         <AlertDialogDescription>
-          {{ i18n._('This action cannot be undone. This will permanently delete this automation rule.') }}
+          {{ t({ message: 'This action cannot be undone. This will permanently delete this automation rule.' }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ i18n._('Cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ t({ message: 'Cancel' }) }}</AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="handleDelete">{{
-          i18n._('Delete')
+          t({ message: 'Delete' })
         }}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -59,6 +59,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import DataTableActionTrigger from '@main/components/datatable/DataTableActionTrigger.vue'
 import { ref } from 'vue'
 import {
@@ -80,6 +81,8 @@ import {
 import { Pencil, Power, PowerOff, Trash } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { Badge } from '@shared-ui/components/ui/badge'
+
+const { t } = useLingui()
 
 const router = useRouter()
 const alertOpen = ref(false)

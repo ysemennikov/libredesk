@@ -37,7 +37,7 @@
             <td :colspan="headers.length + (showDelete ? 1 : 0)" class="px-6 py-12 text-center">
               <div class="flex flex-col items-center space-y-4">
                 <span class="text-md text-muted-foreground">
-                  {{ i18n._('No results found') }}
+                  {{ t({ message: 'No results found' }) }}
                 </span>
               </div>
             </td>
@@ -69,9 +69,12 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { Trash2 } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
 import { Skeleton } from '@shared-ui/components/ui/skeleton'
+
+const { t } = useLingui()
 
 defineProps({
   headers: {

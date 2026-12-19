@@ -42,7 +42,7 @@
       </VirtualCommand>
       <Command v-else v-model:search-term="searchTerm" :filter-function="passThroughFilter">
         <CommandInput class="h-9" :placeholder="placeholder" :loading="searching" />
-        <CommandEmpty v-if="!searching">{{ i18n._('Not found') }}</CommandEmpty>
+        <CommandEmpty v-if="!searching">{{ t({ message: 'Not found' }) }}</CommandEmpty>
         <CommandList>
           <CommandGroup>
             <CommandItem
@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import { useLingui } from '@lingui/vue'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { CaretSortIcon, CheckIcon } from '@radix-icons/vue'
 import { cn } from '@shared-ui/lib/utils'
@@ -82,6 +83,8 @@ import {
   CommandItem,
   CommandList
 } from '@shared-ui/components/ui/command'
+
+const { t } = useLingui()
 
 defineOptions({ inheritAttrs: false })
 

@@ -1,6 +1,13 @@
 <script setup>
+import { useLingui } from '@lingui/vue'
+import { defineMessage } from '@lingui/core/macro'
 import { ChevronRight, FileText } from 'lucide-vue-next'
 import { Button } from '@shared-ui/components/ui/button'
+
+const { t } = useLingui()
+
+const articleCount = defineMessage({ message: '{count, plural, one {{count} article} other {{count} articles}}' })
+const collectionCount = defineMessage({ message: '{count, plural, one {{count} collection} other {{count} collections}}' })
 
 defineProps({
   collection: { type: Object, default: null },
@@ -24,13 +31,13 @@ defineEmits(['collection', 'article'])
         </p>
         <p class="text-xs text-muted-foreground">
           {{
-            i18n.ngettext('{count} article', '{count} articles', collection.article_count, { count: collection.article_count })
+            t(articleCount, { count: collection.article_count })
           }}
         </p>
       </template>
       <h3 v-else class="text-sm font-medium">
         {{
-          i18n.ngettext('{count} collection', '{count} collections', collections.length, { count: collections.length })
+          t(collectionCount, { count: collections.length })
         }}
       </h3>
     </div>
@@ -64,7 +71,7 @@ defineEmits(['collection', 'article'])
               >{{ child.description }}</span
             >
             <span class="block text-xs font-normal text-muted-foreground">{{
-              i18n.ngettext('{count} article', '{count} articles', child.article_count, { count: child.article_count })
+              t(articleCount, { count: child.article_count })
             }}</span>
           </span>
           <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

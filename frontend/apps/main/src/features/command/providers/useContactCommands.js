@@ -1,9 +1,10 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import {
   Download,
   MessageSquarePlus,
@@ -20,7 +21,7 @@ import { SECTIONS } from '../sections'
 
 export function useContactCommands() {
   const route = useRoute()
-  const i18n = useI18n()
+  const i18n = useLingui()
   const emitter = useEmitter()
   const contactStore = useContactStore()
 
@@ -33,8 +34,8 @@ export function useContactCommands() {
     return [
       {
         id: 'contact.start-conversation',
-        label: i18n._('Start conversation with contact'),
-        keywords: [i18n._('New conversation'), i18n._('Create')],
+        label: i18n._(msg({ message: 'Start conversation with contact' })),
+        keywords: [i18n._(msg({ message: 'New conversation' })), i18n._(msg({ message: 'Create' }))],
         section,
         icon: MessageSquarePlus,
         permission: perms.CONVERSATIONS_WRITE,
@@ -42,8 +43,8 @@ export function useContactCommands() {
       },
       {
         id: 'contact.add-note',
-        label: i18n._('Add note'),
-        keywords: [i18n._('{count, plural, one {Note} other {Notes}}')],
+        label: i18n._(msg({ message: 'Add note' })),
+        keywords: [i18n._(msg({ message: '{count, plural, one {Note} other {Notes}}' }), { count: 1 })],
         section,
         icon: StickyNote,
         permission: perms.CONTACT_NOTES_WRITE,
@@ -51,8 +52,8 @@ export function useContactCommands() {
       },
       {
         id: 'contact.toggle-block',
-        label: contact.enabled ? i18n._('Block contact') : i18n._('Unblock contact'),
-        keywords: [i18n._('Block'), i18n._('Unblock')],
+        label: contact.enabled ? i18n._(msg({ message: 'Block contact' })) : i18n._(msg({ message: 'Unblock contact' })),
+        keywords: [i18n._(msg({ message: 'Block' })), i18n._(msg({ message: 'Unblock' }))],
         section,
         icon: contact.enabled ? ShieldOff : ShieldCheck,
         permission: perms.CONTACTS_BLOCK,
@@ -60,7 +61,7 @@ export function useContactCommands() {
       },
       {
         id: 'contact.export',
-        label: i18n._('Export data'),
+        label: i18n._(msg({ message: 'Export data' })),
         keywords: ['download', 'json'],
         section,
         icon: Download,
@@ -69,8 +70,8 @@ export function useContactCommands() {
       },
       {
         id: 'contact.delete',
-        label: i18n._('Delete contact'),
-        keywords: [i18n._('Delete')],
+        label: i18n._(msg({ message: 'Delete contact' })),
+        keywords: [i18n._(msg({ message: 'Delete' }))],
         section,
         icon: Trash2,
         permission: perms.CONTACTS_DELETE,

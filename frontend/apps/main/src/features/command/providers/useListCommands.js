@@ -1,8 +1,9 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { ArrowUpDown, CheckSquare, CircleDot, Filter } from 'lucide-vue-next'
 import { useConversationStore } from '@main/stores/conversation'
 import { useBulkActionPermissions } from '@main/composables/useBulkActionPermissions'
@@ -23,7 +24,7 @@ export const isConversationListRoute = (route) =>
 
 export function useListCommands() {
   const route = useRoute()
-  const i18n = useI18n()
+  const i18n = useLingui()
   const conversationStore = useConversationStore()
   const { canBulkAct } = useBulkActionPermissions()
 
@@ -38,8 +39,8 @@ export function useListCommands() {
       commands.push(
         {
           id: 'list.status',
-          label: i18n._('Filter by status'),
-          keywords: [i18n._('{count, plural, one {Filter} other {Filters}}'), i18n._('{count, plural, one {Status} other {Statuses}}')],
+          label: i18n._(msg({ message: 'Filter by status' })),
+          keywords: [i18n._(msg({ message: '{count, plural, one {Filter} other {Filters}}' }), { count: 1 }), i18n._(msg({ message: '{count, plural, one {Status} other {Statuses}}' }), { count: 1 })],
           section,
           icon: Filter,
           group: true
@@ -59,7 +60,7 @@ export function useListCommands() {
     commands.push(
       {
         id: 'list.sort',
-        label: i18n._('Sort by'),
+        label: i18n._(msg({ message: 'Sort by' })),
         keywords: ['order'],
         section,
         icon: ArrowUpDown,
@@ -77,7 +78,7 @@ export function useListCommands() {
     if (canBulkAct.value && conversationStore.conversationsList.length) {
       commands.push({
         id: 'list.select-all',
-        label: i18n._('Select all conversations'),
+        label: i18n._(msg({ message: 'Select all conversations' })),
         keywords: ['bulk'],
         section,
         icon: CheckSquare,

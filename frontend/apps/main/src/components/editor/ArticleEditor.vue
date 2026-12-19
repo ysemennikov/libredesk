@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
 import { ref, watch } from 'vue'
 import { EditorContent } from '@tiptap/vue-3'
 import EditorToolbar from './EditorToolbar.vue'
@@ -48,9 +49,9 @@ import EditorLinkDialog from './EditorLinkDialog.vue'
 import EditorYoutubeDialog from './EditorYoutubeDialog.vue'
 import { buildArticleExtensions } from './editorExtensions'
 import { useTextEditor } from './useTextEditor'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 
-const i18n = useI18n()
+const i18n = useLingui()
 
 const textContent = defineModel('textContent', { default: '' })
 const htmlContent = defineModel('htmlContent', { default: '' })
@@ -76,8 +77,8 @@ const imageInput = ref(null)
 const { editor, insertImages, focus } = useTextEditor({
   extensions: buildArticleExtensions({
     getPlaceholder: () => props.placeholder,
-    embedTitle: i18n._('YouTube video'),
-    defaultSummary: i18n._('Summary')
+    embedTitle: i18n._(msg({ message: 'YouTube video' })),
+    defaultSummary: i18n._(msg({ message: 'Summary' }))
   }),
   htmlContent,
   textContent,

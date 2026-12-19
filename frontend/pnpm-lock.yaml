@@ -27,11 +27,14 @@ importers:
         specifier: ^3.6.0
         version: 3.12.4
       '@lingui/core':
-        specifier: 6.10.1
-        version: 6.10.1(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)
+        specifier: 6.13.0
+        version: 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)
       '@lingui/message-utils':
-        specifier: 6.10.1
-        version: 6.10.1
+        specifier: 6.13.0
+        version: 6.13.0
+      '@lingui/vue':
+        specifier: 6.13.0
+        version: 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1))(vue@3.5.44)
       '@radix-icons/vue':
         specifier: ^1.0.0
         version: 1.0.0(vue@3.5.44)
@@ -184,20 +187,20 @@ importers:
         specifier: ^7.29.0
         version: 7.29.20(supports-color@8.1.1)
       '@lingui/babel-plugin-lingui-macro':
-        specifier: 6.10.1
-        version: 6.10.1(@babel/core@7.29.20(supports-color@8.1.1))
+        specifier: 6.13.0
+        version: 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))
       '@lingui/cli':
-        specifier: 6.10.1
-        version: 6.10.1(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)
+        specifier: 6.13.0
+        version: 6.13.0(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)
       '@lingui/conf':
-        specifier: 6.10.1
-        version: 6.10.1
+        specifier: 6.13.0
+        version: 6.13.0
       '@lingui/extractor-vue':
-        specifier: 6.10.1
-        version: 6.10.1(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)
+        specifier: 6.13.0
+        version: 6.13.0(@lingui/vue@6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1))(vue@3.5.44))(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)
       '@lingui/format-po-gettext':
-        specifier: 6.10.1
-        version: 6.10.1
+        specifier: 6.13.0
+        version: 6.13.0
       '@rushstack/eslint-patch':
         specifier: ^1.10.5
         version: 1.16.1
@@ -227,7 +230,7 @@ importers:
         version: 9.33.0(eslint@8.57.1(supports-color@8.1.1))(supports-color@8.1.1)
       jsdom:
         specifier: ^29.0.1
-        version: 29.1.1
+        version: 29.1.1(@noble/hashes@2.5.1)
       pofile:
         specifier: ^1.1.4
         version: 1.1.4
@@ -254,7 +257,7 @@ importers:
         version: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@26.6.12)(jsdom@29.1.1)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1))
+        version: 4.1.12(@types/node@26.6.12)(jsdom@29.1.1(@noble/hashes@2.5.1))(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1))
 
 packages:
 
@@ -799,12 +802,12 @@ packages:
   '@lezer/lr@1.4.11':
     resolution: {integrity: sha512-UwgZcl1R66H2hDzBrA7kWyYmX6s8p5TQ+e/t7CuvgCtBEPxbEPaHYHu+pJBvTvDotEJpuQkJjbXuHiw5Cixxgw==}
 
-  '@lingui/babel-plugin-extract-messages@6.10.1':
-    resolution: {integrity: sha512-geg2chO+ahysUT7RdPdOMHNVb2hpM7jDrQpro+IyZKG6NwZ6BlsroxXpJKC27k/Jw1g7uvMBrkw7zOPeGCfi5A==}
+  '@lingui/babel-plugin-extract-messages@6.13.0':
+    resolution: {integrity: sha512-0sy8z6wZc3PK3Hf2UXqANPp7PDh6mUieS7ppSSKaajntgP8r0VDBUQs514eUPDNvpUL3wvksZ3TKvB+VvW0jXQ==}
     engines: {node: '>=22.19.0'}
 
-  '@lingui/babel-plugin-lingui-macro@6.10.1':
-    resolution: {integrity: sha512-AQs7UsweJS+JMb1ySzETHFktdgwmdQaJM7B9WWVvuhJv0BtiI/S/XJcl2Nyh93mvWD3HArIFRWECKnZ0y5lIeQ==}
+  '@lingui/babel-plugin-lingui-macro@6.13.0':
+    resolution: {integrity: sha512-5SzW1Sm9m26kzA/PxvQT3L5TRyWCi3zj+vRUKOXnDoXpQsT/K5GbkU5bvhPRd+1pOC9e0kb0Pz3tzTtetVtZGw==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@babel/core': ^7.20.12 || ^8.0.0
@@ -812,8 +815,8 @@ packages:
       '@babel/core':
         optional: true
 
-  '@lingui/cli@6.10.1':
-    resolution: {integrity: sha512-C80aWjnGutoPFkw7F995yt3APK32+7X5d36DdyL5MKSrAHf8irBOG2wjy2nhm6gjDWOS0+s6zCTh8HX2HDC+CQ==}
+  '@lingui/cli@6.13.0':
+    resolution: {integrity: sha512-N8meeUZRpS5MlSZmVS9RZr/lB035+vZryBw3acj1hkmuBsYK/Yt1NnFwFKybKAy0xehiTJoU/bJrapAcCxsqiA==}
     engines: {node: '>=22.19.0'}
     hasBin: true
     peerDependencies:
@@ -825,12 +828,12 @@ packages:
       rolldown:
         optional: true
 
-  '@lingui/conf@6.10.1':
-    resolution: {integrity: sha512-utgrZY0AUj08dLi/9jSrR0chwBlvPKjGGDCPHR1UHCVZb/EIxskbITiCVITUfVuxp5+FMSPMm0V1lzF1Q86qlg==}
+  '@lingui/conf@6.13.0':
+    resolution: {integrity: sha512-k7rcL0Wc6h++y1otg0Y3yrfVgOSd1Ay5PS04YS5D1Gz1IOVUdmn8P85+2oNptTKbqqnZZUo4wfN+Kf2YdAmbHQ==}
     engines: {node: '>=22.19.0'}
 
-  '@lingui/core@6.10.1':
-    resolution: {integrity: sha512-s2b2yyXBwNFdKz5r3S9zaGLlJpSTH3+k+q0RGQr/TbjoTDsuTCMbHHT6stTWj377/4p/E3UTOrIy7r7J5jTGUA==}
+  '@lingui/core@6.13.0':
+    resolution: {integrity: sha512-D0d6lI2CHqEjWpN5ae4h68GpDfIDymOrig5F1H7dY4ZqqrLylLg6sCmqcswevCYfKT6pZf1xVbYRBUmGXNXt2A==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       babel-plugin-macros: 2 || 3
@@ -838,85 +841,106 @@ packages:
       babel-plugin-macros:
         optional: true
 
-  '@lingui/extractor-vue@6.10.1':
-    resolution: {integrity: sha512-E3iGE4pYvqVeX5zw2qzLOuEMQnrXSeByjs0mykG334cwPvY46FulK0Q4Ix5IACvVispkTSArZjbXMPFnInEVqQ==}
+  '@lingui/extractor-vue@6.13.0':
+    resolution: {integrity: sha512-qHp/B125K9oE1EK/vhP1jo4/QwcCoRuh3tsFGDLCZHZ4gpyb58w37uFyfGYQ5vri6Aq9k2MmSi47QVF5JSRM6Q==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      '@lingui/vue': ^6
+    peerDependenciesMeta:
+      '@lingui/vue':
+        optional: true
+
+  '@lingui/format-po-gettext@6.13.0':
+    resolution: {integrity: sha512-nYd1ukaUE0BkJjnLaAkIsbkFWCDFlC1ELeNLUQE555YQ60GFU09vLYwlhnPkH/XA8NjXdUfP0r6/cky09qIbSQ==}
     engines: {node: '>=22.19.0'}
 
-  '@lingui/format-po-gettext@6.10.1':
-    resolution: {integrity: sha512-do8KCBL0RMFizQzsbvvtQmiq5Oj7C9WCrEs6aRlyn2XIITdGR++mJqK8btwciUFLvpfzBgdTgMI3HMriGIBpGQ==}
+  '@lingui/format-po@6.13.0':
+    resolution: {integrity: sha512-zbYxFYqRPFjrFE2+P+jkmWhBCwAEEqb3bxe/sI3sqHPnz8HDvaU/HJPQPASvH70GvsSb7K2eYszbeEm0CAtQgQ==}
     engines: {node: '>=22.19.0'}
 
-  '@lingui/format-po@6.10.1':
-    resolution: {integrity: sha512-C+PjhCV4ERBCTFFymcIpBNfZaQfMcwh97+YENvmqgaUNQ95WcMVV9dk+qV+V+QG4g82a6ZCNbce1zSAxoy7rdw==}
+  '@lingui/message-utils@6.13.0':
+    resolution: {integrity: sha512-/Ht+nqqwkFZ52Tce/yf/LGpmDNLw9T4pDDvYX6Qck50A+AoAggD0Pxh5vm09G6sUJGObyUz5e+erBTYMWr7QPQ==}
     engines: {node: '>=22.19.0'}
 
-  '@lingui/message-utils@6.10.1':
-    resolution: {integrity: sha512-IzCtKG+wtC0uMFs7pONVAFscHzQN0FjW6RG7DULVJcHaLmH/hOGc7QpGX7Jzm7d8QguDfUM0QmSwFwLkYDmNvQ==}
-    engines: {node: '>=22.19.0'}
-
-  '@lingui/native-tools-android-arm64@0.1.6':
-    resolution: {integrity: sha512-kAwVqJlKv868dGJOhqXXqHwhI3bOlvdHSZz8rozlEEidvBuw6Srr0Es5hwisLlwybzcTYstjOeVGxmvu3QAV4g==}
+  '@lingui/native-tools-android-arm64@0.2.1':
+    resolution: {integrity: sha512-6NnvWHf+Qv7j3fFhyDPvmiNM3tGhpQjlPLZ7VzMQ+Ycu5hoPcgNLcHC8slFEtuZ9fpkRVPxtdVarwX/Jcvpqgg==}
     engines: {node: '>=22.19.0'}
     cpu: [arm64]
     os: [android]
 
-  '@lingui/native-tools-darwin-arm64@0.1.6':
-    resolution: {integrity: sha512-0KEoSob+pYS1jyRB+2bJp78L2L2i/VODFIk5Gs8LmKV58xZ+uN8MOhf1dYBBsi6+0tiqPartSCk3WA4i+lKPUQ==}
+  '@lingui/native-tools-darwin-arm64@0.2.1':
+    resolution: {integrity: sha512-zJEKzGDBKilUYAgkcvhCOZ6Un1vnIUtYxK0In8qVQyR/auLnCQhVVVQvOFEs0F09D052Y6KVm8bIJjbtvIA8Gw==}
     engines: {node: '>=22.19.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@lingui/native-tools-darwin-x64@0.1.6':
-    resolution: {integrity: sha512-e7liIjkzbJ8w3F9PHzZPmpYpeiv7XO4Np9J1tEpUamKYEdYBNt4AKr/UmWAQ7AjxbZSV9N8lj1ulUl3pdFUuaQ==}
+  '@lingui/native-tools-darwin-x64@0.2.1':
+    resolution: {integrity: sha512-JR954wTLsJwVpKLGMXBXjJQQgpgFq/yrm+AusLEnvFZaA7hPHrmmNgwXi93ixmrpRwSg3tpFywRORpUcuUxzMg==}
     engines: {node: '>=22.19.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@lingui/native-tools-linux-arm64-gnu@0.1.6':
-    resolution: {integrity: sha512-JKu/8CvLsYUiRbRSnuzmrQk24tfuizgnDYlMxE5/awUUrRE+GlpaMP76PhJpkl+tV0v7t6zVe3+I5lbq7LaqVw==}
+  '@lingui/native-tools-linux-arm64-gnu@0.2.1':
+    resolution: {integrity: sha512-ilqCKQnTJz5hHKCXGjDcMlMLEN5f/wsmXE8xVgCw6V8XOjdgaKaXZVG8Ad+Rr8P+87fDxHXb8lQt9uSEIEB8/w==}
     engines: {node: '>=22.19.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@lingui/native-tools-linux-arm64-musl@0.1.6':
-    resolution: {integrity: sha512-Aeexf/Ta0nZDZz3cDMAZ95GmFZ2lOxMwf1FK/ShK+U4WcNVSn3aI2KeuOeaLUfot9ZT8AiIIELPV4gO6b/GJgg==}
+  '@lingui/native-tools-linux-arm64-musl@0.2.1':
+    resolution: {integrity: sha512-azRATaytSz1Jdy7oyn+vWhjy9ouNkEFoDGe7YFUFpg4XickbmpzcLxj/PdpB6/XPCNc66KfM7EbjR/Ug/ypTrQ==}
     engines: {node: '>=22.19.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@lingui/native-tools-linux-x64-gnu@0.1.6':
-    resolution: {integrity: sha512-SwX1dLcQE9pVcXwIxSGTE2+zBmaO6NbjD9XPqCiyoO8RFTkUTLjdnRDGHxFlFpIGMlVArQz5mMQ6coyUFl+AiA==}
+  '@lingui/native-tools-linux-x64-gnu@0.2.1':
+    resolution: {integrity: sha512-SHTFSeK5qeVbeQtS/2PPsz2DuUxHt5TQOLWN8INRVIv02InyGrLUjBQrUblPHzADKqVPVYMIDvCn8JX/Dc/Pvw==}
     engines: {node: '>=22.19.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@lingui/native-tools-linux-x64-musl@0.1.6':
-    resolution: {integrity: sha512-aWI8e10I6i7K9BG77LJDHREozx/VT8j8onf0wxd43ACor2S1VwS0ZNlIfpNWQTWovmU/CUliGO/VWQq2jGa+Sg==}
+  '@lingui/native-tools-linux-x64-musl@0.2.1':
+    resolution: {integrity: sha512-LFRwcU6/D67uTLYFyKKe254ohpryaRx1c4knGA4p+0s6lSmxlvEhkiNyjPSDCOtL/0G5bu+AdeWZJRPExz5AbQ==}
     engines: {node: '>=22.19.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@lingui/native-tools-win32-arm64-msvc@0.1.6':
-    resolution: {integrity: sha512-M2TZP4gKgLaLbiboXIrY5+8GsaQLHvZ8E6cUFgAuSaBa8AMa73+pZO1eay/St9t8yDh6EL6hOlqN0HedUHMwyQ==}
+  '@lingui/native-tools-win32-arm64-msvc@0.2.1':
+    resolution: {integrity: sha512-YsTvRaRs6/+705F5ycU5OEUbWJN30zx30TAYtNwK3Fs1zRSk0vYBsPAjRsx6yXJdBZu19XSU/qxiHpX3OCu7lQ==}
     engines: {node: '>=22.19.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@lingui/native-tools-win32-x64-msvc@0.1.6':
-    resolution: {integrity: sha512-5KvuSTFtDB8UGHS3Rxd+juYZgc51isQSx0hPukDObre6UxZGuUVCBmJ9YwoGVzXedViiNGmsQvrnCTBbVqI75g==}
+  '@lingui/native-tools-win32-x64-msvc@0.2.1':
+    resolution: {integrity: sha512-lScQYCXUDs269n8IF7aEorUbTQ3znnW6oLeJ2wghxd3gFDwn2iIIOocbl08QorbTswndgKYC1Nn5OuTRoK2F5Q==}
     engines: {node: '>=22.19.0'}
     cpu: [x64]
     os: [win32]
 
-  '@lingui/native-tools@0.1.6':
-    resolution: {integrity: sha512-xsn2R9YvWL9WuemM0ivSlXy14ORlfvPYLxFP3kbcFU3Pg5T9aRnmYOTfwszwGnjt4QsORO1mHHZT6k/Wr7V9pA==}
+  '@lingui/native-tools@0.2.1':
+    resolution: {integrity: sha512-rZILH38TR2ew/kI6XbQf1YubCyfzBJHChJVbFI9Ubk5W1xQhwJj11AjkfZ1UemyAbKGXFkNPVdI7TBz66jWhLg==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@lingui/conf': ^6.0.1
+
+  '@lingui/vue@6.13.0':
+    resolution: {integrity: sha512-68lC25lmKth3EayMyUHQUAdnPnHUgdefYyk0bXkhVdT9rda/2pUQZbU0SAOzQ8pB4OxeNcBJDXWfSPNlMguGwQ==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      '@babel/core': ^7.20.12 || ^8.0.0
+      babel-plugin-macros: 2 || 3
+      vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+      vue: ^3.4.0
+    peerDependenciesMeta:
+      '@babel/core':
+        optional: true
+      babel-plugin-macros:
+        optional: true
+      vite:
+        optional: true
 
   '@mapbox/jsonlint-lines-primitives@2.0.3':
     resolution: {integrity: sha512-0SElaV0uMxEnxzBhhX9WTuPyUeMsAN/SS0i16tjuba4/mio63MG9khjC1a0JAiPGXAwvwm4UfHJURCN7nyudQg==}
@@ -966,6 +990,10 @@ packages:
     cpu: [x64]
     os: [linux]
     libc: [glibc]
+
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
+    engines: {node: '>= 20.19.0'}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -2859,9 +2887,6 @@ packages:
     resolution: {integrity: sha512-iUivApKYw5GpZmq2Sy6El99j7noo8QSUFZlyQtr3HCkosC/b5wKF6/Y3teiHIlaM8WI38sAT3P+51rB0lhAhJA==}
     engines: {node: '>= 20'}
 
-  js-sha256@0.10.1:
-    resolution: {integrity: sha512-5obBtsz9301ULlsgggLg542s/jqtddfOpV5KJc4hajc9JV8GeY2gZHSVpYBn4nWqAUTJ9v+xwtbJ1mIBgIH5Vw==}
-
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
@@ -4576,7 +4601,9 @@ snapshots:
 
   '@eslint/js@8.57.1': {}
 
-  '@exodus/bytes@1.16.0': {}
+  '@exodus/bytes@1.16.0(@noble/hashes@2.5.1)':
+    optionalDependencies:
+      '@noble/hashes': 2.5.1
 
   '@floating-ui/core@1.8.0':
     dependencies:
@@ -4704,30 +4731,30 @@ snapshots:
     dependencies:
       '@lezer/common': 1.5.4
 
-  '@lingui/babel-plugin-extract-messages@6.10.1':
+  '@lingui/babel-plugin-extract-messages@6.13.0':
     dependencies:
-      '@lingui/conf': 6.10.1
+      '@lingui/conf': 6.13.0
 
-  '@lingui/babel-plugin-lingui-macro@6.10.1(@babel/core@7.29.20(supports-color@8.1.1))':
+  '@lingui/babel-plugin-lingui-macro@6.13.0(@babel/core@7.29.20(supports-color@8.1.1))':
     dependencies:
-      '@lingui/conf': 6.10.1
-      '@lingui/message-utils': 6.10.1
+      '@lingui/conf': 6.13.0
+      '@lingui/message-utils': 6.13.0
     optionalDependencies:
       '@babel/core': 7.29.20(supports-color@8.1.1)
 
-  '@lingui/cli@6.10.1(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)':
+  '@lingui/cli@6.13.0(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)':
     dependencies:
       '@babel/core': 7.29.20(supports-color@8.1.1)
-      '@babel/generator': 7.29.8
-      '@babel/parser': 7.29.9
-      '@babel/types': 7.29.8
-      '@lingui/babel-plugin-extract-messages': 6.10.1
-      '@lingui/babel-plugin-lingui-macro': 6.10.1(@babel/core@7.29.20(supports-color@8.1.1))
-      '@lingui/conf': 6.10.1
-      '@lingui/core': 6.10.1(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)
-      '@lingui/format-po': 6.10.1
-      '@lingui/message-utils': 6.10.1
-      '@lingui/native-tools': 0.1.6(@lingui/conf@6.10.1)
+      '@babel/generator': 7.29.20
+      '@babel/parser': 7.29.20
+      '@babel/types': 7.29.20
+      '@lingui/babel-plugin-extract-messages': 6.13.0
+      '@lingui/babel-plugin-lingui-macro': 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))
+      '@lingui/conf': 6.13.0
+      '@lingui/core': 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)
+      '@lingui/format-po': 6.13.0
+      '@lingui/message-utils': 6.13.0
+      '@lingui/native-tools': 0.2.1(@lingui/conf@6.13.0)
       chokidar: 5.0.0
       cli-table3: 0.6.5
       commander: 14.0.3
@@ -4745,94 +4772,111 @@ snapshots:
       - babel-plugin-macros
       - supports-color
 
-  '@lingui/conf@6.10.1':
+  '@lingui/conf@6.13.0':
     dependencies:
       jest-validate: 29.7.0
       jiti: 2.7.0
       lilconfig: 3.1.4
       normalize-path: 3.0.0
 
-  '@lingui/core@6.10.1(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)':
+  '@lingui/core@6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)':
     dependencies:
-      '@lingui/babel-plugin-lingui-macro': 6.10.1(@babel/core@7.29.20(supports-color@8.1.1))
-      '@lingui/message-utils': 6.10.1
+      '@lingui/babel-plugin-lingui-macro': 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))
+      '@lingui/message-utils': 6.13.0
     optionalDependencies:
       babel-plugin-macros: 3.1.0
     transitivePeerDependencies:
       - '@babel/core'
 
-  '@lingui/extractor-vue@6.10.1(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)':
+  '@lingui/extractor-vue@6.13.0(@lingui/vue@6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1))(vue@3.5.44))(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)':
     dependencies:
-      '@lingui/cli': 6.10.1(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)
-      '@lingui/conf': 6.10.1
+      '@lingui/cli': 6.13.0(babel-plugin-macros@3.1.0)(esbuild@0.25.12)(supports-color@8.1.1)
+      '@lingui/conf': 6.13.0
       '@vue/compiler-sfc': 3.5.44
+    optionalDependencies:
+      '@lingui/vue': 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1))(vue@3.5.44)
     transitivePeerDependencies:
       - babel-plugin-macros
       - esbuild
       - rolldown
       - supports-color
 
-  '@lingui/format-po-gettext@6.10.1':
+  '@lingui/format-po-gettext@6.13.0':
     dependencies:
-      '@lingui/conf': 6.10.1
-      '@lingui/format-po': 6.10.1
-      '@lingui/message-utils': 6.10.1
+      '@lingui/conf': 6.13.0
+      '@lingui/format-po': 6.13.0
+      '@lingui/message-utils': 6.13.0
       '@messageformat/parser': 5.2.0
       pofile-ts: 4.0.3
 
-  '@lingui/format-po@6.10.1':
+  '@lingui/format-po@6.13.0':
     dependencies:
-      '@lingui/conf': 6.10.1
-      '@lingui/message-utils': 6.10.1
+      '@lingui/conf': 6.13.0
+      '@lingui/message-utils': 6.13.0
       pofile-ts: 4.0.3
 
-  '@lingui/message-utils@6.10.1':
+  '@lingui/message-utils@6.13.0':
     dependencies:
       '@messageformat/date-skeleton': 1.1.0
       '@messageformat/parser': 5.2.0
-      js-sha256: 0.10.1
+      '@noble/hashes': 2.5.1
 
-  '@lingui/native-tools-android-arm64@0.1.6':
+  '@lingui/native-tools-android-arm64@0.2.1':
     optional: true
 
-  '@lingui/native-tools-darwin-arm64@0.1.6':
+  '@lingui/native-tools-darwin-arm64@0.2.1':
     optional: true
 
-  '@lingui/native-tools-darwin-x64@0.1.6':
+  '@lingui/native-tools-darwin-x64@0.2.1':
     optional: true
 
-  '@lingui/native-tools-linux-arm64-gnu@0.1.6':
+  '@lingui/native-tools-linux-arm64-gnu@0.2.1':
     optional: true
 
-  '@lingui/native-tools-linux-arm64-musl@0.1.6':
+  '@lingui/native-tools-linux-arm64-musl@0.2.1':
     optional: true
 
-  '@lingui/native-tools-linux-x64-gnu@0.1.6':
+  '@lingui/native-tools-linux-x64-gnu@0.2.1':
     optional: true
 
-  '@lingui/native-tools-linux-x64-musl@0.1.6':
+  '@lingui/native-tools-linux-x64-musl@0.2.1':
     optional: true
 
-  '@lingui/native-tools-win32-arm64-msvc@0.1.6':
+  '@lingui/native-tools-win32-arm64-msvc@0.2.1':
     optional: true
 
-  '@lingui/native-tools-win32-x64-msvc@0.1.6':
+  '@lingui/native-tools-win32-x64-msvc@0.2.1':
     optional: true
 
-  '@lingui/native-tools@0.1.6(@lingui/conf@6.10.1)':
+  '@lingui/native-tools@0.2.1(@lingui/conf@6.13.0)':
     dependencies:
-      '@lingui/conf': 6.10.1
+      '@lingui/conf': 6.13.0
       '@swc/types': 0.1.28
     optionalDependencies:
-      '@lingui/native-tools-android-arm64': 0.1.6
-      '@lingui/native-tools-darwin-arm64': 0.1.6
-      '@lingui/native-tools-darwin-x64': 0.1.6
-      '@lingui/native-tools-linux-arm64-gnu': 0.1.6
-      '@lingui/native-tools-linux-arm64-musl': 0.1.6
-      '@lingui/native-tools-linux-x64-gnu': 0.1.6
-      '@lingui/native-tools-linux-x64-musl': 0.1.6
-      '@lingui/native-tools-win32-arm64-msvc': 0.1.6
-      '@lingui/native-tools-win32-x64-msvc': 0.1.6
+      '@lingui/native-tools-android-arm64': 0.2.1
+      '@lingui/native-tools-darwin-arm64': 0.2.1
+      '@lingui/native-tools-darwin-x64': 0.2.1
+      '@lingui/native-tools-linux-arm64-gnu': 0.2.1
+      '@lingui/native-tools-linux-arm64-musl': 0.2.1
+      '@lingui/native-tools-linux-x64-gnu': 0.2.1
+      '@lingui/native-tools-linux-x64-musl': 0.2.1
+      '@lingui/native-tools-win32-arm64-msvc': 0.2.1
+      '@lingui/native-tools-win32-x64-msvc': 0.2.1
+
+  '@lingui/vue@6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1))(vue@3.5.44)':
+    dependencies:
+      '@babel/generator': 7.29.20
+      '@babel/parser': 7.29.20
+      '@babel/types': 7.29.20
+      '@lingui/babel-plugin-lingui-macro': 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))
+      '@lingui/conf': 6.13.0
+      '@lingui/core': 6.13.0(@babel/core@7.29.20(supports-color@8.1.1))(babel-plugin-macros@3.1.0)
+      '@vue/compiler-core': 3.5.44
+      vue: 3.5.44
+    optionalDependencies:
+      '@babel/core': 7.29.20(supports-color@8.1.1)
+      babel-plugin-macros: 3.1.0
+      vite: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1)
 
   '@mapbox/jsonlint-lines-primitives@2.0.3': {}
 
@@ -4890,6 +4934,8 @@ snapshots:
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
+
+  '@noble/hashes@2.5.1': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -6332,10 +6378,10 @@ snapshots:
     dependencies:
       assert-plus: 1.0.0
 
-  data-urls@7.0.0:
+  data-urls@7.0.0(@noble/hashes@2.5.1):
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 16.0.1
+      whatwg-url: 16.0.1(@noble/hashes@2.5.1)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -6796,9 +6842,9 @@ snapshots:
 
   hookable@5.5.3: {}
 
-  html-encoding-sniffer@6.0.0:
+  html-encoding-sniffer@6.0.0(@noble/hashes@2.5.1):
     dependencies:
-      '@exodus/bytes': 1.16.0
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.5.1)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -6921,8 +6967,6 @@ snapshots:
       '@hapi/topo': 6.0.2
       '@standard-schema/spec': 1.1.0
 
-  js-sha256@0.10.1: {}
-
   js-tokens@4.0.0: {}
 
   js-yaml@4.3.2:
@@ -6931,17 +6975,17 @@ snapshots:
 
   jsbn@0.1.1: {}
 
-  jsdom@29.1.1:
+  jsdom@29.1.1(@noble/hashes@2.5.1):
     dependencies:
       '@asamuzakjp/css-color': 5.1.11
       '@asamuzakjp/dom-selector': 7.1.1
       '@bramus/specificity': 2.4.3
       '@csstools/css-syntax-patches-for-csstree': 1.1.15(css-tree@3.2.1)
-      '@exodus/bytes': 1.16.0
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.5.1)
       css-tree: 3.2.1
-      data-urls: 7.0.0
+      data-urls: 7.0.0(@noble/hashes@2.5.1)
       decimal.js: 10.6.0
-      html-encoding-sniffer: 6.0.0
+      html-encoding-sniffer: 6.0.0(@noble/hashes@2.5.1)
       is-potential-custom-element-name: 1.0.1
       lru-cache: 11.5.3
       parse5: 8.0.1
@@ -6952,7 +6996,7 @@ snapshots:
       w3c-xmlserializer: 5.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
-      whatwg-url: 16.0.1
+      whatwg-url: 16.0.1(@noble/hashes@2.5.1)
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -7976,7 +8020,7 @@ snapshots:
       jiti: 1.21.7
       sass: 1.106.1
 
-  vitest@4.1.12(@types/node@26.6.12)(jsdom@29.1.1)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1)):
+  vitest@4.1.12(@types/node@26.6.12)(jsdom@29.1.1(@noble/hashes@2.5.1))(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1)):
     dependencies:
       '@vitest/expect': 4.1.12
       '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(sass@1.106.1))
@@ -8000,7 +8044,7 @@ snapshots:
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 26.6.12
-      jsdom: 29.1.1
+      jsdom: 29.1.1(@noble/hashes@2.5.1)
     transitivePeerDependencies:
       - msw
 
@@ -8080,9 +8124,9 @@ snapshots:
 
   whatwg-mimetype@5.0.0: {}
 
-  whatwg-url@16.0.1:
+  whatwg-url@16.0.1(@noble/hashes@2.5.1):
     dependencies:
-      '@exodus/bytes': 1.16.0
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.5.1)
       tr46: 6.0.0
       webidl-conversions: 8.0.1
     transitivePeerDependencies:

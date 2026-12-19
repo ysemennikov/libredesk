@@ -1,3 +1,4 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 import * as z from 'zod'
 import { isGoDuration, validateEmail, isValidTemplate } from '@shared-ui/utils/string'
 import { AUTH_TYPE_PASSWORD, AUTH_TYPE_OAUTH2, AUTH_TYPE_OAUTH2_APP } from '@main/constants/auth.js'
@@ -8,27 +9,27 @@ export const FROM_NAME_TEMPLATE_VARS = ['.Agent.FirstName', '.Agent.LastName', '
 const SHARED_TENANTS = ['common', 'organizations', 'consumers']
 
 const createImapSchema = (i18n, authType) => z.object({
-  host: z.string().min(1, i18n._('{name} Required')),
+  host: z.string().min(1, i18n._(msg({ message: 'Required' }))),
   port: z.number().min(1).max(65535),
-  mailbox: z.string().min(1, i18n._('{name} Required')),
-  username: z.string().min(1, i18n._('{name} Required')),
-  password: authType === AUTH_TYPE_PASSWORD ? z.string().min(1, i18n._('{name} Required')) : z.string().optional(),
+  mailbox: z.string().min(1, i18n._(msg({ message: 'Required' }))),
+  username: z.string().min(1, i18n._(msg({ message: 'Required' }))),
+  password: authType === AUTH_TYPE_PASSWORD ? z.string().min(1, i18n._(msg({ message: 'Required' }))) : z.string().optional(),
   tls_type: z.enum(['none', 'starttls', 'tls']),
   tls_skip_verify: z.boolean().optional(),
-  scan_inbox_since: z.string().min(1, i18n._('{name} Required')).refine(isGoDuration, {
-    message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).')
+  scan_inbox_since: z.string().min(1, i18n._(msg({ message: 'Required' }))).refine(isGoDuration, {
+    message: i18n._(msg({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' }))
   }),
-  read_interval: z.string().min(1, i18n._('{name} Required')).refine(isGoDuration, {
-    message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).')
+  read_interval: z.string().min(1, i18n._(msg({ message: 'Required' }))).refine(isGoDuration, {
+    message: i18n._(msg({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' }))
   })
 })
 
 // imap is validated only while IMAP is on; a send-only inbox is saved with none.
 export const createFormSchema = (i18n) => z.object({
-  name: z.string().min(1, i18n._('{name} Required')),
-  from: z.string().min(1, i18n._('{name} Required')),
+  name: z.string().min(1, i18n._(msg({ message: 'Required' }))),
+  from: z.string().min(1, i18n._(msg({ message: 'Required' }))),
   aliases: z.array(z.object({
-    email: z.string().refine(validateEmail, { message: i18n._('Invalid email address') }),
+    email: z.string().refine(validateEmail, { message: i18n._(msg({ message: 'Invalid email address' })) }),
     verification_status: z.string().optional()
   })).optional().default([]),
   from_name_template: z
@@ -36,16 +37,16 @@ export const createFormSchema = (i18n) => z.object({
     .optional()
     .default('')
     .refine((val) => isValidTemplate(val, FROM_NAME_TEMPLATE_VARS), {
-      message: i18n._('Invalid template. Use only the supported variables and balanced braces.')
+      message: i18n._(msg({ message: 'Invalid template. Use only the supported variables and balanced braces.' }))
     }),
   reply_to: z
     .string()
     .optional()
     .refine((v) => !v || validateEmail(v), {
-      message: i18n._('Invalid email address')
+      message: i18n._(msg({ message: 'Invalid email address' }))
     }),
   original_sender_headers: z.array(
-    z.string().trim().regex(/^[A-Za-z0-9-]+$/, i18n._('Enter a valid header name, such as Reply-To or X-Original-Sender.'))
+    z.string().trim().regex(/^[A-Za-z0-9-]+$/, i18n._(msg({ message: 'Enter a valid header name, such as Reply-To or X-Original-Sender.' })))
   ).default([]),
   enabled: z.boolean().optional(),
   csat_enabled: z.boolean().optional(),
@@ -66,17 +67,17 @@ export const createFormSchema = (i18n) => z.object({
   imap_enabled: z.boolean().optional().default(true),
   imap: z.any().optional(),
   smtp: z.object({
-    host: z.string().min(1, i18n._('{name} Required')),
+    host: z.string().min(1, i18n._(msg({ message: 'Required' }))),
     port: z.number().min(1).max(65535),
     username: z.string().default(''),
     password: z.string().default(''),
     max_conns: z.number().min(1),
     max_msg_retries: z.number().min(0).max(100),
-    idle_timeout: z.string().min(1, i18n._('{name} Required')).refine(isGoDuration, {
-      message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).')
+    idle_timeout: z.string().min(1, i18n._(msg({ message: 'Required' }))).refine(isGoDuration, {
+      message: i18n._(msg({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' }))
     }),
-    pool_wait_timeout: z.string().min(1, i18n._('{name} Required')).refine(isGoDuration, {
-      message: i18n._('Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).')
+    pool_wait_timeout: z.string().min(1, i18n._(msg({ message: 'Required' }))).refine(isGoDuration, {
+      message: i18n._(msg({ message: 'Invalid duration format. Please use a valid format (e.g. 30m, 1h, 48h).' }))
     }),
     tls_type: z.enum(['none', 'starttls', 'tls']),
     tls_skip_verify: z.boolean().optional(),
@@ -84,7 +85,7 @@ export const createFormSchema = (i18n) => z.object({
     auth_protocol: z.enum(['login', 'cram', 'plain', 'none'])
   })
 }).superRefine((values, ctx) => {
-  const required = (path) => ctx.addIssue({ code: 'custom', path, message: i18n._('{name} Required') })
+  const required = (path) => ctx.addIssue({ code: 'custom', path, message: i18n._(msg({ message: 'Required' })) })
   if (values.auth_type === AUTH_TYPE_PASSWORD) {
     if (values.smtp.auth_protocol !== 'none') {
       for (const field of ['username', 'password']) {
@@ -97,7 +98,7 @@ export const createFormSchema = (i18n) => z.object({
       if (!values.oauth?.[field]?.trim()) required(['oauth', field])
     }
     if (SHARED_TENANTS.includes(values.oauth?.tenant_id?.trim().toLowerCase())) {
-      ctx.addIssue({ code: 'custom', path: ['oauth', 'tenant_id'], message: i18n._('App-only authentication needs your directory (tenant) ID or verified domain, not common, organizations, or consumers.') })
+      ctx.addIssue({ code: 'custom', path: ['oauth', 'tenant_id'], message: i18n._(msg({ message: 'App-only authentication needs your directory (tenant) ID or verified domain, not common, organizations, or consumers.' })) })
     }
   }
 
@@ -106,7 +107,7 @@ export const createFormSchema = (i18n) => z.object({
   for (const [index, value] of (values.aliases || []).entries()) {
     const alias = value.email.trim().toLowerCase()
     if (seen.has(alias)) {
-      ctx.addIssue({ code: 'custom', path: ['aliases', index, 'email'], message: i18n._('Already exists') })
+      ctx.addIssue({ code: 'custom', path: ['aliases', index, 'email'], message: i18n._(msg({ message: 'Already exists' })) })
     }
     seen.add(alias)
   }

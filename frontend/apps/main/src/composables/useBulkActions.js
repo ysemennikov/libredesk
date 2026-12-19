@@ -1,7 +1,8 @@
+import { defineMessage as msg } from '@lingui/core/macro'
 
 
 import { ref } from 'vue'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import { useConversationStore } from '@/stores/conversation'
 import { useEmitter } from '@/composables/useEmitter'
 import { EMITTER_EVENTS } from '@/constants/emitterEvents'
@@ -13,7 +14,7 @@ const bulkLoading = ref(false)
 export function useBulkActions() {
   const conversationStore = useConversationStore()
   const emitter = useEmitter()
-  const i18n = useI18n()
+  const i18n = useLingui()
 
   const runBulkAction = async (actionFn) => {
     const uuids = [...conversationStore.selectedUUIDs]
@@ -30,12 +31,12 @@ export function useBulkActions() {
     if (hasFailures) {
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
         variant: 'destructive',
-        title: i18n._('{count, plural, one {Error} other {Errors}}', 1),
-        description: i18n._('Some conversations couldn\'\'t be updated')
+        title: i18n._(msg({ message: '{count, plural, one {Error} other {Errors}}' }), { count: 1 }),
+        description: i18n._(msg({ message: 'Some conversations couldn\'\'t be updated' }))
       })
     } else {
       emitter.emit(EMITTER_EVENTS.SHOW_TOAST, {
-        description: i18n._('Conversations updated')
+        description: i18n._(msg({ message: 'Conversations updated' }))
       })
     }
   }

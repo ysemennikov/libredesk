@@ -16,7 +16,7 @@
                   @update:modelValue="(value) => handleFieldChange(value, index)"
                 >
                   <SelectTrigger class="m-auto">
-                    <SelectValue :placeholder="i18n._('Select action')" />
+                    <SelectValue :placeholder="t({ message: 'Select action' })" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
@@ -47,8 +47,8 @@
                 <SelectComboBox
                   :modelValue="action.value[0] || ''"
                   :items="attributeOptions(action)"
-                  :placeholder="i18n.ngettext('Custom attribute', 'Custom attributes', 1)"
-                  :aria-label="i18n.ngettext('Custom attribute', 'Custom attributes', 1)"
+                  :placeholder="t(customAttributeMessage, { count: 1 })"
+                  :aria-label="t(customAttributeMessage, { count: 1 })"
                   @select="handleAttributeChange($event, index)"
                 />
                 <template v-if="action.value[0] && !conversationActions[action.type].remove">
@@ -56,8 +56,8 @@
                     v-if="['checkbox', 'list'].includes(selectedAttribute(action)?.data_type)"
                     :modelValue="action.value[1] || ''"
                     :items="attributeValueOptions(action)"
-                    :placeholder="i18n._('Set value')"
-                    :aria-label="i18n._('Set value')"
+                    :placeholder="t({ message: 'Set value' })"
+                    :aria-label="t({ message: 'Set value' })"
                     @select="handleAttributeValueChange($event, index)"
                   />
                   <Input
@@ -71,8 +71,8 @@
                     "
                     :step="selectedAttribute(action)?.data_type === 'number' ? 'any' : undefined"
                     :modelValue="action.value[1] ?? ''"
-                    :placeholder="i18n._('Set value')"
-                    :aria-label="i18n._('Set value')"
+                    :placeholder="t({ message: 'Set value' })"
+                    :aria-label="t({ message: 'Set value' })"
                     @update:modelValue="handleAttributeValueChange($event, index)"
                   />
                 </template>
@@ -92,17 +92,17 @@
                   :modelValue="action.recipients || []"
                   @update:modelValue="(value) => handleNotifyRecipientsChange(value, index)"
                   :items="notifyRecipientOptions"
-                  :placeholder="i18n._('Select recipients')"
+                  :placeholder="t({ message: 'Select recipients' })"
                   :search="searchRecipients"
                 />
                 <Input
                   type="text"
-                  :placeholder="i18n.ngettext('Subject', 'Subjects', 1)"
+                  :placeholder="t(subjectMessage, { count: 1 })"
                   :modelValue="action.subject || ''"
                   @update:modelValue="(value) => handleNotifySubjectChange(value, index)"
                 />
                 <Textarea
-                  :placeholder="i18n.ngettext('Message', 'Messages', 1)"
+                  :placeholder="t(messageMessage, { count: 1 })"
                   :modelValue="action.message || ''"
                   @update:modelValue="(value) => handleNotifyMessageChange(value, index)"
                   class="h-36"
@@ -127,7 +127,7 @@
                   v-else
                   v-model="action.value[0]"
                   :items="conversationActions[action.type]?.options"
-                  :placeholder="i18n._('Select value')"
+                  :placeholder="t({ message: 'Select value' })"
                   @select="handleValueChange($event, index)"
                 />
               </div>
@@ -140,19 +140,19 @@
                   <SelectComboBox
                     v-model="action.value[0]"
                     :items="webhookStore.options"
-                    :placeholder="i18n._('Select webhook')"
+                    :placeholder="t({ message: 'Select webhook' })"
                     @select="handleWebhookChange($event, index)"
                   />
                 </div>
                 <div class="flex-1 min-w-0">
                   <Input
                     type="text"
-                    :placeholder="i18n._('e.g. priority.escalated')"
+                    :placeholder="t({ message: 'e.g. priority.escalated' })"
                     :modelValue="action.value[1] || ''"
                     @update:modelValue="(value) => handleWebhookEventChange(value, index)"
                   />
                   <p class="text-xs text-muted-foreground mt-1">
-                    {{ i18n._('Event name sent in the webhook payload.') }}
+                    {{ t({ message: 'Event name sent in the webhook payload.' }) }}
                   </p>
                 </div>
               </div>
@@ -181,7 +181,7 @@
               :autoFocus="false"
               v-model:htmlContent="action.value[0]"
               @update:htmlContent="(value) => handleEditorChange(value, index)"
-              :placeholder="i18n._('Shift + Enter to add a new line.')"
+              :placeholder="t({ message: 'Shift + Enter to add a new line.' })"
             />
           </div>
         </div>
@@ -189,13 +189,19 @@
     </div>
     <div>
       <Button type="button" variant="outline" @click.prevent="addAction">{{
-        i18n._('Add action')
+        t({ message: 'Add action' })
       }}</Button>
     </div>
   </div>
 </template>
 
 <script setup>
+import { defineMessage as msg } from '@lingui/core/macro'
+
+const customAttributeMessage = msg({ message: '{count, plural, one {Custom attribute} other {Custom attributes}}' })
+const subjectMessage = msg({ message: '{count, plural, one {Subject} other {Subjects}}' })
+const messageMessage = msg({ message: '{count, plural, one {Message} other {Messages}}' })
+
 const ACTION_DETAILS_CLASS = 'flex-1 min-w-0 max-w-md space-y-3'
 
 import { toRefs, computed, watch, onMounted } from 'vue'
@@ -218,7 +224,7 @@ import { SelectTag } from '@shared-ui/components/ui/select'
 import MessageVariablesHelp from '@main/components/editor/MessageVariablesHelp.vue'
 import { useConversationFilters } from '@main/composables/useConversationFilters'
 import { getTextFromHTML } from '@shared-ui/utils/string'
-import { useI18n } from '@shared-ui/i18n'
+import { useLingui } from '@lingui/vue'
 import Editor from '@main/components/editor/ConversationEditor.vue'
 import SelectComboBox from '@main/components/combobox/SelectCombobox.vue'
 import SelectAgentCombobox from '@main/components/combobox/SelectAgentCombobox.vue'
@@ -236,7 +242,8 @@ const props = defineProps({
 const fieldClass = 'flex-1 min-w-0 max-w-xs'
 
 const { actions } = toRefs(props)
-const i18n = useI18n()
+const i18n = useLingui()
+const { t } = i18n
 const emit = defineEmits(['update-actions', 'add-action', 'remove-action'])
 const webhookStore = useWebhookStore()
 const uStore = useUsersStore()
@@ -246,19 +253,19 @@ const { conversationActions } = useConversationFilters()
 webhookStore.fetchWebhooks()
 
 const recipientKeywords = computed(() => [
-  { label: i18n._('Assignee'), value: 'assignee' },
-  { label: i18n._('Assigned team'), value: 'assigned_team' }
+  { label: i18n._(msg({ message: 'Assignee' })), value: 'assignee' },
+  { label: i18n._(msg({ message: 'Assigned team' })), value: 'assigned_team' }
 ])
 
 const toTeamRecipients = (options) =>
   options.map((o) => ({
-    label: `${i18n._('{count, plural, one {Team} other {Teams}}')}: ${o.label}`,
+    label: `${i18n._(msg({ message: '{count, plural, one {Team} other {Teams}}' }), { count: 1 })}: ${o.label}`,
     value: `team:${o.value}`
   }))
 
 const toUserRecipients = (options) =>
   options.map((o) => ({
-    label: `${i18n._('{count, plural, one {Agent} other {Agents}}')}: ${o.label}`,
+    label: `${i18n._(msg({ message: '{count, plural, one {Agent} other {Agents}}' }), { count: 1 })}: ${o.label}`,
     value: `user:${o.value}`
   }))
 
@@ -313,8 +320,8 @@ const selectedAttribute = (action) =>
 const attributeValueOptions = (action) =>
   selectedAttribute(action)?.data_type === 'checkbox'
     ? [
-        { label: i18n._('True'), value: 'true' },
-        { label: i18n._('False'), value: 'false' }
+        { label: i18n._(msg({ message: 'True' })), value: 'true' },
+        { label: i18n._(msg({ message: 'False' })), value: 'false' }
       ]
     : (selectedAttribute(action)?.values || []).map((value) => ({ label: value, value }))
 
@@ -376,8 +383,8 @@ const handleWebhookEventChange = (value, index) => {
 }
 
 const placeholderForText = (type) => {
-  if (type === 'snooze') return i18n._('e.g. 30m, 3h, 2h30m')
-  return i18n._('Set value')
+  if (type === 'snooze') return i18n._(msg({ message: 'e.g. 30m, 3h, 2h30m' }))
+  return i18n._(msg({ message: 'Set value' }))
 }
 
 const handleFieldChange = (value, index) => {
